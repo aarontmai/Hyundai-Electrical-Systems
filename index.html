@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-11-30 · run 69</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('fcev-hydrogen')">Hydrogen Fuel Cell Vehicles (FCEV) — NEXO Electrical Architecture, Hydrogen Leak Sensors, Tank Valves &amp; Safety Shutdown Logic</a> (Part XIV, Ch.118): architecture diagram, subsystem table, hydrogen sensor bands, a shutdown and interlock table, a worked example on the dark-current cost of parked leak checks, a diagnostics table, a worked example on a sensor warning after windshield repair, validation notes and two quizzes. Sources: <a href="https://auto-recalls.justia.com/hyundai/nexo/2020/22v258000" target="_blank">NHTSA 22V-258 (NEXO hydrogen sensor)</a>, <a href="https://www.hyundai.com/content/dam/hyundai/au/en/documents/NEXO_Emergency_Response_Guide_Australia_2020.pdf" target="_blank">NEXO emergency response guide</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis NHTSA campaigns dated this week were found. 26V728 (Kona Electric and Veloster N airbag ACU software, 37,901 US vehicles, 331 alleged incidents as of October 22, 2026) remains the main open item, with owner letters from January 1, 2027. Sources: <a href="https://electrek.co/2026/11/05/hyundai-recalling-nearly-30000-kona-evs-airbag-defect/" target="_blank">Electrek</a>, <a href="https://www.karmactive.com/hyundai-recalls-37-901-kona-electric-and-veloster-n-vehicles-over-airbag-software-fault/" target="_blank">Karmactive</a>.</li>
+  <li><b>SDV / OTA:</b> no new Hyundai, Kia or Genesis OTA campaigns dated this week were found. Kia keeps its OTA release notes at <a href="https://owners.kia.com/us/en/ota-software-update-release-note.html" target="_blank">owners.kia.com</a>.</li>
+  <li><b>Glossary:</b> added FCEV, Fuel cell stack, FCU, FDC, TPRD, Lower flammability limit (LFL), Catalyst poisoning.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-11-29 · run 68</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('ecs-suspension')">Electronically Controlled Suspension (ECS)</a> (Part XV, Ch.117): architecture diagram, variant table, damper-valve current control and skyhook logic, the CAN signals ECS depends on, a worked example on road-preview timing, air-suspension and parked-levelling battery effects, the height-sensor calibration routine, a worked example on a height fault after an alignment, a diagnostics table and a quiz.</li>
@@ -2785,6 +2794,13 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["FCEV","Fuel cell electric vehicle: an electric vehicle that makes its electricity on board from hydrogen and air in a fuel cell stack."],
+["Fuel cell stack","Hundreds of thin cells in series that combine hydrogen and oxygen to produce DC power, heat and water."],
+["FCU","Fuel cell control unit: the controller that runs hydrogen supply, air supply, stack operation and hydrogen safety shutdown."],
+["FDC","Fuel cell DC-DC converter: boosts and regulates stack output onto the high-voltage bus."],
+["TPRD","Thermally activated pressure relief device: a mechanical vent that empties a hydrogen tank in a controlled way if it overheats in a fire."],
+["Lower flammability limit (LFL)","Lowest gas concentration in air that can ignite; about 4 percent by volume for hydrogen."],
+["Catalyst poisoning","Loss of sensor sensitivity when chemicals such as silicones coat the catalytic element."],
 ["ECS","Electronically controlled suspension: a controller that adjusts damping and, on air systems, ride height while the car is driven."],
 ["Semi-active damper","Shock absorber with a solenoid valve whose current sets the damping force; it can resist motion but cannot push the body."],
 ["Skyhook damping","Control strategy that sets damper force as if the body were tied to a fixed point in the sky, to reduce body motion over bumps."],
@@ -9769,6 +9785,141 @@ ${TOOLS.dtcDecoder()}
   <div class="exp">Zero current on all four valves means the controller has chosen its fail-safe state, which is the firm mechanical curve. A missing input such as steering angle is a common reason. Fix the source signal first, then clear the faults and recheck. Height calibration is for height sensor faults, and four damper failures at once are very unlikely.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-11-29. Currents, times and voltages are typical engineering figures, not Hyundai specifications; check the service information for the exact vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XIV · Extended EV & Charging", id:"fcev-hydrogen", num:"118", title:"Hydrogen Fuel Cell Vehicles (FCEV) — NEXO Electrical Architecture, Hydrogen Leak Sensors, Tank Valves &amp; Safety Shutdown Logic", mins:10, tag:"EV / Powertrain Electrical", html:`
+<p>A <b>fuel cell electric vehicle (FCEV)</b> such as the Hyundai <b>NEXO</b> is an electric vehicle that makes its own electricity on board. Hydrogen stored at high pressure flows to a <b>fuel cell stack</b>, where it reacts with oxygen from the air and produces DC power, heat and water. A traction motor drives the wheels, and a <b>high-voltage buffer battery</b> covers peaks and captures regenerative braking. To a body or telematics engineer, an FCEV looks like a battery EV with one more energy source and a second family of safety hazards: <b>hydrogen leaks</b> as well as high voltage.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>This chapter explains general FCEV principles using published Hyundai emergency-response and recall material for the NEXO. Controller names, sensor counts, voltages and procedures differ between NEXO generations and markets. Always work from the current Hyundai service information and emergency response guide for the exact vehicle. Hydrogen systems at around 700 bar are only to be serviced by trained, certified technicians.</div>
+
+<h3>1 · System architecture</h3>
+<div class="diagwrap"><svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="20" y="20" width="160" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="100" y="45" text-anchor="middle">H2 tanks (about 700 bar)</text>
+<text x="100" y="63" text-anchor="middle" font-size="11">solenoid valves, TPRD</text>
+<rect x="20" y="105" width="160" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="100" y="130" text-anchor="middle">Regulator / supply</text>
+<text x="100" y="148" text-anchor="middle" font-size="11">pressure sensors, injector</text>
+<rect x="20" y="190" width="160" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="100" y="215" text-anchor="middle">Air compressor</text>
+<text x="100" y="233" text-anchor="middle" font-size="11">HV motor, humidifier</text>
+<rect x="270" y="90" width="170" height="90" rx="10" fill="none" stroke="currentColor"/>
+<text x="355" y="120" text-anchor="middle">Fuel cell stack</text>
+<text x="355" y="140" text-anchor="middle" font-size="11">cell voltage monitor</text>
+<text x="355" y="158" text-anchor="middle" font-size="11">coolant, insulation check</text>
+<rect x="530" y="20" width="170" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="45" text-anchor="middle">FDC (boost converter)</text>
+<text x="615" y="63" text-anchor="middle" font-size="11">stack to HV bus</text>
+<rect x="530" y="105" width="170" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="130" text-anchor="middle">HV bus</text>
+<text x="615" y="148" text-anchor="middle" font-size="11">inverter, motor, LDC</text>
+<rect x="530" y="190" width="170" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="215" text-anchor="middle">HV buffer battery</text>
+<text x="615" y="233" text-anchor="middle" font-size="11">BMS, relays</text>
+<line x1="180" y1="50" x2="180" y2="105" stroke="currentColor"/>
+<line x1="180" y1="135" x2="270" y2="125" stroke="currentColor"/>
+<line x1="180" y1="220" x2="270" y2="155" stroke="currentColor"/>
+<line x1="440" y1="120" x2="530" y2="50" stroke="currentColor"/>
+<line x1="615" y1="80" x2="615" y2="105" stroke="currentColor"/>
+<line x1="615" y1="165" x2="615" y2="190" stroke="currentColor"/>
+<text x="355" y="35" text-anchor="middle" font-size="11">H2 leak sensors near stack, supply and tanks</text>
+<text x="355" y="52" text-anchor="middle" font-size="11">report to the fuel cell control unit (FCU)</text>
+</svg></div>
+
+<table>
+<tr><th>Subsystem</th><th>Main electrical parts</th><th>Why the body/telematics team cares</th></tr>
+<tr><td>Hydrogen storage</td><td>Tank solenoid valves, tank temperature and pressure sensors, thermally activated pressure relief device (TPRD)</td><td>Valves close at key-off and on any crash or leak signal; fill-door and refuelling status reach the cluster and app</td></tr>
+<tr><td>Fuel supply</td><td>Pressure regulator, high and low pressure sensors, injector or ejector, purge and drain valves</td><td>Pressure faults set warnings and limit power; range shown to the driver depends on tank pressure and temperature</td></tr>
+<tr><td>Air supply</td><td>High-voltage air compressor motor and inverter, humidifier, air shut-off valve</td><td>A large HV load that wakes with the stack; noise and current draw at start-up</td></tr>
+<tr><td>Stack</td><td>Cell voltage monitoring, stack temperature, coolant pump, insulation monitoring</td><td>Low insulation resistance triggers a warning and output limit</td></tr>
+<tr><td>Power conversion</td><td>Fuel cell DC-DC converter (FDC), traction inverter, low-voltage DC-DC (LDC)</td><td>The 12 V system is charged from the HV bus, as on a battery EV</td></tr>
+<tr><td>Safety sensing</td><td>Hydrogen gas sensors, crash signal from the airbag controller</td><td>Leak warnings, shutdown logic and emergency-responder behaviour</td></tr>
+</table>
+
+<h3>2 · Hydrogen leak sensors</h3>
+<p>Hyundai emergency response material for the NEXO says hydrogen sensors are fitted near the fuel cell stack, along the fuel supply system and in the area around the tanks. Hydrogen is very light, so sensors are placed high in each compartment where gas would collect. Most automotive hydrogen sensors are <b>catalytic</b> or <b>thermal-conductivity</b> types with a small heated element. They report concentration as a percentage of the <b>lower flammability limit (LFL)</b>; for hydrogen in air the LFL is about 4 percent by volume.</p>
+
+<table>
+<tr><th>Concentration (typical design bands)</th><th>Typical response</th></tr>
+<tr><td>Below about 10 percent of LFL</td><td>Normal; values logged for diagnosis</td></tr>
+<tr><td>Warning band, well below the LFL</td><td>Warning lamp and message on the cluster, fault code stored, telematics event possible</td></tr>
+<tr><td>High band</td><td>Tank valves close, stack shut down, HV relays open, driver told to stop safely</td></tr>
+<tr><td>Sensor fault (open, short, heater failure, drift)</td><td>Treated as unsafe: warning and power limit or no-start, because a leak can no longer be ruled out</td></tr>
+</table>
+
+<div class="callout danger"><span class="lbl">Real-world lesson</span>NHTSA recall 22V-258 covered 2019 to 2021 NEXO vehicles whose hydrogen detection sensors could lose sensitivity. Silicon compounds collecting on the sensor catalyst reduced its response, so a leak might not be detected. The lesson for any catalytic sensor: chemical poisoning is a real failure mode. Sealants, lubricants and cleaning products near the sensor must be approved, and the diagnostic design should look for drift as well as open and short circuits. Source: <a href="https://auto-recalls.justia.com/hyundai/nexo/2020/22v258000" target="_blank">NHTSA 22V-258 summary</a>.</div>
+
+<h3>3 · Shutdown and interlock logic</h3>
+<p>The fuel cell control unit (FCU) works with the vehicle control unit, BMS and airbag controller. Shutdown is layered so that any one trigger is enough to make the system safe.</p>
+<table>
+<tr><th>Trigger</th><th>Hydrogen action</th><th>Electrical action</th></tr>
+<tr><td>Normal key-off</td><td>Tank valves close; the stack runs a short shutdown purge</td><td>Stack output stops, HV relays open after the purge, 12 V modules go to sleep</td></tr>
+<tr><td>Crash signal from airbag controller</td><td>Tank valves close at once</td><td>HV relays open; on many designs a pyrotechnic or relay disconnect isolates the battery</td></tr>
+<tr><td>High hydrogen concentration</td><td>Tank valves close</td><td>Stack shut down; driver warned to park and leave the vehicle</td></tr>
+<tr><td>Low insulation resistance</td><td>None at first</td><td>Driver warned and stack output current limited</td></tr>
+<tr><td>Fire (tank overheating)</td><td>TPRD vents the tank in a controlled way; this is mechanical and works with no power</td><td>None needed</td></tr>
+<tr><td>Refuelling (fuel door open)</td><td>Fill path enabled</td><td>Ready mode blocked so the car cannot drive away during fuelling</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Design tip</span>The tank valves are <b>normally closed</b> solenoids. Power must be applied to open them, so losing 12 V, cutting a wire or blowing a fuse makes the system fail closed. When you review a body-electrical change near the tank harness, check that no new feed path can hold a valve open after key-off or a crash.</div>
+
+<h3>4 · The 12 V system and dark current</h3>
+<p>Like a battery EV, the FCEV charges its 12 V battery from the high-voltage bus through the LDC. Two points are different:</p>
+<ul>
+<li>Waking the HV system to recharge a low 12 V battery is harder: the buffer battery has limited capacity, and the stack is not run while parked. Telematics and other parked loads therefore need tight budgets. See ${TOOLS.darkCurrent()} for the budgeting method.</li>
+<li>The hydrogen sensors and FCU may wake periodically after key-off to check for leaks. These scheduled wake-ups are normal and must be included in the dark-current budget.</li>
+</ul>
+
+<div class="callout example"><span class="lbl">Worked example · post-key-off sensor check</span>
+<p>A design wakes the FCU and three hydrogen sensors for 20 seconds every 2 hours to check for leaks while parked. During the check the FCU draws 0.25 A and each sensor heater draws 0.12 A.</p>
+<p>Current during a check: 0.25 + 3 x 0.12 = 0.61 A. Charge per check: 0.61 A x 20 s = 12.2 A·s, or about 0.0034 Ah.</p>
+<p>Checks per day: 12. Daily charge: 12 x 0.0034 = about 0.041 Ah.</p>
+<p>Average current: 0.041 Ah / 24 h = about 1.7 mA. On a 30-day parking target with a 20 mA budget, this one function takes almost 9 percent of the budget. That is acceptable, but if the interval were cut to every 15 minutes the share would rise to about 68 percent. Leak-check intervals must be agreed with the power-management team, not chosen by the fuel cell team alone.</p>
+</div>
+
+<h3>5 · Diagnostics and service</h3>
+<table>
+<tr><th>Symptom</th><th>Likely area</th><th>First checks</th></tr>
+<tr><td>Hydrogen warning with no smell or sound of a leak</td><td>Sensor drift, sensor heater, wiring</td><td>Live data from each sensor, fault codes, connector condition; follow the leak procedure before assuming a false alarm</td></tr>
+<tr><td>No ready mode after refuelling</td><td>Fuel door switch, tank valve circuit, pressure sensor</td><td>Fuel door status in live data, valve drive current, tank pressure plausibility</td></tr>
+<tr><td>Reduced power with insulation warning</td><td>Coolant conductivity, stack or HV harness insulation</td><td>Insulation resistance reading, coolant condition and the correct deionising filter</td></tr>
+<tr><td>Range shown is lower than expected after filling</td><td>Tank temperature or pressure sensor, partial fill at the station</td><td>Compare tank pressure and temperature with the fill data</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example · warning after windshield replacement</span>
+<p>A NEXO comes in with a hydrogen system warning a week after the windshield was replaced. There is no detectable leak with an approved hand-held detector, and live data shows one sensor near the top of the front compartment reading slightly above its neighbours and slowly rising.</p>
+<p>Reasoning: the sensor is close to where urethane and primers were used. Volatile compounds and silicones from repair products can poison or upset catalytic sensors, the same mechanism as the 22V-258 recall. The correct path is to confirm there is no leak with the approved procedure, then follow service information for sensor inspection or replacement. Do not clear the code and return the car without finding the cause, and never disable a hydrogen sensor input.</p>
+</div>
+
+<div class="callout hy"><span class="lbl">Hyundai context</span>Hyundai launched the first-generation NEXO in 2018 and introduced an all-new NEXO in 2025. Hyundai also sells fuel cell systems for trucks and buses under its HTWO brand. Many service campaigns for the NEXO concern sensors, such as the hydrogen detection recall above and a 2022 service campaign to inspect stack pressure sensors. Background: <a href="https://htwo.hyundai.com/en/worldwide/insights/article/[Hydrogen_Society]_Safe_and_Cost-efficient_FCEV" target="_blank">HTWO on FCEV safety</a>, <a href="https://www.hyundai.com/content/dam/hyundai/au/en/documents/NEXO_Emergency_Response_Guide_Australia_2020.pdf" target="_blank">NEXO emergency response guide (Australia)</a>.</div>
+
+<h3>6 · Validation notes</h3>
+<ul>
+<li>Inject each shutdown trigger on a HIL bench (crash signal, high gas level, sensor open circuit, insulation fault) and measure the time from trigger to valve closed and relays open.</li>
+<li>Check fail-closed behaviour by removing 12 V power, fuses and valve connectors one at a time.</li>
+<li>Test sensor robustness against approved and unapproved repair chemicals, and against humidity and cold soak.</li>
+<li>Confirm that warnings, telematics events and emergency messages show the correct text in every market language.</li>
+</ul>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A hydrogen gas sensor in an FCEV reports an open circuit. What should the system do?</p>
+  <button class="opt">Ignore the sensor, because the other sensors still work</button>
+  <button class="opt">Treat it as a possible leak it can no longer see: warn the driver and limit power or block start as specified</button>
+  <button class="opt">Open the tank valves fully to keep the stack running</button>
+  <button class="opt">Clear the fault automatically at the next key cycle</button>
+  <div class="exp">A failed safety sensor means a leak in its area can no longer be ruled out, so the system takes a safe-state reaction rather than carrying on as normal.</div>
+</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Why are FCEV tank valves designed as normally closed solenoids?</p>
+  <button class="opt">They use less current while driving</button>
+  <button class="opt">They are quieter</button>
+  <button class="opt">Loss of power, a cut wire or a crash makes them close, so the system fails safe</button>
+  <button class="opt">They allow faster refuelling</button>
+  <div class="exp">A normally closed valve needs power to open. Any loss of the control path stops hydrogen flow from the tank.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-11-30. Concentration bands, currents and intervals are typical engineering figures for teaching, not Hyundai calibration values.</div>
 `});
 </script>
 <script id="boot-script">
