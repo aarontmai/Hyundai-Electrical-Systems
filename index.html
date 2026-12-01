@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-01 · run 70</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('auto-defog')">Auto Defog System (ADS) — Windshield Humidity &amp; Glass-Temperature Sensing, Dew-Point Logic and Fog-Prevention Strategy</a> (Part XV, Ch.119): signal-flow diagram, a dew-point table, sensor element table, staged control logic with hysteresis, EV and heat pump trade-offs, a worked example on reading the fog margin from live data, a diagnostics table, a worked example on false fog alarms after windshield replacement, validation notes and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis NHTSA campaigns dated this week were found. Owner letters coming up: 26V664 (Genesis power seat switch overheating, December 7, 2026), 26V692 (Elantra and Tucson Hybrid front strut fasteners, 24 vehicles, December 19, 2026) and 26V728 (Kona Electric and Veloster N airbag ACU software, from January 1, 2027). Sources: <a href="https://gcn.com/hyundai-recalls-genesis-sedans-seat-fire/22606/" target="_blank">GCN</a>, <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://www.karmactive.com/hyundai-recalls-37-901-kona-electric-and-veloster-n-vehicles-over-airbag-software-fault/" target="_blank">Karmactive</a>.</li>
+  <li><b>SDV / OTA:</b> no new OTA campaigns dated this week were found. Pleos Connect remains on its phased rollout after the Grandeur launch in Korea; S&amp;P Global Mobility reports Kia adopting it from 2027. Sources: <a href="https://www.hyundaimotorgroup.com/news/hyundai-motor-group-redefines-in-vehicle-experience-with-pleos-connect-next-generation-infotainment-system" target="_blank">Hyundai Motor Group</a>, <a href="https://autotechinsight.spglobal.com/news/5289789/kia-vehicles-to-get-pleos-connect-infotainment-system-from-2027" target="_blank">S&amp;P Global Mobility</a>.</li>
+  <li><b>Glossary:</b> added ADS (auto defog), Dew point, Fog risk margin, Capacitive humidity sensor, Magnus approximation, Glass temperature sensor.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-11-30 · run 69</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('fcev-hydrogen')">Hydrogen Fuel Cell Vehicles (FCEV) — NEXO Electrical Architecture, Hydrogen Leak Sensors, Tank Valves &amp; Safety Shutdown Logic</a> (Part XIV, Ch.118): architecture diagram, subsystem table, hydrogen sensor bands, a shutdown and interlock table, a worked example on the dark-current cost of parked leak checks, a diagnostics table, a worked example on a sensor warning after windshield repair, validation notes and two quizzes. Sources: <a href="https://auto-recalls.justia.com/hyundai/nexo/2020/22v258000" target="_blank">NHTSA 22V-258 (NEXO hydrogen sensor)</a>, <a href="https://www.hyundai.com/content/dam/hyundai/au/en/documents/NEXO_Emergency_Response_Guide_Australia_2020.pdf" target="_blank">NEXO emergency response guide</a>.</li>
@@ -2794,6 +2803,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["ADS (auto defog)","Auto defog system: climate control logic that uses a windshield humidity and glass temperature sensor to prevent fog before it forms."],
+["Dew point","The temperature at which air becomes saturated and water vapour condenses on a surface colder than it."],
+["Fog risk margin","Windshield glass temperature minus cabin air dew point; the smaller the margin, the closer the glass is to fogging."],
+["Capacitive humidity sensor","A sensor whose polymer film absorbs moisture and changes capacitance in proportion to relative humidity."],
+["Magnus approximation","A standard formula that estimates dew point from air temperature and relative humidity."],
+["Glass temperature sensor","An NTC thermistor pressed against the inner windshield through a thermal pad to measure glass surface temperature."],
 ["FCEV","Fuel cell electric vehicle: an electric vehicle that makes its electricity on board from hydrogen and air in a fuel cell stack."],
 ["Fuel cell stack","Hundreds of thin cells in series that combine hydrogen and oxygen to produce DC power, heat and water."],
 ["FCU","Fuel cell control unit: the controller that runs hydrogen supply, air supply, stack operation and hydrogen safety shutdown."],
@@ -9920,6 +9935,132 @@ chapter({part:"Part XIV · Extended EV & Charging", id:"fcev-hydrogen", num:"118
   <div class="exp">A normally closed valve needs power to open. Any loss of the control path stops hydrogen flow from the tank.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-11-30. Concentration bands, currents and intervals are typical engineering figures for teaching, not Hyundai calibration values.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"auto-defog", num:"119", title:"Auto Defog System (ADS) — Windshield Humidity &amp; Glass-Temperature Sensing, Dew-Point Logic and Fog-Prevention Strategy", mins:9, tag:"Body / Climate", html:`
+<p>An <b>auto defog system (ADS)</b> stops the windshield fogging up before the driver notices. A small sensor on the inside of the glass measures the <b>relative humidity</b> of the air at the glass and the <b>temperature of the glass itself</b>. From those two values the climate controller works out how close the inner surface is to the <b>dew point</b>, the temperature at which water vapour condenses. When the margin gets small, the controller changes the HVAC settings step by step: fresh air, air conditioning to dry the air, more airflow to the windshield, and finally full defrost.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>This chapter explains general auto defog principles. Sensor location, bus connection, control steps and how the driver turns the feature off differ by Hyundai, Kia and Genesis platform, model year and market. Use the service information and owner manual for the exact vehicle.</div>
+
+<h3>1 · Why windshields fog</h3>
+<p>Fog forms when the inner glass surface is colder than the dew point of the cabin air. Breath, wet clothes and rain add water vapour to the cabin. Cold outside air cools the glass. The bigger the gap between cabin humidity and glass temperature, the faster fog forms. Drivers usually react late, after vision is already reduced, so the system acts early.</p>
+<table>
+<tr><th>Cabin air</th><th>Relative humidity</th><th>Dew point (approx.)</th><th>Glass fogs if colder than</th></tr>
+<tr><td>20 °C</td><td>40 %</td><td>6 °C</td><td>about 6 °C</td></tr>
+<tr><td>20 °C</td><td>60 %</td><td>12 °C</td><td>about 12 °C</td></tr>
+<tr><td>20 °C</td><td>80 %</td><td>16.5 °C</td><td>about 16.5 °C</td></tr>
+<tr><td>25 °C</td><td>70 %</td><td>19 °C</td><td>about 19 °C</td></tr>
+</table>
+<p>The figures come from the standard Magnus approximation and are rounded. The point is the trend: with four wet passengers on a rainy day, the glass can fog even at mild outside temperatures.</p>
+
+<h3>2 · The sensor</h3>
+<div class="diagwrap"><svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="20" y="30" width="170" height="70" rx="8" fill="none" stroke="currentColor"/>
+<text x="105" y="55" text-anchor="middle">ADS sensor on glass</text>
+<text x="105" y="73" text-anchor="middle" font-size="11">RH cell + glass NTC</text>
+<text x="105" y="89" text-anchor="middle" font-size="11">+ cabin air temp</text>
+<rect x="275" y="30" width="170" height="70" rx="8" fill="none" stroke="currentColor"/>
+<text x="360" y="58" text-anchor="middle">Climate controller</text>
+<text x="360" y="76" text-anchor="middle" font-size="11">DATC / FATC</text>
+<rect x="530" y="10" width="170" height="44" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="37" text-anchor="middle">Intake door (fresh)</text>
+<rect x="530" y="64" width="170" height="44" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="91" text-anchor="middle">A/C compressor request</text>
+<rect x="530" y="118" width="170" height="44" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="145" text-anchor="middle">Mode door (defrost)</text>
+<rect x="530" y="172" width="170" height="44" rx="8" fill="none" stroke="currentColor"/>
+<text x="615" y="199" text-anchor="middle">Blower speed</text>
+<rect x="275" y="150" width="170" height="60" rx="8" fill="none" stroke="currentColor"/>
+<text x="360" y="176" text-anchor="middle">Other inputs</text>
+<text x="360" y="194" text-anchor="middle" font-size="11">ambient, speed, rain</text>
+<line x1="190" y1="65" x2="275" y2="65" stroke="currentColor"/>
+<text x="232" y="58" text-anchor="middle" font-size="10">LIN or CAN</text>
+<line x1="360" y1="150" x2="360" y2="100" stroke="currentColor"/>
+<line x1="445" y1="65" x2="530" y2="32" stroke="currentColor"/>
+<line x1="445" y1="65" x2="530" y2="86" stroke="currentColor"/>
+<line x1="445" y1="65" x2="530" y2="140" stroke="currentColor"/>
+<line x1="445" y1="65" x2="530" y2="194" stroke="currentColor"/>
+</svg></div>
+<p>The sensor is usually mounted at the top centre of the windshield, behind or near the mirror base, and is often housed with the rain and light sensor. Typical parts:</p>
+<table>
+<tr><th>Element</th><th>What it measures</th><th>Typical technology</th></tr>
+<tr><td>Humidity cell</td><td>Relative humidity of the thin air layer next to the glass</td><td>Capacitive polymer film whose capacitance changes with absorbed moisture</td></tr>
+<tr><td>Glass temperature sensor</td><td>Inner surface temperature of the windshield</td><td>NTC thermistor pressed against the glass through a thermal pad</td></tr>
+<tr><td>Air temperature sensor</td><td>Air temperature at the sensor, used with RH to get the dew point</td><td>NTC or on-chip silicon sensor</td></tr>
+<tr><td>Interface</td><td>Sends the values to the climate controller</td><td>Commonly a LIN slave, a CAN node in combined sensor modules, or analog lines on older designs</td></tr>
+</table>
+<p>Good thermal contact with the glass is essential. If the pad is missing, dirty or the sensor is not fully clipped into its bracket, the glass temperature reads too warm and the system acts too late.</p>
+
+<h3>3 · Control logic</h3>
+<p>The controller computes the dew point from humidity and air temperature, then a <b>fog risk margin</b>: glass temperature minus dew point. A large margin means no risk. As the margin shrinks, it escalates through stages, with hysteresis so it does not hunt between stages.</p>
+<table>
+<tr><th>Stage</th><th>Typical trigger (teaching values)</th><th>Action</th></tr>
+<tr><td>0 · Normal</td><td>Margin above about 5 K</td><td>Normal auto climate control</td></tr>
+<tr><td>1 · Fresh air</td><td>Margin about 3 to 5 K</td><td>Move intake from recirculation to fresh air to bring in drier outside air</td></tr>
+<tr><td>2 · Dry the air</td><td>Margin about 2 to 3 K</td><td>Request the A/C compressor so the evaporator removes moisture</td></tr>
+<tr><td>3 · Airflow to glass</td><td>Margin about 1 to 2 K</td><td>Shift mode doors toward the windshield and raise blower speed</td></tr>
+<tr><td>4 · Defrost</td><td>Margin below about 1 K</td><td>Full defrost mode, high blower, A/C on, fresh air</td></tr>
+</table>
+<p>Each stage releases only after the margin has recovered past a higher threshold and stayed there for a while. The controller also checks limits: the compressor may be blocked at very low ambient temperatures, and on an EV the strategy has to balance fog prevention against heat pump efficiency and range.</p>
+
+<div class="callout example"><span class="lbl">Worked example · reading the margin</span>
+<p>Live data on a rainy morning: cabin air at the sensor 18 °C, relative humidity 75 %, glass temperature 14 °C.</p>
+<p>Step 1: dew point. With the Magnus approximation, 18 °C at 75 % gives a dew point of about 13.5 °C.</p>
+<p>Step 2: margin. 14 °C minus 13.5 °C is about 0.5 K. That is stage 4 territory in the table above, so the controller should be in or close to full defrost.</p>
+<p>Step 3: check the outputs. If live data shows recirculation selected and the compressor off, either ADS is disabled by the driver, a compressor inhibit is active (low refrigerant, low ambient), or the controller is not receiving the sensor data. Check the ADS status, any inhibit flags and the sensor communication before replacing anything.</p>
+</div>
+
+<h3>4 · EV and comfort trade-offs</h3>
+<ul>
+<li><b>Recirculation saves energy.</b> On an EV, reheating fresh cold air costs range, so the controller wants as much recirculation as possible. The ADS sensor lets it run more recirculation safely and only bring in fresh air when the margin drops.</li>
+<li><b>Heat pump modes.</b> Some heat pump systems can dehumidify by cooling and then reheating the air. Fog protection is one of the inputs that selects this mode.</li>
+<li><b>Preconditioning.</b> When the cabin is warmed remotely before departure, the glass and cabin humidity change together. Logic has to avoid fogging the glass as warm, wet air first meets cold glass.</li>
+</ul>
+
+<div class="callout hy"><span class="lbl">Hyundai context</span>Many Hyundai, Kia and Genesis owner manuals describe an automatic defogging feature on vehicles with full auto climate control, plus a way to turn it off and on, often a long press of the front defrost button with an indicator on the climate panel. The exact button, indicator and conditions vary by model, so check the owner manual for the vehicle. A driver who has turned ADS off and forgotten is a common cause of a "no auto defog" complaint.</div>
+
+<h3>5 · Diagnostics and service</h3>
+<table>
+<tr><th>Symptom</th><th>Likely area</th><th>First checks</th></tr>
+<tr><td>Windshield fogs and the system does not react</td><td>ADS turned off, sensor not communicating, glass contact poor</td><td>ADS status, climate DTCs, sensor values in live data, sensor seating</td></tr>
+<tr><td>Fan and A/C come on by themselves with a clear windshield</td><td>Sensor reading high humidity or low glass temperature</td><td>Compare live RH with a hand-held meter; look for a wet or contaminated sensor</td></tr>
+<tr><td>Problems start right after windshield replacement</td><td>Bracket, thermal pad or connector not refitted correctly</td><td>Sensor clip and pad, connector, any calibration steps required for the combined rain sensor or camera</td></tr>
+<tr><td>Communication DTC for the sensor</td><td>LIN or CAN wiring, power or ground at the mirror base</td><td>Supply and ground at the sensor, bus activity with a scope, shared sensor bus with other mirror-area devices</td></tr>
+<tr><td>Erratic humidity readings</td><td>Contamination from glass cleaners, smoke film, water inside the housing</td><td>Inspect the sensor face; follow service information on cleaning or replacement</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example · false fog alarms after windshield work</span>
+<p>A customer reports that since a windshield replacement, the blower roars and the A/C turns on every few minutes on dry, sunny days. Live data shows the glass temperature reading 6 to 8 K below the reading from a hand-held infrared thermometer on the glass, and the humidity cell value looks normal.</p>
+<p>Reasoning: a glass reading that is too cold makes the margin look small, so the system escalates for no reason. The likely cause is that the sensor is not seated against the glass through its pad, so the NTC reads the cooler air flowing past it from the defrost vents. Reseat the sensor with a new pad as specified by service information, then confirm the glass temperature in live data now matches the measured glass within a degree or two.</p>
+</div>
+
+<h3>6 · Validation notes</h3>
+<ul>
+<li>Test fog onset in a climate chamber with controlled humidity, passenger moisture load and cold-soaked glass. Measure the time from first visible fog to clear glass, with and without ADS.</li>
+<li>Check that hysteresis prevents stage hunting, which customers hear as the blower and intake door cycling.</li>
+<li>Inject sensor faults (open, short, stuck values, bus loss) and confirm a safe fallback such as fresh air and A/C on, plus a stored DTC.</li>
+<li>Confirm the driver can always override the system with the manual defrost button.</li>
+</ul>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Which two measurements does an ADS controller need most to judge fog risk on the windshield?</p>
+  <button class="opt">Outside air temperature and vehicle speed</button>
+  <button class="opt">Sun load and blower speed</button>
+  <button class="opt">Relative humidity at the glass and the glass surface temperature</button>
+  <button class="opt">Refrigerant pressure and evaporator temperature</button>
+  <div class="exp">Fog forms when the glass is colder than the dew point of the air next to it. Humidity with air temperature gives the dew point; the glass temperature is compared against it.</div>
+</div>
+
+<div class="quiz" data-a="0"><span class="lbl">Quiz</span>
+<p>The ADS sensor has lost thermal contact with the glass. What is the most likely result?</p>
+  <button class="opt">The glass temperature reading is wrong, so the system reacts too late or too early</button>
+  <button class="opt">The rain sensor stops working</button>
+  <button class="opt">The compressor is locked out permanently</button>
+  <button class="opt">There is no effect, because only humidity is used</button>
+  <div class="exp">Without good contact the NTC reads air rather than glass. Warm cabin air gives a late reaction; cold defrost air gives false alarms.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-01. Thresholds and stage values are typical engineering figures for teaching, not Hyundai calibration values.</div>
 `});
 </script>
 <script id="boot-script">
