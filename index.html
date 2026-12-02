@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-02 · run 71</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('adas-calibration')">ADAS Sensor Calibration — Front Camera, Front Radar &amp; Corner Radar Alignment After Repair</a> (Part V, Ch.120): sensor table, a table of calibration triggers, a static setup diagram, a precondition checklist, a worked example on thrust-angle error, the UDS sequence behind the GDS screens, a diagnostics table, a worked example on LKA drift after windshield replacement, and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis NHTSA campaigns dated this week were found. Owner letters coming up: 26V664 (Genesis and G80 power seat switch fire risk, about 94,600 vehicles, December 7, 2026; park outdoors until repaired) and 26V692 and 26V693 (2026 strut fasteners and wheel lug nuts on Elantra, Tucson Hybrid and Venue, December 19, 2026). Sources: <a href="https://www.carpro.com/blog/weekly-recalls-hyundai/genesis-fire-risk-warning-mercedes-benz-ram-toyota" target="_blank">CarPro</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog</a>.</li>
+  <li><b>SDV / OTA:</b> no new OTA campaigns dated this week were found. Hyundai Europe lists Pleos vehicles as receiving vehicle software and twice-yearly infotainment updates over the air, with monthly map updates. Source: <a href="https://www.hyundai.com/eu/en/driving-hyundai/owning-a-hyundai/bluelink-connectivity/software-update.html" target="_blank">Hyundai EU software updates</a>.</li>
+  <li><b>Glossary:</b> added Static calibration, Dynamic calibration, Thrust line, Thrust angle, Radome, Out of correctable range.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-01 · run 70</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('auto-defog')">Auto Defog System (ADS) — Windshield Humidity &amp; Glass-Temperature Sensing, Dew-Point Logic and Fog-Prevention Strategy</a> (Part XV, Ch.119): signal-flow diagram, a dew-point table, sensor element table, staged control logic with hysteresis, EV and heat pump trade-offs, a worked example on reading the fog margin from live data, a diagnostics table, a worked example on false fog alarms after windshield replacement, validation notes and two quizzes.</li>
@@ -2803,6 +2812,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["Static calibration","ADAS sensor alignment done in the workshop with a target placed at a measured distance and height in front of the vehicle."],
+["Dynamic calibration","ADAS sensor alignment learned while driving at a stated speed on a road with clear lane markings and roadside objects."],
+["Thrust line","The direction the rear axle steers the vehicle; ADAS calibration targets are centred on it."],
+["Thrust angle","The angle between the thrust line and the geometric centreline of the vehicle, set by rear toe."],
+["Radome","The radar-transparent cover or emblem in front of a radar sensor; dirt, paint or damage on it weakens or bends the beam."],
+["Out of correctable range","Calibration result meaning the physical mounting error is larger than the sensor software can compensate."],
 ["ADS (auto defog)","Auto defog system: climate control logic that uses a windshield humidity and glass temperature sensor to prevent fog before it forms."],
 ["Dew point","The temperature at which air becomes saturated and water vapour condenses on a surface colder than it."],
 ["Fog risk margin","Windshield glass temperature minus cabin air dew point; the smaller the margin, the closer the glass is to fogging."],
@@ -10061,6 +10076,138 @@ chapter({part:"Part XV · Extended Systems", id:"auto-defog", num:"119", title:"
   <div class="exp">Without good contact the NTC reads air rather than glass. Warm cabin air gives a late reaction; cold defrost air gives false alarms.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-01. Thresholds and stage values are typical engineering figures for teaching, not Hyundai calibration values.</div>
+`});
+</script>
+<script>
+chapter({part:"Part V · ADAS & Sensors", id:"adas-calibration", num:"120", title:"ADAS Sensor Calibration — Front Camera, Front Radar &amp; Corner Radar Alignment After Repair", mins:12, tag:"Service · ADAS", html:`
+<p>Every ADAS feature depends on one assumption: that each sensor knows where it points compared with the vehicle. A front camera that is rotated by one degree sees a lane line about 1.7&nbsp;m off at 100&nbsp;m. A radar that is angled one degree to the side puts a car in the next lane into your lane at highway distances. Calibration is the process that measures this mounting error and stores a correction in the sensor ECU. This chapter covers what is calibrated, when it must be done, the static and dynamic methods, the UDS routines behind the scan-tool screens, and how to diagnose a calibration that will not complete.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>Module names, target dimensions, distances and procedures vary by platform, model year and market. Always follow the current service information and GDS procedure for the exact VIN. The figures here are typical engineering values for teaching.</div>
+
+<h3>What gets calibrated</h3>
+<table>
+<tr><th>Sensor</th><th>Typical location</th><th>Features that depend on it</th><th>What the calibration corrects</th></tr>
+<tr><td>Front view camera (FCA/LKA camera)</td><td>Behind the windshield, near the inside mirror</td><td>Lane keeping, lane following, high-beam assist, sign recognition, part of collision avoidance</td><td>Pitch, yaw and roll of the camera against the vehicle thrust line, and camera height</td></tr>
+<tr><td>Front radar</td><td>Grille or lower bumper, behind a radome or emblem</td><td>Smart cruise control (SCC), forward collision avoidance</td><td>Horizontal (azimuth) and vertical (elevation) misalignment</td></tr>
+<tr><td>Corner (side) radars</td><td>Rear corners, and on newer cars also front corners, behind the bumper skin</td><td>Blind-spot warning and avoidance, rear cross-traffic, safe exit assist</td><td>Mounting angle of each radar against the vehicle centreline</td></tr>
+<tr><td>Surround-view cameras</td><td>Mirrors, grille, tailgate</td><td>Around view monitor and parking guidance</td><td>Image stitching; covered in the camera vision chapter</td></tr>
+</table>
+
+<h3>When calibration is required</h3>
+<p>Service information lists the exact triggers, but they fall into a few groups. Any job that moves the sensor, its mount, or the vehicle reference it is measured against needs a calibration.</p>
+<table>
+<tr><th>Event</th><th>Camera</th><th>Front radar</th><th>Corner radar</th></tr>
+<tr><td>Windshield replacement</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Sensor or ECU replacement</td><td>Yes</td><td>Yes</td><td>Yes (replaced unit)</td></tr>
+<tr><td>Bumper, grille or bracket removal or repair</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Wheel alignment change (thrust angle)</td><td>Yes</td><td>Yes</td><td>Often</td></tr>
+<tr><td>Ride-height or suspension change</td><td>Yes</td><td>Yes</td><td>Check service info</td></tr>
+<tr><td>Collision damage near the sensor, even if it looks fine</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Misalignment DTC or a "check system" message</td><td>Diagnose first</td><td>Diagnose first</td><td>Diagnose first</td></tr>
+</table>
+
+<h3>Static and dynamic methods</h3>
+<p><b>Static calibration</b> happens in the workshop. The car is parked on a level floor and a target is placed at a measured distance and height in front of it, centred on the vehicle thrust line. A camera target is usually a printed pattern on a board; a radar target is a metal reflector (often a corner reflector or a flat plate) or a Doppler simulator. The scan tool starts a routine, the sensor measures where the target appears, works out its own mounting error and stores the correction.</p>
+<p><b>Dynamic calibration</b> happens on the road. The scan tool starts the routine and the car is driven at a stated speed on a straight road with clear lane markings and fixed roadside objects. The sensor learns its alignment from the scene, such as the lane vanishing point for a camera, or the angle of stationary objects passing the radar. Some sensors also run a slow <b>self-calibration</b> in the background during normal driving and set a DTC only when the error is outside the range they can correct.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Static calibration layout: vehicle, thrust line and target">
+<rect x="30" y="70" width="150" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="105" y="110" text-anchor="middle" font-size="13" fill="currentColor">Vehicle</text>
+<circle cx="172" cy="90" r="5" fill="currentColor"/>
+<text x="172" y="62" text-anchor="middle" font-size="11" fill="currentColor">camera</text>
+<rect x="178" y="112" width="8" height="14" fill="currentColor"/>
+<text x="196" y="155" font-size="11" fill="currentColor">radar</text>
+<line x1="30" y1="105" x2="600" y2="105" stroke="currentColor" stroke-dasharray="6 5"/>
+<text x="400" y="98" text-anchor="middle" font-size="11" fill="currentColor">thrust line (from rear axle)</text>
+<rect x="560" y="60" width="14" height="90" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="567" y="175" text-anchor="middle" font-size="12" fill="currentColor">target</text>
+<line x1="186" y1="185" x2="560" y2="185" stroke="currentColor"/>
+<text x="373" y="198" text-anchor="middle" font-size="11" fill="currentColor">measured distance and height per service info</text>
+</svg></div>
+
+<h3>Preconditions that decide success</h3>
+<p>Most failed calibrations are caused by the setup, not the sensor. A checklist before you start:</p>
+<ul>
+<li><b>Level floor</b> and correct tyre pressures, so the vehicle sits at its design ride height.</li>
+<li><b>Load condition</b> as specified: usually a full fuel tank or a stated level, no cargo, no one in the seats unless the procedure says so.</li>
+<li><b>Wheel alignment in spec</b> first. The target is centred on the thrust line, so a wrong thrust angle becomes a wrong sensor yaw.</li>
+<li><b>Clean glass, radome and emblem.</b> Use only the specified windshield, because the camera optics are calibrated against the glass.</li>
+<li><b>Stable 12&nbsp;V supply.</b> Connect a battery maintainer (not a charger in boost mode); routines can take several minutes with the ignition on.</li>
+<li><b>Controlled lighting</b> for camera targets: no strong reflections, no patterned objects behind the target that the camera could lock onto.</li>
+</ul>
+
+<div class="callout example"><span class="lbl">Worked example</span>
+<p><b>How much does a small thrust-angle error matter?</b> After a rear toe adjustment the thrust angle is 0.25° to the right of the geometric centreline. The radar is then aligned to the geometric centre, not the thrust line.</p>
+<p>Lateral error at distance d is about d × tan(angle). At 0.25°, tan is about 0.0044.</p>
+<ul>
+<li>At 50&nbsp;m: 50 × 0.0044 = 0.22&nbsp;m</li>
+<li>At 150&nbsp;m: 150 × 0.0044 = 0.65&nbsp;m</li>
+</ul>
+<p>A lane is about 3.5&nbsp;m wide, so 0.65&nbsp;m at 150&nbsp;m is enough for SCC to pick the wrong target in a curve-entry or to drop a car that is in the lane. This is why procedures require the alignment check first and why the target is placed on the thrust line, not the body centreline.</p>
+</div>
+
+<h3>Behind the scan-tool screen: the UDS view</h3>
+<p>The GDS calibration menu is a wrapper around standard UDS services. Exact identifiers are manufacturer-specific, but a typical static sequence looks like this:</p>
+<table>
+<tr><th>Step</th><th>Service</th><th>Purpose</th></tr>
+<tr><td>1</td><td>0x10 03 (extended session)</td><td>Unlock routines that are blocked in the default session</td></tr>
+<tr><td>2</td><td>0x27 (SecurityAccess), if required</td><td>Allow writing the alignment values</td></tr>
+<tr><td>3</td><td>0x22 (ReadDataByIdentifier)</td><td>Read the current alignment angles and calibration status</td></tr>
+<tr><td>4</td><td>0x31 01 (RoutineControl start)</td><td>Start the target-measurement routine</td></tr>
+<tr><td>5</td><td>0x31 03 (request results), polled</td><td>Status: running, success, or a failure code such as target not found or angle out of range</td></tr>
+<tr><td>6</td><td>0x14 / 0x19</td><td>Clear and recheck DTCs, then confirm with a road test</td></tr>
+</table>
+<p>The returned failure code is the most useful diagnostic data. "Target not found" points to setup (distance, height, lighting). "Out of correctable range" points to hardware: a bent bracket, a wrong windshield, or a damaged mount. Software cannot correct a physical error larger than the sensor's adjustment window, often a few degrees.</p>
+
+<h3>Diagnosing a calibration that will not complete</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Check</th></tr>
+<tr><td>Camera static routine fails: target not found</td><td>Wrong distance or height, glare, cluttered background</td><td>Re-measure from the reference point; cover reflective objects</td></tr>
+<tr><td>Camera reports out of range after windshield replacement</td><td>Non-OEM glass, bracket bonded at the wrong angle</td><td>Inspect bracket position; confirm the glass part number</td></tr>
+<tr><td>Radar vertical error out of range</td><td>Bent bracket after a minor impact, or wrong ride height</td><td>Inspect the bracket; check tyre pressure and load</td></tr>
+<tr><td>Dynamic routine never finishes</td><td>Speed not held, worn or missing lane lines, too many curves</td><td>Pick a better road; follow the stated speed window</td></tr>
+<tr><td>Calibration succeeds but SCC loses targets</td><td>Radome contamination or aftermarket plate bracket or paint</td><td>Check the radome and any added parts in the beam path</td></tr>
+<tr><td>Corner radar blindness DTC returns</td><td>Bumper repair with filler or thick paint over the radar zone</td><td>Check paint thickness limits in body repair information</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example</span>
+<p><b>Lane keeping drifts after a windshield replacement.</b> The customer reports that LKA pulls the car toward the left lane line. The glass shop did a calibration and printed a pass.</p>
+<ol>
+<li>Read the camera alignment values with 0x22. Yaw is near the edge of the allowed window, while pitch and roll are normal.</li>
+<li>Check the wheel alignment. The thrust angle is 0.4° off; a kerb strike was not repaired before the glass job.</li>
+<li>The glass-shop calibration was correct for the car as it sat, but the reference was wrong.</li>
+<li>Fix: set the wheel alignment, then repeat the static camera calibration and road test.</li>
+</ol>
+<p><b>Lesson:</b> a "pass" result means the sensor matches the reference it was given. It does not prove that the reference was right.</p>
+</div>
+
+<div class="callout hy"><span class="lbl">Hyundai context</span>Hyundai service information describes front camera and radar calibration through GDS, with static target and on-road (dynamic) methods depending on the sensor generation. Some newer sensors combine a short static step with continued self-learning. Check the procedure for the exact model, because target type and distances differ between generations.</div>
+
+<h3>Validation and documentation</h3>
+<ul>
+<li>Save the before and after alignment values and the routine result in the repair record. This protects the shop and helps the next technician.</li>
+<li>Road test with each feature active: lane keeping on a marked road, SCC following a vehicle, and blind-spot warning with a passing car.</li>
+<li>Confirm that no ADAS DTCs return after a key cycle and a drive.</li>
+</ul>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>Why must the wheel alignment be correct before a static radar calibration?</p>
+  <button class="opt">The radar is powered through the alignment sensors</button>
+  <button class="opt">The target is placed on the thrust line, so a wrong thrust angle becomes a radar yaw error</button>
+  <button class="opt">Alignment changes the radar frequency</button>
+  <button class="opt">It is not required; alignment only affects tyre wear</button>
+  <div class="exp">The car drives along its thrust line. The sensor must point along that line, so the thrust line has to be correct before it is used as the reference.</div>
+</div>
+
+<div class="quiz" data-a="3"><span class="lbl">Quiz</span>
+<p>A static camera routine returns "out of correctable range". What is the best next step?</p>
+  <button class="opt">Repeat the routine until it passes</button>
+  <button class="opt">Clear the DTCs and release the car</button>
+  <button class="opt">Switch to dynamic calibration to get around the limit</button>
+  <button class="opt">Inspect the physical mounting: bracket, windshield part number and any impact damage</button>
+  <div class="exp">Out of range means the physical error is larger than software can correct. That points to hardware: the bracket, the glass or the mount.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-02. Distances, angles and the UDS sequence are typical examples for teaching, not Hyundai calibration values.</div>
 `});
 </script>
 <script id="boot-script">
