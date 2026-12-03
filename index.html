@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-03 · run 72</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('biometric-access')">Biometric Vehicle Access — Fingerprint Start, Face Connect, Template Security &amp; FAR/FRR Engineering</a> (Part XV, Ch.121): a table of shipped systems (2019 China Santa Fe fingerprint, Genesis GV60 Face Connect), an access-chain diagram, block and threat tables, enrollment and privacy rules, worked examples on lockout versus FAR and on the dark-current cost of camera false wakes, a diagnostics table and two quizzes. Sources: <a href="https://www.autocar.co.uk/car-news/new-cars/hyundai-brings-fingerprint-recognition-2019-santa-fe" target="_blank">Autocar</a>, <a href="https://owners.genesis.com/us/en/resources/getting-started/Genesis-GV60-How-to-use-Fingerprint-Reader-and-Face-Connect.html" target="_blank">Genesis owners site</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis NHTSA campaigns dated this week were found. Owner letters coming up: 26V664 (2015-2016 Genesis and 2017-2020 G80 power seat switch overheating, about 94,600 vehicles, December 7, 2026; park outdoors, remedy still under development) and 26V692 and 26V693 (2026 Elantra and Tucson Hybrid strut fasteners and lug nuts, December 19, 2026). A Korea-market Porter II Electric steering recall was mentioned in one search summary but could not be confirmed, so it is not listed. Sources: <a href="https://gcn.com/hyundai-recalls-genesis-sedans-seat-fire/22606/" target="_blank">GCN on 26V664</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog on 26V692/26V693</a>.</li>
+  <li><b>SDV / OTA:</b> no new OTA campaigns dated this week were found. Hyundai Europe and Kia US release-note pages remain the places to check. Sources: <a href="https://www.hyundai.com/eu/en/driving-hyundai/owning-a-hyundai/over-the-air-updates/english.html" target="_blank">Hyundai EU OTA updates</a>, <a href="https://owners.kia.com/us/en/ota-software-update-release-note.html" target="_blank">Kia US OTA release notes</a>.</li>
+  <li><b>Glossary:</b> added FAR, FRR, EER, Face Connect, Biometric template, Liveness detection.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-02 · run 71</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('adas-calibration')">ADAS Sensor Calibration — Front Camera, Front Radar &amp; Corner Radar Alignment After Repair</a> (Part V, Ch.120): sensor table, a table of calibration triggers, a static setup diagram, a precondition checklist, a worked example on thrust-angle error, the UDS sequence behind the GDS screens, a diagnostics table, a worked example on LKA drift after windshield replacement, and two quizzes.</li>
@@ -2812,6 +2821,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["FAR","False accept rate: the chance that a biometric matcher accepts a person who is not enrolled."],
+["FRR","False reject rate: the chance that a biometric matcher rejects the enrolled owner."],
+["EER","Equal error rate: the matcher threshold point where FAR equals FRR, used to compare biometric matchers."],
+["Face Connect","Genesis face recognition entry using a near-infrared camera on the driver B-pillar, first offered on the GV60."],
+["Biometric template","Stored mathematical features of an enrolled face or fingerprint, kept encrypted inside the biometric module rather than as a raw image."],
+["Liveness detection","Checks that reject photos, masks or fake fingers by looking for cues that only a live person gives."],
 ["Static calibration","ADAS sensor alignment done in the workshop with a target placed at a measured distance and height in front of the vehicle."],
 ["Dynamic calibration","ADAS sensor alignment learned while driving at a stated speed on a road with clear lane markings and roadside objects."],
 ["Thrust line","The direction the rear axle steers the vehicle; ADAS calibration targets are centred on it."],
@@ -10208,6 +10223,148 @@ chapter({part:"Part V · ADAS & Sensors", id:"adas-calibration", num:"120", titl
   <div class="exp">Out of range means the physical error is larger than software can correct. That points to hardware: the bracket, the glass or the mount.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-02. Distances, angles and the UDS sequence are typical examples for teaching, not Hyundai calibration values.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"biometric-access", num:"121", title:"Biometric Vehicle Access — Fingerprint Start, Face Connect, Template Security &amp; FAR/FRR Engineering", mins:12, tag:"Access · Security", html:`
+<p>Hyundai Motor Group was early to put biometrics into production cars. In late 2018 Hyundai showed a China-market Santa Fe with fingerprint sensors on the driver door handle and on the start button. In 2021 Genesis launched the GV60 with <b>Face Connect</b>, a near-infrared (NIR) camera on the B-pillar that recognises a registered face, plus a fingerprint reader in the centre console for starting the car. For a body-electrical engineer these systems look like a new sensor added to the smart-key world. Underneath they are a hard problem in security, false-accept and false-reject trade-offs, low-power wake-up and privacy.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>Module names, sensor placement, number of stored profiles and the exact unlock and start rules vary by model, model year and market. Some features are offered only in some regions. Always follow the current service information and GDS procedure for the exact VIN. The figures in this chapter are teaching values unless a source is named.</div>
+
+<h3>What has shipped (public sources)</h3>
+<table>
+<tr><th>Vehicle / system</th><th>Sensors</th><th>What it does</th><th>Publicly stated details</th></tr>
+<tr><td>Santa Fe (TM), China market, shown 2018</td><td>Capacitive fingerprint sensor on the driver outside handle and on the start button</td><td>Unlock with a fingerprint; start with a fingerprint on the start button</td><td>Hyundai claimed about 1 in 50,000 chance of accepting the wrong person; profiles for more than one driver, linked to seat and mirror settings</td></tr>
+<tr><td>Genesis GV60 (JW), from 2021</td><td>NIR face camera on the driver B-pillar; fingerprint reader in the centre console</td><td>Face unlocks the doors; a fingerprint plus a press of the start button starts the car</td><td>Up to two faces registered; the fingerprint also authorises in-car payments and Valet Mode; the start must follow within a short time window after the fingerprint</td></tr>
+<tr><td>Later Genesis and Hyundai models</td><td>Fingerprint reader in the console on some trims</td><td>Start authorisation, profile recall, payment and valet functions</td><td>Fit and functions depend on trim and market; check the owner manual for the VIN</td></tr>
+</table>
+<p>Sources: <a href="https://www.autocar.co.uk/car-news/new-cars/hyundai-brings-fingerprint-recognition-2019-santa-fe" target="_blank">Autocar on the 2019 Santa Fe</a>, <a href="https://www.motor1.com/news/298968/hyundai-santa-fe-fingerprint-tech/" target="_blank">Motor1</a>, <a href="https://owners.genesis.com/us/en/resources/getting-started/Genesis-GV60-How-to-use-Fingerprint-Reader-and-Face-Connect.html" target="_blank">Genesis owners: GV60 fingerprint and Face Connect</a>, <a href="https://www.jdpower.com/cars/shopping-guides/what-is-genesis-face-connect-and-how-does-it-work" target="_blank">J.D. Power</a>.</p>
+
+<h3>Architecture: where biometrics sit in the access chain</h3>
+<p>A biometric sensor does not replace the immobilizer. It is an extra <b>authorisation factor</b> that feeds the same body controller logic that a smart key, phone key or NFC card already feeds. The safest designs keep the cryptographic immobilizer handshake between the engine or VCU side and the body side unchanged, and let the biometric module simply say "authorised user N is present" over an authenticated message.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biometric access chain: sensors, biometric controller, body controller, immobilizer and profile recall">
+<rect x="20" y="20" width="140" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="90" y="42" text-anchor="middle" font-size="12" fill="currentColor">NIR face camera</text>
+<text x="90" y="58" text-anchor="middle" font-size="10" fill="currentColor">B-pillar, IR LED</text>
+<rect x="20" y="150" width="140" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="90" y="172" text-anchor="middle" font-size="12" fill="currentColor">Fingerprint sensor</text>
+<text x="90" y="188" text-anchor="middle" font-size="10" fill="currentColor">handle or console</text>
+<rect x="230" y="80" width="150" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="305" y="105" text-anchor="middle" font-size="12" fill="currentColor">Biometric controller</text>
+<text x="305" y="122" text-anchor="middle" font-size="10" fill="currentColor">matching + secure storage</text>
+<text x="305" y="137" text-anchor="middle" font-size="10" fill="currentColor">of templates</text>
+<line x1="160" y1="45" x2="230" y2="100" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="175" x2="230" y2="130" stroke="currentColor" stroke-width="1.5"/>
+<rect x="450" y="40" width="180" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="540" y="62" text-anchor="middle" font-size="12" fill="currentColor">Body controller (IBU)</text>
+<text x="540" y="78" text-anchor="middle" font-size="10" fill="currentColor">lock / start permission</text>
+<rect x="450" y="150" width="180" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="540" y="172" text-anchor="middle" font-size="12" fill="currentColor">Profile recall</text>
+<text x="540" y="188" text-anchor="middle" font-size="10" fill="currentColor">seat, mirror, HUD, AVN</text>
+<line x1="380" y1="105" x2="450" y2="65" stroke="currentColor" stroke-width="1.5"/>
+<line x1="380" y1="125" x2="450" y2="175" stroke="currentColor" stroke-width="1.5"/>
+<text x="415" y="80" text-anchor="middle" font-size="10" fill="currentColor">auth msg</text>
+<text x="415" y="168" text-anchor="middle" font-size="10" fill="currentColor">user ID</text>
+<text x="330" y="222" text-anchor="middle" font-size="11" fill="currentColor">Templates never leave the controller; only a match result and a user number go on the bus</text>
+</svg></div>
+
+<h4>Typical functional blocks</h4>
+<table>
+<tr><th>Block</th><th>Job</th><th>Design notes</th></tr>
+<tr><td>Fingerprint sensor</td><td>Captures a ridge image</td><td>Usually capacitive. Needs ESD protection, a hard cover (for example sapphire or coated glass) and a wake-on-touch line so the matcher can sleep</td></tr>
+<tr><td>Face camera</td><td>Captures an NIR image of the face</td><td>NIR LED lighting works at night and is harder to fool with a printed photo. Lens heating or defog may be needed in cold climates</td></tr>
+<tr><td>Matcher</td><td>Compares the live sample to the stored template and returns a score</td><td>Runs in a secure processor or trusted execution area; the threshold sets FAR and FRR</td></tr>
+<tr><td>Template store</td><td>Holds enrolled features, not raw images</td><td>Encrypted and bound to the module; not readable over diagnostics</td></tr>
+<tr><td>Liveness check</td><td>Rejects photos, masks or fake fingers</td><td>NIR reflectance, depth or texture cues; for fingers, capacitance and ridge-shape cues</td></tr>
+<tr><td>Body controller interface</td><td>Turns a match into unlock or start permission</td><td>Authenticated CAN message (see the <a onclick="show('secoc-deep-dive')">SecOC chapter</a>), plus a time window for the start</td></tr>
+</table>
+
+<h3>FAR, FRR and the threshold trade-off</h3>
+<p>Every biometric matcher produces a similarity score. A threshold decides accept or reject. Two error rates move in opposite directions as the threshold changes:</p>
+<table>
+<tr><th>Term</th><th>Meaning</th><th>Customer effect</th><th>If threshold is raised</th></tr>
+<tr><td>FAR (false accept rate)</td><td>Chance a different person is accepted</td><td>Security risk</td><td>Goes down</td></tr>
+<tr><td>FRR (false reject rate)</td><td>Chance the real owner is rejected</td><td>Annoyance, complaints, "my car will not start"</td><td>Goes up</td></tr>
+<tr><td>EER (equal error rate)</td><td>The point where FAR equals FRR</td><td>Used to compare matchers</td><td>Not a setting; a property of the matcher</td></tr>
+</table>
+<p>Vehicle use is harsh on FRR: cold or wet fingers, gloves, dirt, cuts, sunlight behind the face, sunglasses, hats and masks. That is why every production system keeps a fallback: the smart key, phone key or NFC card still works.</p>
+
+<div class="callout example"><span class="lbl">Worked example — attempts, lockout and real-world FRR</span>
+<p>Assume a fingerprint matcher with FAR = 1 in 50,000 per attempt (the figure Hyundai quoted publicly for the Santa Fe) and a lockout after 5 failed attempts.</p>
+<ol>
+<li><b>Attacker with a random finger:</b> chance of success before lockout is about 5 &times; (1/50,000) = 1 in 10,000. Without the lockout, 1,000 tries would give about 2 percent. The lockout counter is a real security control, so it must be stored in non-volatile memory and survive a battery disconnect.</li>
+<li><b>Owner with FRR = 2 percent per touch:</b> if the touches were independent, three failures in a row would be 0.02<sup>3</sup> = 8 in a million. In real life they are <i>not</i> independent: a wet or cold finger fails again and again. Field FRR on a winter morning can be far higher than the lab value.</li>
+<li><b>Engineering result:</b> the useful numbers are FRR in bad conditions and the time to fall back to the key. Requirement example: "If biometric start fails, the key fob path must be available with no extra steps."</li>
+</ol>
+</div>
+
+<h3>Enrollment, deletion and profiles</h3>
+<table>
+<tr><th>Step</th><th>Typical conditions</th><th>Why</th></tr>
+<tr><td>Enroll a new face or finger</td><td>Vehicle in P, ignition on, a valid key present; some models ask for both keys</td><td>Stops a person with only temporary access from adding themselves</td></tr>
+<tr><td>Link to profile</td><td>Each biometric user maps to a driver profile number</td><td>Seat, mirrors, HUD, climate and AVN settings recall on match</td></tr>
+<tr><td>Delete a user</td><td>From the AVN menu with a valid key; the module may also delete on factory reset</td><td>Needed when the car is sold; privacy laws in many markets expect it</td></tr>
+<tr><td>Module replacement</td><td>Templates do not transfer; users must enroll again</td><td>Templates are bound to the hardware and must not be exportable</td></tr>
+</table>
+
+<div class="callout danger"><span class="lbl">Privacy and law</span>Biometric data is special personal data in many places (for example under the EU GDPR and some US state laws). A good design keeps templates inside the car, never sends them to the cloud, offers a clear delete path, and keeps logs free of raw images. Check the regional legal requirements before adding any telemetry about biometric use.</div>
+
+<h3>Power and wake-up design</h3>
+<p>A face camera that runs all the time would drain the 12&nbsp;V battery. Typical strategies:</p>
+<ul>
+<li><b>Wake on approach:</b> the smart-key LF/UWB search or a phone key detects the owner and wakes the camera only then. With no key at all, a touch on the door handle or a capacitive sensor can start a short capture window.</li>
+<li><b>Short capture windows:</b> a few seconds of NIR lighting, then sleep.</li>
+<li><b>Fingerprint sensors</b> often have a low-power finger-detect mode that draws microamps until touched.</li>
+</ul>
+<p>Use the dark-current budget from the <a onclick="show('dark-current')">dark current chapter</a>: every repeated false wake (wind-blown leaves, rain on the handle, people walking past in a car park) adds to the battery drain.</p>
+
+<div class="callout example"><span class="lbl">Worked example — dark-current cost of false wakes</span>
+<p>Assume each face-camera wake draws 400&nbsp;mA for 4&nbsp;s, including the controller and NIR LEDs. That is 400 &times; 4 / 3600 = about 0.44&nbsp;mAh per wake.</p>
+<p>A car parked on a busy street gets 300 false wakes per day: 300 &times; 0.44 = about 133&nbsp;mAh per day, or an average of about 5.5&nbsp;mA. That is larger than many whole-vehicle sleep current targets. Mitigations: require a key or phone presence before using the camera, back off after several empty wakes, and record a wake-reason counter so the issue can be found in the field.</p>
+</div>
+
+<h3>Diagnostics: common complaints</h3>
+<table>
+<tr><th>Symptom</th><th>Likely causes</th><th>Checks</th></tr>
+<tr><td>Fingerprint often rejected</td><td>Dry, cold or wet skin; dirty or scratched sensor; poor enrollment</td><td>Clean the sensor; re-enroll using several finger positions; check for a software update</td></tr>
+<tr><td>Face unlock fails in sun or at night</td><td>Strong backlight; dirty camera window; IR LED fault</td><td>Clean the window; read module DTCs; check live data for the IR LED driver if available</td></tr>
+<tr><td>"Biometric unavailable" message</td><td>Module not on the bus, failed security check or lockout</td><td>Check power and ground, network communication DTCs, and whether the lockout timer is active</td></tr>
+<tr><td>Profiles not recalled after a match</td><td>Profile mapping lost after a module change or AVN reset</td><td>Re-link users to profiles; confirm variant coding</td></tr>
+<tr><td>Battery drain after parking</td><td>Repeated wakes of the camera or the fingerprint module</td><td>Measure parasitic current; check the wake-reason data; look for a stuck handle touch sensor</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Field tip</span>Always ask the customer whether the key fob path works. If the fob also fails, the fault is probably in the shared body controller, immobilizer or network, not in the biometric hardware.</div>
+
+<h3>Security threats and controls</h3>
+<table>
+<tr><th>Threat</th><th>Control</th></tr>
+<tr><td>Photo or video of the owner</td><td>NIR imaging and liveness checks</td></tr>
+<tr><td>Lifted or moulded fingerprint</td><td>Liveness cues, sensor quality, and the lockout counter</td></tr>
+<tr><td>Fake "match OK" message injected on CAN</td><td>Message authentication (SecOC) and freshness counters; gateway filtering</td></tr>
+<tr><td>Swapping in a used biometric module with someone else enrolled</td><td>Module pairing with the body controller and immobilizer; templates bound to the hardware</td></tr>
+<tr><td>Reading templates over diagnostics</td><td>No DID gives template access; enrollment and deletion require security access and a valid key</td></tr>
+</table>
+<p>See also <a onclick="show('smart-key')">Smart Key</a>, <a onclick="show('immobilizer')">Immobilizer</a>, <a onclick="show('digital-key')">Digital Key</a> and <a onclick="show('driver-monitoring')">Driver Monitoring</a>, which uses similar NIR camera technology inside the cabin.</p>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>An engineer raises the fingerprint match threshold to make the system more secure. What else happens?</p>
+  <button class="opt">FAR goes up and FRR goes down</button>
+  <button class="opt">Both FAR and FRR go down</button>
+  <button class="opt">FAR goes down, but more owners are rejected (FRR goes up)</button>
+  <button class="opt">Nothing else changes; the EER is fixed</button>
+  <div class="exp">A stricter threshold rejects more impostors and also more genuine attempts. The EER describes the matcher; it is not the operating point.</div>
+</div>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>Why should a biometric controller send only a match result and a user number on the bus, not the template?</p>
+  <button class="opt">Templates are too large for CAN FD frames</button>
+  <button class="opt">Templates are sensitive personal data and must stay inside the secure module</button>
+  <button class="opt">The body controller cannot store data</button>
+  <button class="opt">UDS does not allow data above 8 bytes</button>
+  <div class="exp">Keeping templates inside the module protects privacy and makes cloning harder. The match result itself must still be authenticated.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-03. Model facts come from the cited public sources. Currents, rates and message designs are teaching examples, not Hyundai specifications.</div>
 `});
 </script>
 <script id="boot-script">
