@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-04 · run 73</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('cabin-air-quality')">Cabin Air Quality — AQS Gas Sensing, PM2.5 Fine-Dust Sensors, Smart Air Purification, CO2-Aware Recirculation &amp; After-Blow</a> (Part XV, Ch.122): sensor table, control-loop diagram, intake-door arbitration table, worked examples on recirculation CO2 build-up and the After-Blow current budget, PM2.5 display bands with hysteresis, a diagnostics table and two quizzes. Sources: <a href="https://press.kia.com/eu/en/home/media-resouces/press-releases/2019/Hyundai_Motor_Group_SmartAirPurification.html" target="_blank">Kia press, Smart Air Purification (2019)</a>, <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-group-develops-air-conditioning-technologies-to-maintain-clean-air-in-vehicles-0000000657" target="_blank">Hyundai newsroom, air-conditioning technologies (2020)</a>.</li>
+  <li><b>Recall check:</b> the Korea-market Porter II Electric power steering recall that could not be confirmed yesterday is now reported: on December 4 Korea announced recalls of 94,584 vehicles from five makers, of which 30,906 are Hyundai Porter II Electric trucks with a power steering defect that could malfunction while driving. No new US NHTSA campaigns for Hyundai, Kia or Genesis were found this week. Owner letters coming up: 26V664 (Genesis and G80 power seat switch fire risk, about 94,600 vehicles, December 7, 2026; park outdoors, remedy under development) and 26V692 and 26V693 (2026 loose fasteners, December 19, 2026). Sources: <a href="https://www.newswire.lk/2026/12/04/hyundai-kia-3-other-automakers-recall-over-94000-vehicles/" target="_blank">Newswire (Yonhap roundup)</a>, <a href="https://www.carpro.com/blog/weekly-recalls-hyundai/genesis-fire-risk-warning-mercedes-benz-ram-toyota" target="_blank">CarPro</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog</a>.</li>
+  <li><b>SDV / OTA:</b> no new OTA campaigns dated this week were found. Hyundai Australia lists a Palisade software update 26.4.2 released 11 May 2026. Sources: <a href="https://www.hyundai.com/content/hyundai/au/en/owning/ota-updates.html" target="_blank">Hyundai AU OTA updates</a>, <a href="https://owners.kia.com/us/en/ota-software-update-release-note.html" target="_blank">Kia US OTA release notes</a>.</li>
+  <li><b>Glossary:</b> added AQS, PM2.5, Optical particle counter, After-Blow, Recirculation duty, Ionizer.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-03 · run 72</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('biometric-access')">Biometric Vehicle Access — Fingerprint Start, Face Connect, Template Security &amp; FAR/FRR Engineering</a> (Part XV, Ch.121): a table of shipped systems (2019 China Santa Fe fingerprint, Genesis GV60 Face Connect), an access-chain diagram, block and threat tables, enrollment and privacy rules, worked examples on lockout versus FAR and on the dark-current cost of camera false wakes, a diagnostics table and two quizzes. Sources: <a href="https://www.autocar.co.uk/car-news/new-cars/hyundai-brings-fingerprint-recognition-2019-santa-fe" target="_blank">Autocar</a>, <a href="https://owners.genesis.com/us/en/resources/getting-started/Genesis-GV60-How-to-use-Fingerprint-Reader-and-Face-Connect.html" target="_blank">Genesis owners site</a>.</li>
@@ -2821,6 +2830,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["AQS","Air quality sensor: a gas sensor in the HVAC intake that detects polluted outside air (CO, NOx, hydrocarbons) so the climate controller can switch to recirculation."],
+["PM2.5","Particulate matter with a diameter of 2.5 micrometres or less, measured in micrograms per cubic metre and shown by fine dust indicators."],
+["Optical particle counter","A dust sensor that counts particles by the light they scatter from a laser or LED beam crossing a small sampled air stream."],
+["After-Blow","A climate function that runs the blower for a short time after the vehicle is switched off to dry the evaporator and limit odour and mould."],
+["Recirculation duty","The share of time the intake door stays in recirculation; too much lets cabin CO2 rise and fogs the glass."],
+["Ionizer","An HVAC module that releases charged ions into the airflow to help clump fine particles and reduce airborne microbes."],
 ["FAR","False accept rate: the chance that a biometric matcher accepts a person who is not enrolled."],
 ["FRR","False reject rate: the chance that a biometric matcher rejects the enrolled owner."],
 ["EER","Equal error rate: the matcher threshold point where FAR equals FRR, used to compare biometric matchers."],
@@ -10365,6 +10380,120 @@ chapter({part:"Part XV · Extended Systems", id:"biometric-access", num:"121", t
   <div class="exp">Keeping templates inside the module protects privacy and makes cloning harder. The match result itself must still be authenticated.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-03. Model facts come from the cited public sources. Currents, rates and message designs are teaching examples, not Hyundai specifications.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"cabin-air-quality", num:"122", title:"Cabin Air Quality — AQS Gas Sensing, PM2.5 Fine-Dust Sensors, Smart Air Purification, CO2-Aware Recirculation &amp; After-Blow", mins:11, tag:"Climate · Sensors", html:`
+<p>Cabin air quality used to mean a pollen filter and a recirculation button. On current Hyundai Motor Group vehicles it is a small closed-loop system: sensors judge the outside and inside air, the climate controller moves the intake door and blower, the cluster or infotainment shows an air-quality level, and some functions keep running after the car is switched off. This chapter looks at it as a body-electrical engineer: the sensors, the control logic, the wake and current budget, and how to diagnose it. It builds on <a onclick="show('climate-comfort')">Climate &amp; Comfort</a> and <a onclick="show('hvac-actuators')">HVAC actuators</a>.</p>
+
+<div class="callout"><span class="lbl">Standing caveat</span>Content, sensor types and module names vary by platform, model year, trim and market. Many fine-dust features first launched on Korea-market vehicles. Always confirm in the GDS service information and vehicle circuit diagram for the exact VIN.</div>
+
+<h3>1. What Hyundai Motor Group announced</h3>
+<p>In 2019 the Group described a Smart Air Purification system: a laser-based particle sensor judges the cabin air as excellent, good, fair or poor, and purification starts automatically when the level drops to fair and runs until it returns to excellent. The release said the laser design avoids the lens fouling that affects simpler dust sensors. In 2020 it announced further climate technologies: a Fine Dust Indicator showing PM2.5 on screen (0–15 µg/m³ blue, 16–35 green, 36–75 orange, 76 and above red), After-Blow to dry the evaporator after shutdown, and Multi-Air mode with extra vents for gentler airflow. The 2020 release said these would start on select Korea models and spread later. Sources: <a href="https://press.kia.com/eu/en/home/media-resouces/press-releases/2019/Hyundai_Motor_Group_SmartAirPurification.html" target="_blank">Kia press, 2019</a>, <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-group-develops-air-conditioning-technologies-to-maintain-clean-air-in-vehicles-0000000657" target="_blank">Hyundai newsroom, 2020</a>.</p>
+
+<h3>2. The sensor set</h3>
+<table>
+<tr><th>Sensor</th><th>Where</th><th>What it measures</th><th>Typical interface</th></tr>
+<tr><td>AQS (gas sensor)</td><td>Fresh-air intake, near the cowl</td><td>Rise in oxidising (NOx) and reducing (CO, hydrocarbon) gases from traffic</td><td>PWM or LIN to the climate controller</td></tr>
+<tr><td>PM2.5 particle sensor</td><td>HVAC case or near the recirculation inlet</td><td>Particle concentration in µg/m³ by laser or LED light scattering</td><td>UART or LIN, sometimes a small dedicated module</td></tr>
+<tr><td>Humidity / glass-temperature sensor</td><td>Windshield, behind the mirror</td><td>Relative humidity and glass temperature for dew point</td><td>LIN (see <a onclick="show('auto-defog')">Auto Defog</a>)</td></tr>
+<tr><td>CO2 sensor (some markets)</td><td>Cabin, headliner or console</td><td>Cabin CO2 by NDIR absorption</td><td>LIN or CAN</td></tr>
+<tr><td>Ambient and in-car temperature</td><td>Bumper; dash aspirator</td><td>Temperatures for auto climate</td><td>Thermistor inputs</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Why laser counters</span>A gas AQS reacts to traffic exhaust but cannot see dust. An optical particle counter pulls a small air sample past a light beam and counts the flashes each particle scatters. Lens and chamber fouling makes cheap sensors read high over time, which is why the Group highlighted a laser design. Expect a small fan inside the sensor: a noisy or stalled fan is a real field failure.</div>
+
+<h3>3. Control architecture</h3>
+<div class="diagwrap"><svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cabin air quality control loop: sensors feed the climate controller, which drives the intake door, blower, ionizer and display">
+<rect x="20" y="20" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="95" y="45" text-anchor="middle" font-size="12" fill="currentColor">AQS gas sensor</text>
+<rect x="20" y="90" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="95" y="115" text-anchor="middle" font-size="12" fill="currentColor">PM2.5 sensor</text>
+<rect x="20" y="160" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="95" y="185" text-anchor="middle" font-size="12" fill="currentColor">Humidity / CO2</text>
+<rect x="250" y="70" width="160" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="330" y="102" text-anchor="middle" font-size="12" fill="currentColor">Climate controller</text>
+<text x="330" y="120" text-anchor="middle" font-size="10" fill="currentColor">intake arbitration</text>
+<line x1="170" y1="40" x2="250" y2="90" stroke="currentColor" stroke-width="1.5"/>
+<line x1="170" y1="110" x2="250" y2="110" stroke="currentColor" stroke-width="1.5"/>
+<line x1="170" y1="180" x2="250" y2="130" stroke="currentColor" stroke-width="1.5"/>
+<rect x="490" y="15" width="150" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="565" y="38" text-anchor="middle" font-size="11" fill="currentColor">Intake door (LIN)</text>
+<rect x="490" y="65" width="150" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="565" y="88" text-anchor="middle" font-size="11" fill="currentColor">Blower PWM</text>
+<rect x="490" y="115" width="150" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="565" y="138" text-anchor="middle" font-size="11" fill="currentColor">Ionizer / purifier</text>
+<rect x="490" y="165" width="150" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="565" y="188" text-anchor="middle" font-size="11" fill="currentColor">Cluster / AVN display (CAN)</text>
+<line x1="410" y1="90" x2="490" y2="33" stroke="currentColor" stroke-width="1.5"/>
+<line x1="410" y1="100" x2="490" y2="83" stroke="currentColor" stroke-width="1.5"/>
+<line x1="410" y1="120" x2="490" y2="133" stroke="currentColor" stroke-width="1.5"/>
+<line x1="410" y1="130" x2="490" y2="183" stroke="currentColor" stroke-width="1.5"/>
+</svg></div>
+
+<p>The hard part is arbitration. Several requests fight over one intake door:</p>
+<table>
+<tr><th>Request</th><th>Wants</th><th>Typical priority</th></tr>
+<tr><td>Defrost / defog (dew-point risk)</td><td>Fresh air, A/C on</td><td>Highest: visibility is safety</td></tr>
+<tr><td>Driver manual button</td><td>Recirc or fresh</td><td>High, often with a timeout</td></tr>
+<tr><td>AQS pollution spike (tunnel, truck ahead)</td><td>Recirc for a short time</td><td>Medium, time-limited</td></tr>
+<tr><td>Fine-dust purification</td><td>Recirc plus higher blower</td><td>Medium</td></tr>
+<tr><td>CO2 or recirc-duty limit</td><td>Fresh air</td><td>Overrides AQS and dust after a set time</td></tr>
+<tr><td>Fast cool-down</td><td>Recirc</td><td>Low, only at high cabin temperature</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Watch out</span>Long recirculation with several occupants pushes cabin CO2 well above outside levels and raises humidity, which fogs the glass. Any recirc request from AQS or dust logic needs a maximum dwell time and must yield to the defog logic.</div>
+
+<h3>4. Worked examples</h3>
+<div class="callout example"><span class="lbl">Worked example · recirculation dwell</span>
+<p>Assume a teaching cabin of 3 m³ with four occupants, each breathing out about 0.3 L of CO2 per minute, and recirculation leakage of fresh air near zero. CO2 added per minute = 4 × 0.3 = 1.2 L. In 3 m³ (3000 L) that is 1.2 / 3000 = 400 ppm per minute. Starting from about 450 ppm, the cabin passes 2000 ppm in roughly (2000 − 450) / 400 ≈ 4 minutes. That is why a design limits automatic recirc to a few minutes, or uses a CO2 sensor to end it. Numbers are illustrative, not Hyundai calibration.</p>
+</div>
+
+<div class="callout example"><span class="lbl">Worked example · After-Blow current budget</span>
+<p>After-Blow runs the blower after shutdown to dry the evaporator. Suppose it waits 30 minutes, then runs the blower at low speed for 10 minutes at 4 A. Charge used = 4 A × (10 / 60) h ≈ 0.67 Ah. On a 60 Ah 12 V battery that is about 1 percent, so it is fine once, but it must be blocked when the battery sensor reports a low state of charge, and the climate controller must go back to sleep afterwards. If a dark-current test shows a 4 A step 30 minutes after lock, check whether After-Blow is enabled before chasing a fault. See <a onclick="show('dark-current')">Dark Current</a> and <a onclick="show('ibs-power-mgmt')">IBS power management</a>.</p>
+</div>
+
+<h3>5. Display logic</h3>
+<p>The fine-dust indicator maps a filtered PM2.5 value to colour bands. Raw optical counts are noisy, so the controller averages over tens of seconds and adds hysteresis so the colour does not flicker at a band edge. A sensible pattern: change to a worse band at once, but to a better band only after the value has stayed below the edge minus a margin for some seconds.</p>
+<table>
+<tr><th>PM2.5 (µg/m³)</th><th>Announced colour</th><th>Typical action</th></tr>
+<tr><td>0–15</td><td>Blue</td><td>Purification stops</td></tr>
+<tr><td>16–35</td><td>Green</td><td>Normal operation</td></tr>
+<tr><td>36–75</td><td>Orange</td><td>Auto purification (recirc + blower)</td></tr>
+<tr><td>76 and above</td><td>Red</td><td>Max purification, prompt to close windows</td></tr>
+</table>
+
+<h3>6. Diagnostics</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Check</th></tr>
+<tr><td>Dust level always red</td><td>Fouled optical chamber, stalled sensor fan, smoke residue</td><td>Live data in a clean garage; fan noise; sensor DTC</td></tr>
+<tr><td>Dust level always blue, never changes</td><td>Sensor not communicating, default value shown</td><td>LIN/UART comms DTC, supply and ground</td></tr>
+<tr><td>Recirc engages randomly on highway</td><td>AQS sensitivity, diesel traffic, fault in AQS signal</td><td>AQS live signal; compare with route</td></tr>
+<tr><td>Windows fog on auto</td><td>Recirc dwell too long, humidity sensor fault</td><td>Recirc request source in live data; defog sensor</td></tr>
+<tr><td>Musty odour</td><td>Wet evaporator, After-Blow disabled, clogged drain</td><td>Drain hose, After-Blow setting, cabin filter age</td></tr>
+<tr><td>Battery flat after parking</td><td>Blower or purifier not shutting down</td><td>Dark-current trace; climate module sleep</td></tr>
+</table>
+
+<div class="callout danger"><span class="lbl">Safety</span>Never let an air-quality feature lock out defrost. If the windshield fogs, visibility comes first, even if the outside air is polluted.</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Why must automatic recirculation from the AQS or dust logic have a maximum dwell time?</p>
+  <button class="opt">The intake door motor overheats</button>
+  <button class="opt">LIN traffic becomes too high</button>
+  <button class="opt">Cabin CO2 and humidity rise quickly with occupants, causing drowsiness and fogging</button>
+  <button class="opt">The PM2.5 sensor needs fresh air to calibrate</button>
+  <div class="exp">With several people breathing in a closed cabin, CO2 can pass 2000 ppm in minutes and humidity fogs the glass, so recirc must time out and yield to defog.</div>
+</div>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A dark-current trace shows a 4 A step about 30 minutes after locking, lasting about 10 minutes. What should you check first?</p>
+  <button class="opt">A shorted door lock actuator</button>
+  <button class="opt">Whether After-Blow evaporator drying is enabled</button>
+  <button class="opt">The TPMS receiver</button>
+  <button class="opt">The airbag control unit</button>
+  <div class="exp">A timed, low-speed blower run after shutdown matches After-Blow. Confirm the setting and that the module sleeps afterwards before looking for a fault.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-04. Announced features and colour bands come from the cited Hyundai Motor Group releases. Volumes, currents and priority tables are teaching examples, not Hyundai specifications.</div>
 `});
 </script>
 <script id="boot-script">
