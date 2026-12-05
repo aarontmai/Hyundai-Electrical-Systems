@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-05 · run 74</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('stop-lamp-switch')">Brake Pedal Signals &amp; the Stop Lamp Switch — Dual Contacts, Plausibility, Start/Shift Interlocks &amp; Pedal-Travel Sensors</a> (Part XV, Ch.123): contact-logic and consumer tables, signal-distribution diagram, plausibility rules, switch versus pedal-travel sensor comparison, a six-step diagnostic workflow, two worked examples (no-start from a lost contact-2 feed, stop-lamp dark current from a crumbled stopper pad) and a quiz. Includes field history from US campaigns 13V113, 16V574 and 17V769. Sources: <a href="https://www.motorverso.com/recalls/hyundai/13V113000/" target="_blank">13V113</a>, <a href="https://auto-recalls.justia.com/hyundai/elantra/2013/16v574000" target="_blank">16V574</a>, <a href="https://auto-recalls.justia.com/hyundai/elantra/2013/17v769000" target="_blank">17V769</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis NHTSA campaigns dated this week were found. Still pending owner letters: 26V664 (2015-2016 Genesis and 2017-2020 G80 power seat switch overheating, 94,622 vehicles, letters around December 7, park outdoors, remedy under development) and 26V692/26V693 (2026 Elantra and Tucson Hybrid loose nuts, letters December 19). Korea: the December 4 multi-maker recall includes 30,906 Hyundai Porter II Electric trucks for power steering. Sources: <a href="https://www.carpro.com/blog/weekly-recalls-hyundai/genesis-fire-risk-warning-mercedes-benz-ram-toyota" target="_blank">CarPro weekly recalls</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog</a>, <a href="https://www.newswire.lk/2026/12/04/hyundai-kia-3-other-automakers-recall-over-94000-vehicles/" target="_blank">Newswire</a>.</li>
+  <li><b>SDV / OTA:</b> no new OTA or software-defined-vehicle announcements dated this week were found.</li>
+  <li><b>Glossary:</b> added Stop lamp switch (BLS), Brake switch correlation, Pedal stopper pad, Brake override, Pedal-travel sensor (PTS), Shift lock.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-04 · run 73</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('cabin-air-quality')">Cabin Air Quality — AQS Gas Sensing, PM2.5 Fine-Dust Sensors, Smart Air Purification, CO2-Aware Recirculation &amp; After-Blow</a> (Part XV, Ch.122): sensor table, control-loop diagram, intake-door arbitration table, worked examples on recirculation CO2 build-up and the After-Blow current budget, PM2.5 display bands with hysteresis, a diagnostics table and two quizzes. Sources: <a href="https://press.kia.com/eu/en/home/media-resouces/press-releases/2019/Hyundai_Motor_Group_SmartAirPurification.html" target="_blank">Kia press, Smart Air Purification (2019)</a>, <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-group-develops-air-conditioning-technologies-to-maintain-clean-air-in-vehicles-0000000657" target="_blank">Hyundai newsroom, air-conditioning technologies (2020)</a>.</li>
@@ -2958,6 +2967,12 @@ var GLOSS = [
 ["Fusible link","A heavy-gauge protective link near the battery that melts to protect a main feeder."],
 ["PTC resettable fuse","A polymer device whose resistance rises sharply when overheated, resetting after cooling."],
 ["Smart fuse","An electronic high-side output with current sensing and a software or hardware trip."],
+["Stop lamp switch (BLS)","Brake light switch at the pedal; usually dual-contact, one normally open and one normally closed, so controllers can check plausibility."],
+["Brake switch correlation","A check that the two brake switch contacts are in opposite states; disagreement beyond a debounce time sets a DTC."],
+["Pedal stopper pad","The rubber or plastic pad the brake switch plunger rests on; if it wears away the switch can read pressed with the pedal released."],
+["Brake override","Engine or motor torque reduction when brake and accelerator are pressed together."],
+["Pedal-travel sensor (PTS)","Redundant position sensor measuring brake pedal travel on brake-by-wire systems, used instead of or with a switch."],
+["Shift lock","Interlock that prevents leaving Park unless the brake pedal is pressed."],
 ["Ampacity derating","Reducing a wire current rating for high ambient temperature or bundling."],
 ["Pyrotechnic fuse","A fuse that cuts a conductor on command with a small charge, used in some high-voltage disconnects."],
   ["Hands-on detection (HOD)","Function that confirms the driver is holding the steering wheel, using rim capacitance, steering torque or both."],
@@ -10494,6 +10509,109 @@ chapter({part:"Part XV · Extended Systems", id:"cabin-air-quality", num:"122", 
   <div class="exp">A timed, low-speed blower run after shutdown matches After-Blow. Confirm the setting and that the module sleeps afterwards before looking for a fault.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-04. Announced features and colour bands come from the cited Hyundai Motor Group releases. Volumes, currents and priority tables are teaching examples, not Hyundai specifications.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"stop-lamp-switch", num:"123", title:"Brake Pedal Signals &amp; the Stop Lamp Switch — Dual Contacts, Plausibility, Start/Shift Interlocks &amp; Pedal-Travel Sensors", mins:12, tag:"Body / Chassis interface", html:`
+<p>The brake pedal is one of the most widely consumed inputs in the whole vehicle. A single press lights the stop lamps, permits push-button start, releases the shift lock, cancels cruise control, holds the vehicle in Auto Hold, and tells the stability system and engine controller that the driver wants to slow down. Because so many functions depend on it, a cheap switch at the top of the pedal arm can cause symptoms that look like a dead starter, a stuck shifter, a cruise fault or a stability warning. This chapter explains how the signal is built, who uses it, how plausibility is checked, and how to diagnose it.</p>
+
+<div class="callout"><span class="lbl">Standing caveat</span>Switch types, contact logic, wiring and which module reads the signal vary by platform, model year, trim and market. Brake-by-wire vehicles (see the IEB chapter) may use a pedal-travel sensor instead of, or as well as, a classic switch. Always confirm in the GDS service information and vehicle circuit diagram for the exact vehicle.</div>
+
+<h3>1. Why one pedal needs two signals</h3>
+<p>A single contact is not trusted for safety-related decisions. Most designs use a <b>dual-contact stop lamp switch</b> (often called the brake light switch, BLS): one contact closes when the pedal is pressed and the other opens. Software compares the two. If both are closed or both open for longer than a debounce window, the signal is implausible and the controllers fall back to a safe strategy and log a DTC.</p>
+<table>
+<tr><th>Contact</th><th>Typical name</th><th>Pedal released</th><th>Pedal pressed</th><th>Main consumers</th></tr>
+<tr><td>Contact 1 (normally open)</td><td>Stop lamp / brake switch 1</td><td>Open (0 V)</td><td>Closed (battery voltage)</td><td>Stop lamps, high-mount stop lamp, start permission, shift lock</td></tr>
+<tr><td>Contact 2 (normally closed)</td><td>Brake test switch / switch 2</td><td>Closed (voltage present)</td><td>Open (0 V)</td><td>Engine ECU and ESC plausibility, cruise cancel</td></tr>
+</table>
+<p>The stop lamp contact usually carries real lamp current (or switches a driver input on newer LED designs) and is powered from a constant battery feed, so stop lamps work with the ignition off. The second contact is often a low-current signal referenced to an ignition feed and read only by controllers.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Brake pedal dual-contact switch feeding stop lamps, body controller, engine controller and ESC, with the signal shared on CAN">
+<rect x="20" y="85" width="140" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="90" y="110" text-anchor="middle" font-size="12" fill="currentColor">Brake pedal</text>
+<text x="90" y="128" text-anchor="middle" font-size="11" fill="currentColor">dual-contact switch</text>
+<rect x="250" y="15" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="325" y="40" text-anchor="middle" font-size="12" fill="currentColor">Stop lamps / HMSL</text>
+<rect x="250" y="75" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="325" y="100" text-anchor="middle" font-size="12" fill="currentColor">Body controller (IBU)</text>
+<rect x="250" y="135" width="150" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="325" y="160" text-anchor="middle" font-size="12" fill="currentColor">Engine ECU / VCU</text>
+<rect x="250" y="190" width="150" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="325" y="212" text-anchor="middle" font-size="12" fill="currentColor">ESC / IEB</text>
+<line x1="160" y1="105" x2="250" y2="35" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="110" x2="250" y2="95" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="120" x2="250" y2="155" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="128" x2="250" y2="207" stroke="currentColor" stroke-width="1.5"/>
+<rect x="480" y="85" width="160" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="560" y="110" text-anchor="middle" font-size="12" fill="currentColor">CAN brake status</text>
+<text x="560" y="128" text-anchor="middle" font-size="11" fill="currentColor">shift lock, cruise, AVH, ISG</text>
+<line x1="400" y1="95" x2="480" y2="110" stroke="currentColor" stroke-width="1.5"/>
+<line x1="400" y1="155" x2="480" y2="120" stroke="currentColor" stroke-width="1.5"/>
+<line x1="400" y1="207" x2="480" y2="130" stroke="currentColor" stroke-width="1.5"/>
+</svg></div>
+
+<h3>2. Who consumes the brake signal</h3>
+<table>
+<tr><th>Function</th><th>What it needs</th><th>Symptom if the signal is missing</th></tr>
+<tr><td>Stop lamps</td><td>Contact 1, hard-wired or via a lamp driver</td><td>No brake lights, or lamps stuck on (battery drain)</td></tr>
+<tr><td>Push-button start</td><td>Brake pressed (automatic) or clutch pressed (manual)</td><td>Pressing START only cycles ACC/ON; cluster prompts to press the brake</td></tr>
+<tr><td>Shift lock / shift-by-wire</td><td>Brake pressed to leave Park</td><td>Cannot move out of P; manual shift-lock release needed</td></tr>
+<tr><td>Cruise / Smart Cruise</td><td>Brake press cancels; plausibility must be OK to engage</td><td>Cruise will not set, or cancels immediately</td></tr>
+<tr><td>ESC / ABS / brake assist</td><td>Driver braking intent, cross-checked with pressure</td><td>ESC or brake warning lamp, stored plausibility DTC</td></tr>
+<tr><td>Auto Hold, EPB release</td><td>Brake press to activate or to release</td><td>Auto Hold will not engage; EPB will not release by switch</td></tr>
+<tr><td>Idle Stop &amp; Go</td><td>Brake held to stay stopped</td><td>Engine restarts unexpectedly or never stops</td></tr>
+<tr><td>Brake override (engine)</td><td>Brake plus throttle at the same time</td><td>Torque reduction logic cannot act; DTC set</td></tr>
+</table>
+
+<h3>3. Plausibility and fault logic</h3>
+<p>Controllers do not only compare the two contacts. They also check the switch against other evidence, for example brake pressure from the ESC pressure sensor, deceleration from wheel speeds, and on brake-by-wire systems the pedal-travel sensor. Typical rules (teaching examples, not Hyundai calibrations):</p>
+<ul>
+<li><b>Contact disagreement:</b> contact 1 and contact 2 in the same state for longer than about 0.5 to 2 s sets a switch circuit DTC.</li>
+<li><b>Pressure without switch:</b> master-cylinder pressure rises well above the light-application level, but the switch never reports pressed, across several brake events. This suggests a misadjusted or failed switch.</li>
+<li><b>Switch without pressure:</b> switch reports pressed for a long time while driving with no pressure and no deceleration. This suggests a stuck plunger or a pedal that does not fully return.</li>
+<li><b>Fallback:</b> cruise disabled, brake override may use pressure only, and the cluster may show a warning. Stop lamps may be driven from pressure on some designs.</li>
+</ul>
+
+<h3>4. Mechanical adjustment and the pedal stopper</h3>
+<p>Most classic switches are plunger types screwed or clipped into the pedal bracket. The pedal arm holds the plunger in when released. The gap between plunger and pedal sets how much travel is needed before the lamps light. If the gap is wrong, or if the rubber or plastic stopper pad that the plunger rests on wears or falls out, the plunger extends and the switch reads pressed with the foot off the pedal. That means lamps stay on, the battery drains, and the vehicle may be shifted out of Park without pressing the brake.</p>
+
+<div class="callout hy"><span class="lbl">Field history</span>Hyundai has run US recalls on exactly this interface. NHTSA campaign 13V113 replaced stop lamp switches that could function intermittently on a wide range of 2006 to 2011 models, about 1.7 million vehicles in total after an expansion. Campaign 16V574 (later expanded by 17V769) covered 2013 to 2014 Elantra vehicles whose brake pedal stopper pad could deteriorate, letting the switch plunger stay extended. Sources: <a href="https://www.motorverso.com/recalls/hyundai/13V113000/" target="_blank">13V113 summary</a>, <a href="https://auto-recalls.justia.com/hyundai/elantra/2013/16v574000" target="_blank">16V574</a>, <a href="https://auto-recalls.justia.com/hyundai/elantra/2013/17v769000" target="_blank">17V769</a>.</div>
+
+<h3>5. Brake-by-wire and pedal-travel sensors</h3>
+<p>On vehicles with an integrated electronic brake (IEB), the pedal is connected to a simulator and the brake controller measures pedal travel directly, often with redundant sensors. The stop lamp request can then come from the brake controller over CAN rather than a switch alone. The diagnostic approach changes: compare the two travel channels in live data, check the zero-point learn after replacement, and expect a calibration routine rather than a mechanical gap adjustment.</p>
+<table>
+<tr><th>Item</th><th>Classic switch</th><th>Pedal-travel sensor</th></tr>
+<tr><td>Output</td><td>Two on/off contacts</td><td>Two analogue or digital position channels</td></tr>
+<tr><td>Adjustment</td><td>Mechanical plunger gap</td><td>Zero-point / offset learn by scan tool routine</td></tr>
+<tr><td>Typical DTC theme</td><td>Switch circuit or plausibility</td><td>Sensor range, channel correlation, not learned</td></tr>
+<tr><td>Stop lamp source</td><td>Switch contact</td><td>Brake controller command, sometimes plus a switch</td></tr>
+</table>
+
+<h3>6. Diagnostic workflow</h3>
+<ol>
+<li>Check the stop lamps with the ignition off, pedal released and pressed. Lamps on with the pedal released points to the switch, its adjustment or the stopper pad.</li>
+<li>In GDS live data, watch both brake switch inputs in the engine ECU or VCU and the brake status in the ESC. Press slowly. Both should change within a few millimetres of each other and in opposite directions.</li>
+<li>Read DTCs in all modules. A brake plausibility code in the engine controller plus a cruise complaint is a classic pair.</li>
+<li>Inspect the pedal bracket: plunger present and square, stopper pad intact, connector locked, no aftermarket floor mat holding the pedal down.</li>
+<li>Measure at the connector: battery feed to contact 1, ignition feed to contact 2, and voltage drop across each contact when closed (should be very low, well under 0.5 V at lamp current).</li>
+<li>After replacement, set the gap per service information and run any required learn routine, then clear codes and road test cruise and start.</li>
+</ol>
+
+<div class="callout example"><span class="lbl">Worked example</span>A customer reports the car will not start and the cluster keeps saying press the brake pedal. Stop lamps work. Live data shows brake switch 1 changing correctly but brake switch 2 stays at 0 V whether the pedal is pressed or not. A DTC for brake switch correlation is stored in the engine controller. At the switch connector, the ignition feed to contact 2 is missing: a fuse in the ignition circuit has blown because of a chafed wire elsewhere on the same fuse. Because contact 1 and contact 2 now disagree, the start logic does not trust the pedal and refuses to crank. Repairing the chafed wire and replacing the fuse restores both signals; no switch replacement is needed. Lesson: working stop lamps do not prove the brake signal is good.</div>
+
+<div class="callout example"><span class="lbl">Worked example</span>Overnight dark current on a sedan measures about 1.5 A instead of the expected tens of milliamps. The rear stop lamps are found lit with the car locked. The pedal is fully up, but the switch plunger is extended because the pedal stopper pad has crumbled. The stop lamp circuit is battery-fed, so the lamps stayed on all night. Replacing the pad and checking the switch gap fixes both the drain and an intermittent ability to shift out of Park without braking.</div>
+
+<div class="callout warn"><span class="lbl">Caution</span>Do not bridge or unplug the brake switch to work around a no-start or shift-lock complaint. It defeats the shift interlock and the brake override, and stop lamps may not work.</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Stop lamps work, but cruise control will not engage and the engine controller has a brake switch correlation DTC. What is the most likely cause?</p>
+  <button class="opt">A failed stop lamp bulb</button>
+  <button class="opt">A blown stop lamp fuse</button>
+  <button class="opt">The second (normally closed) brake contact or its feed has failed</button>
+  <button class="opt">A low 12 V battery</button>
+  <div class="exp">Working lamps prove contact 1. A correlation code plus a cruise complaint points to the second contact or its ignition feed, which the controllers compare against contact 1.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-05. Recall numbers come from the cited NHTSA-based sources. Timing windows, voltages and fallback rules are teaching examples, not Hyundai specifications.</div>
 `});
 </script>
 <script id="boot-script">
