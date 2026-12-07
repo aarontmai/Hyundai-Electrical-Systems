@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-07 · run 76</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('lin-node-config')">LIN Node Configuration &amp; Diagnostics — NAD Assignment, the LDF, 0x3C/0x3D Frames &amp; Slave Replacement</a> (Part XIII, Ch.125): slave identity table, diagnostic frame layout and NAD ranges, node configuration services (0xB0 to 0xB7), diagnostic classes, a master/slave diagram, methods for addressing identical slaves, two worked examples with frame bytes (configuring a replacement HVAC flap actuator, reading product ID), a troubleshooting table and a quiz.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns beyond those already logged were found. Reminders: 26V664 owner letters (Genesis and G80 power seat switch, 94,622 vehicles, park outdoors) due around December 6 to 7, with interim letters posted December 1; 26V692/26V693 notifications December 19; 26V766 GV80 ball joint by January 18, 2027. Sources: <a href="https://settlementinsight.com/news/hyundai-genesis-recall-interim-letters-december-1-2026" target="_blank">Settlement Insight on 26V664 interim letters</a>, <a href="https://www.carpro.com/blog/weekly-recalls-hyundai/genesis-fire-risk-warning-mercedes-benz-ram-toyota" target="_blank">CarPro weekly recalls</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog</a>, <a href="https://gcn.com/?p=23698" target="_blank">GCN on GV80</a>.</li>
+  <li><b>SDV / OTA:</b> no new Pleos Connect or Gleo AI releases beyond the Grandeur update already logged were found. Source: <a href="https://biz.heraldcorp.com/article/10919990" target="_blank">Herald Business</a>.</li>
+  <li><b>Glossary:</b> added LDF, NCF, Master Request Frame, Slave Response Frame, AssignNAD, SNPD, Classic checksum.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-06 · run 75</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('ground-distribution')">Ground Distribution &amp; Ground-Fault Diagnosis — Ground Points, Splice Packs, Shared Returns &amp; Voltage-Drop Testing</a> (Part XII, Ch.124): return-path hierarchy table, power versus signal ground table, a shared-stud diagram, voltage-drop test procedure with teaching limits, bus-by-bus effects of ground offsets, an EV bonding-strap note, two worked examples (shared kick-panel stud, missing engine strap) and a quiz.</li>
@@ -2848,6 +2857,13 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["LDF","LIN Description File: the system-level file that defines a LIN bus, including baud rate, nodes, frames, signals, schedule tables and node addresses."],
+["NCF","Node Capability File: a supplier file describing what a single LIN slave supports, merged by the integrator into the LDF."],
+["Master Request Frame","LIN frame 0x3C, published by the master, carrying configuration and diagnostic requests to the slave addressed by its NAD."],
+["Slave Response Frame","LIN frame 0x3D, whose response is published by the one slave addressed in the previous master request."],
+["AssignNAD","LIN node configuration service 0xB0 that changes the diagnostic address of a slave identified by its supplier and function IDs."],
+["SNPD","Slave Node Position Detection: LIN auto-addressing in which each identical slave detects its physical position on the bus and takes a matching NAD."],
+["Classic checksum","LIN checksum over the data bytes only; always used for diagnostic frames 0x3C and 0x3D."],
 ["Voltage-drop test","Measuring the voltage across a connection or wire while the circuit carries its normal load; the reliable way to find resistive grounds and feeds."],
 ["Ground splice","A joint where several ground wires are combined onto one return wire, by crimp, ultrasonic weld or a joint-connector shorting bar."],
 ["Back-feed","Current returning through an unintended path, such as another circuit or a lamp, because the normal ground or feed is open or resistive."],
@@ -10755,6 +10771,101 @@ chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"ground-distributi
   <div class="exp">An ohmmeter uses almost no current, so a joint that is reduced to a few strands or a thin corroded contact can still read low. Voltage drop under real load shows the true fault. Adding a wire hides the problem instead of fixing it.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-06. Voltage-drop limits, common-mode ranges and symptom patterns are general teaching guidance, not Hyundai specifications. Ground point names and locations come from the service information for each vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XIII · Extended Networking", id:"lin-node-config", num:"125", title:"LIN Node Configuration &amp; Diagnostics — NAD Assignment, the LDF, 0x3C/0x3D Frames &amp; Slave Replacement", mins:12, tag:"Networking · service", html:`
+<p>The LIN chapter covered how a master polls its slaves with headers and how slaves answer. This chapter covers the part that bites in service and validation: how a slave gets its <b>address (NAD)</b>, how the master talks to it with <b>diagnostic frames</b>, how identical actuators on the same bus are told apart, and why a new LIN part sometimes "does nothing" until it is configured. Typical Hyundai and Kia LIN slaves include HVAC flap actuators, ambient-light LED nodes, rain/light sensors, the intelligent battery sensor, active air flap motors, seat and mirror sub-modules, and steering-wheel switch modules. Exact LIN topology varies by platform, model year and market.</p>
+
+<h3>1. The three identities of a LIN slave</h3>
+<table>
+<tr><th>Identity</th><th>What it is</th><th>Where it is set</th><th>Why it matters</th></tr>
+<tr><td>Protected ID (PID)</td><td>6-bit frame ID plus 2 parity bits in the header</td><td>LDF; fixed in firmware or assigned at configuration</td><td>Decides which frames the slave publishes or subscribes to</td></tr>
+<tr><td>NAD (Node Address for Diagnostics)</td><td>1 byte address used only in diagnostic frames</td><td>Initial NAD in firmware; can be changed by AssignNAD</td><td>Lets the master address one node with requests on 0x3C</td></tr>
+<tr><td>Product identification</td><td>Supplier ID (16 bit), Function ID (16 bit), Variant (8 bit)</td><td>Fixed by the supplier</td><td>Lets the master confirm it is talking to the correct part type</td></tr>
+</table>
+<p>The whole bus is described by the <b>LDF</b> (LIN Description File): baud rate, nodes, signals, frames, schedule tables and each node's configured NAD. Suppliers deliver an <b>NCF</b> (Node Capability File) describing what their part can do; the system integrator merges NCFs into the LDF.</p>
+
+<h3>2. Diagnostic frames: 0x3C and 0x3D</h3>
+<p>All configuration and diagnostics travel on two reserved frame IDs, always 8 data bytes and always with the <b>classic checksum</b> (data bytes only, no PID), even on LIN 2.x buses where normal frames use the enhanced checksum.</p>
+<table>
+<tr><th>Frame</th><th>Who publishes the response</th><th>Byte layout</th></tr>
+<tr><td>0x3C Master Request (MRF)</td><td>Master (header and response)</td><td>NAD · PCI · SID · D1 to D5</td></tr>
+<tr><td>0x3D Slave Response (SRF)</td><td>The one addressed slave</td><td>NAD · PCI · RSID · D1 to D5</td></tr>
+</table>
+<p>The PCI byte works like ISO-TP: high nibble 0 for a single frame (low nibble = length), 1 for a first frame, 2 for consecutive frames. Unused bytes are padded with 0xFF. A positive response returns SID + 0x40; a negative response returns RSID 0x7F, the original SID and an error code.</p>
+<table>
+<tr><th>NAD value</th><th>Meaning</th></tr>
+<tr><td>0x00</td><td>Go-to-sleep command (first data byte of a 0x3C frame, rest 0xFF)</td></tr>
+<tr><td>0x01 to 0x7D</td><td>Individual slave addresses</td></tr>
+<tr><td>0x7E</td><td>Functional address (all nodes; used for UDS functional requests, slaves do not answer)</td></tr>
+<tr><td>0x7F</td><td>Broadcast wildcard, mainly for configuration services</td></tr>
+</table>
+
+<h3>3. Node configuration services</h3>
+<table>
+<tr><th>SID</th><th>Service</th><th>Use</th></tr>
+<tr><td>0xB0</td><td>AssignNAD</td><td>Change a node NAD, matched by supplier and function ID</td></tr>
+<tr><td>0xB1</td><td>AssignFrameIdentifier</td><td>LIN 2.0 style single PID assignment (obsolete in later versions)</td></tr>
+<tr><td>0xB2</td><td>ReadByIdentifier</td><td>Read product ID (identifier 0), serial number (1) or supplier-specific data</td></tr>
+<tr><td>0xB3</td><td>ConditionalChangeNAD</td><td>Change NAD only if a stored byte matches a mask, used to resolve duplicates</td></tr>
+<tr><td>0xB5</td><td>AssignNAD via SNPD</td><td>Slave Node Position Detection: automatic addressing by physical bus position</td></tr>
+<tr><td>0xB6</td><td>SaveConfiguration</td><td>Ask the slave to store its configuration in non-volatile memory</td></tr>
+<tr><td>0xB7</td><td>AssignFrameIdentifierRange</td><td>Assign up to four PIDs at once by message index</td></tr>
+</table>
+<p>Slaves are grouped by diagnostic class: <b>Class I</b> supports only node configuration (simple sensors and actuators), <b>Class II</b> adds identification reads through UDS-style services such as 0x22, and <b>Class III</b> supports full UDS diagnostics, including DTCs and sometimes reprogramming, tunnelled through the master.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="20" width="130" height="50" rx="6" fill="none" stroke="currentColor"/><text x="75" y="42" text-anchor="middle" fill="currentColor">Scan tool</text><text x="75" y="58" text-anchor="middle" fill="currentColor">UDS on CAN</text>
+<rect x="250" y="20" width="140" height="50" rx="6" fill="none" stroke="currentColor"/><text x="320" y="42" text-anchor="middle" fill="currentColor">LIN master</text><text x="320" y="58" text-anchor="middle" fill="currentColor">(BCM / FATC)</text>
+<line x1="140" y1="45" x2="250" y2="45" stroke="currentColor"/><text x="195" y="38" text-anchor="middle" fill="currentColor">CAN</text>
+<line x1="320" y1="70" x2="320" y2="120" stroke="currentColor"/>
+<line x1="60" y1="120" x2="600" y2="120" stroke="currentColor" stroke-width="2"/><text x="606" y="124" fill="currentColor">LIN</text>
+<rect x="60" y="140" width="110" height="36" rx="6" fill="none" stroke="currentColor"/><text x="115" y="162" text-anchor="middle" fill="currentColor">Actuator 0x0A</text>
+<rect x="210" y="140" width="110" height="36" rx="6" fill="none" stroke="currentColor"/><text x="265" y="162" text-anchor="middle" fill="currentColor">Actuator 0x0B</text>
+<rect x="360" y="140" width="110" height="36" rx="6" fill="none" stroke="currentColor"/><text x="415" y="162" text-anchor="middle" fill="currentColor">Actuator 0x0C</text>
+<rect x="500" y="140" width="90" height="36" rx="6" fill="none" stroke="currentColor"/><text x="545" y="162" text-anchor="middle" fill="currentColor">Sensor 0x10</text>
+<line x1="115" y1="120" x2="115" y2="140" stroke="currentColor"/><line x1="265" y1="120" x2="265" y2="140" stroke="currentColor"/><line x1="415" y1="120" x2="415" y2="140" stroke="currentColor"/><line x1="545" y1="120" x2="545" y2="140" stroke="currentColor"/>
+<text x="470" y="100" text-anchor="middle" fill="currentColor">0x3C request / 0x3D response</text>
+</svg></div>
+<p>The master translates a tester request on CAN into 0x3C frames, schedules 0x3D headers, and returns the slave answer to the tester. Three identical actuators share supplier and function IDs, so only the NAD tells them apart.</p>
+
+<h3>4. Telling identical slaves apart</h3>
+<table>
+<tr><th>Method</th><th>How it works</th><th>Trade-off</th></tr>
+<tr><td>Part-number variants</td><td>Each position uses a different part number with a different initial NAD</td><td>Simple, but more part numbers and mix-up risk in service</td></tr>
+<tr><td>Pin coding</td><td>A connector pin tied to ground or left open selects the NAD at power-up</td><td>Robust; needs extra pins and harness variants</td></tr>
+<tr><td>Sequential assignment</td><td>Master assigns NADs while nodes are connected one at a time (end-of-line)</td><td>Fine in the plant, awkward in the workshop</td></tr>
+<tr><td>SNPD auto-addressing</td><td>Bus-shunt or extra-wire method lets each node detect its position; master issues 0xB5</td><td>One part number for all positions; needs SNPD-capable hardware</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example</span>A dual-zone HVAC unit uses three identical mode/blend flap actuators on one LIN bus. A technician replaces the driver blend actuator. In this illustration the new part leaves the factory unconfigured and answers to the wildcard 0x7F, with supplier ID 0x1234 and function ID 0x5678. The configuration routine run from the scan tool makes the HVAC controller send:<br>
+<code>0x3C: 7F 06 B0 34 12 78 56 0A</code> (to NAD 0x7F, single frame length 6, AssignNAD, supplier 0x1234 LSB first, function 0x5678 LSB first, new NAD 0x0A)<br>
+The actuator answers on the next 0x3D header with <code>7F 01 F0 FF FF FF FF FF</code> (old NAD, length 1, positive response 0xB0 + 0x40). From then on it answers at 0x0A. The controller then runs the actuator position learn (end-stop calibration). If the routine is skipped, the new actuator may still move at power-up but the controller logs a "no response" or position-fault DTC for that flap, and driver-side blend temperature is wrong. Two unconfigured identical parts installed at once would both answer the wildcard and collide, so replace and configure them one at a time unless the system uses SNPD.</div>
+
+<div class="callout example"><span class="lbl">Worked example</span>Reading product identification to confirm the right part was fitted: request <code>0x3C: 0A 06 B2 00 34 12 78 56</code> (ReadByIdentifier, identifier 0, with supplier and function IDs as a filter). Response <code>0x3D: 0A 06 F2 34 12 78 56 03</code> means supplier 0x1234, function 0x5678, variant 0x03. A variant byte different from what the LDF expects is a quick sign of a superseded or wrong part.</div>
+
+<h3>5. Troubleshooting LIN configuration faults</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Check</th></tr>
+<tr><td>New slave does not respond, others fine</td><td>Not configured; still at initial or wrong NAD</td><td>Run the configuration routine; read product ID with the wildcard NAD</td></tr>
+<tr><td>Two positions swap behaviour</td><td>NADs assigned to the wrong physical nodes</td><td>Disconnect one node and see which function stops; re-run assignment</td></tr>
+<tr><td>Checksum errors only on diagnostic frames</td><td>Tool or simulation using enhanced checksum for 0x3C/0x3D</td><td>Diagnostic frames always use the classic checksum</td></tr>
+<tr><td>Configuration lost after power cycle</td><td>SaveConfiguration not issued or not supported</td><td>Check the NCF; confirm the routine ends with 0xB6 where required</td></tr>
+<tr><td>Whole LIN bus silent</td><td>Master not scheduling, bus shorted to ground or battery, master pull-up missing</td><td>Scope the bus: recessive idle near battery voltage, dominant near 0 V</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Caution</span>Never broadcast AssignNAD to the wildcard 0x7F on a bus where several slaves share the same supplier and function ID: every matching node adopts the new NAD. Use the OEM routine, which handles the order or uses SNPD.</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>A replaced LIN actuator moves at power-up but the master logs a no-response DTC for it. Its supplier and function IDs are correct. What is the most likely cause?</p>
+  <button class="opt">The LIN bus termination resistor is missing</button>
+  <button class="opt">The actuator is using the enhanced checksum for its normal frames</button>
+  <button class="opt">The actuator still has its initial NAD and was never assigned the NAD the master expects</button>
+  <button class="opt">The master is using CAN FD instead of classic CAN</button>
+  <div class="exp">LIN has no CAN-style termination resistors, and normal frames on LIN 2.x do use the enhanced checksum. A new identical part often ships with a default NAD, so the master addresses it at a different NAD and gets no answer until the configuration routine runs AssignNAD.</div>
+</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-07. Service IDs, NAD ranges and frame layouts follow the public LIN 2.x / ISO 17987 specification. Supplier IDs, function IDs, NAD values and routine names in the examples are illustrative, not Hyundai data. Use the service information configuration routine for the actual vehicle.</div>
 `});
 </script>
 <script id="boot-script">
