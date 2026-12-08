@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-08 · run 77</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('uds-read-dtc-info')">UDS ReadDTCInformation (Service 0x19) — The DTC Status Byte, Snapshots, Extended Data &amp; Aging</a> (Part XII, Ch.126): status-bit table, a lifecycle diagram across operation cycles, a sub-function table with negative responses, 3-byte DTC and FTB decoding, snapshot and extended data, a pitfalls table, decoding pseudo-code, two worked examples (decoding a 59 02 reply, liftgate intermittent from snapshot data) and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns beyond those already logged were found. Still open: 26V664 (Genesis and G80 power seat switch, 94,622 vehicles, park outdoors, remedy under development); 26V692/26V693 owner letters December 19; 26V766 GV80 upper ball joint by January 18, 2027. Sources: <a href="https://settlementinsight.com/news/hyundai-genesis-recall-interim-letters-december-1-2026" target="_blank">Settlement Insight</a>, <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog</a>, <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN on 26V766</a>.</li>
+  <li><b>SDV / OTA:</b> no new Pleos Connect or Gleo AI releases dated this week were found. Source: <a href="https://biz.heraldcorp.com/article/10919990" target="_blank">Herald Business</a>.</li>
+  <li><b>Glossary:</b> added DTC status byte, Status availability mask, Pending DTC, Confirmed DTC, DTC snapshot record, DTC extended data record, Failure type byte (FTB), ControlDTCSetting.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-07 · run 76</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('lin-node-config')">LIN Node Configuration &amp; Diagnostics — NAD Assignment, the LDF, 0x3C/0x3D Frames &amp; Slave Replacement</a> (Part XIII, Ch.125): slave identity table, diagnostic frame layout and NAD ranges, node configuration services (0xB0 to 0xB7), diagnostic classes, a master/slave diagram, methods for addressing identical slaves, two worked examples with frame bytes (configuring a replacement HVAC flap actuator, reading product ID), a troubleshooting table and a quiz.</li>
@@ -3399,6 +3408,14 @@ var GLOSS = [
   ["Buckle sensor","Hall-effect or switch element in the seat belt buckle that reports latched or unlatched."],
   ["Restraint control module (RCM)","Airbag controller that also publishes buckle and occupancy status."],
   ["Rear-seat alert","Reminder that uses rear door and buckle history to prompt the driver to check the rear seats."],
+  ["DTC status byte","Eight status bits returned with every DTC by UDS service 0x19, such as testFailed, pendingDTC and confirmedDTC."],
+  ["Status availability mask","First byte of a 0x59 reply showing which DTC status bits the module supports; unsupported bits always read as 0."],
+  ["Pending DTC","Status bit 2: the test failed in the current or previous operation cycle but the code may not have matured yet."],
+  ["Confirmed DTC","Status bit 3: the failure met the confirmation threshold and is stored until it ages out or is cleared."],
+  ["DTC snapshot record","Freeze-frame data captured with a DTC as a list of DIDs, read with UDS 0x19 sub-function 0x04."],
+  ["DTC extended data record","OEM-defined data stored with a DTC, such as occurrence and aging counters, read with UDS 0x19 sub-function 0x06."],
+  ["Failure type byte (FTB)","Third DTC byte in the SAE J2012 format, giving the failure mode, for example 0x13 circuit open."],
+  ["ControlDTCSetting","UDS service 0x85 that pauses (0x02) or resumes (0x01) DTC logging, used around reprogramming."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -10866,6 +10883,124 @@ The actuator answers on the next 0x3D header with <code>7F 01 F0 FF FF FF FF FF<
   <div class="exp">LIN has no CAN-style termination resistors, and normal frames on LIN 2.x do use the enhanced checksum. A new identical part often ships with a default NAD, so the master addresses it at a different NAD and gets no answer until the configuration routine runs AssignNAD.</div>
 </div>
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-07. Service IDs, NAD ranges and frame layouts follow the public LIN 2.x / ISO 17987 specification. Supplier IDs, function IDs, NAD values and routine names in the examples are illustrative, not Hyundai data. Use the service information configuration routine for the actual vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"uds-read-dtc-info", num:"126", title:"UDS ReadDTCInformation (Service 0x19) — The DTC Status Byte, Snapshots, Extended Data &amp; Aging", mins:13, tag:"Diagnostics · deep", html:`
+<p>The DTC chapter explained what a DTC code means. This chapter covers how a tester actually reads DTCs from a module with <b>UDS service 0x19 (ReadDTCInformation)</b>, and how to read the <b>status byte</b> that comes back with every DTC. Most "is this fault real?" mistakes in body and telematics work come from misreading those 8 bits: a code that is stored but not currently failing, a pending code that never matured, or a code that was cleared and then reported as "no fault" before its test had run again.</p>
+
+<h3>1. The DTC status byte (ISO 14229-1)</h3>
+<p>Every DTC record returned by 0x19 carries one status byte. Each bit is maintained by the module diagnostic manager, often the AUTOSAR Dem.</p>
+<table>
+<tr><th>Bit</th><th>Name</th><th>Set when</th><th>Cleared when</th></tr>
+<tr><td>0 (0x01)</td><td>testFailed (TF)</td><td>The most recent test result is failed</td><td>The test passes, or DTCs are cleared</td></tr>
+<tr><td>1 (0x02)</td><td>testFailedThisOperationCycle (TFTOC)</td><td>The test failed at least once in the current operation cycle</td><td>A new operation cycle starts, or DTCs are cleared</td></tr>
+<tr><td>2 (0x04)</td><td>pendingDTC (PDTC)</td><td>The test failed in the current or previous operation cycle</td><td>A full operation cycle completes with the test run and no failure, or DTCs are cleared</td></tr>
+<tr><td>3 (0x08)</td><td>confirmedDTC (CDTC)</td><td>The failure matured (debounce and confirmation threshold reached) and was stored</td><td>Aging completes, or DTCs are cleared</td></tr>
+<tr><td>4 (0x10)</td><td>testNotCompletedSinceLastClear (TNCSLC)</td><td>Set by a clear</td><td>The test has run to completion at least once since the clear</td></tr>
+<tr><td>5 (0x20)</td><td>testFailedSinceLastClear (TFSLC)</td><td>The test failed at least once since the last clear</td><td>DTCs are cleared (some modules also clear it on aging)</td></tr>
+<tr><td>6 (0x40)</td><td>testNotCompletedThisOperationCycle (TNCTOC)</td><td>Set at the start of each operation cycle</td><td>The test has completed in the current cycle</td></tr>
+<tr><td>7 (0x80)</td><td>warningIndicatorRequested (WIR)</td><td>The DTC is asking for a warning lamp or telltale</td><td>The warning conditions are no longer met</td></tr>
+</table>
+<p>What counts as an <b>operation cycle</b> is set by the OEM for each module. It is often ignition on to ignition off for body modules, a drive or power cycle for powertrain modules, and wake-up to sleep for some always-powered telematics units. That one choice changes when pending and this-cycle bits clear, so check it before you judge an intermittent fault.</p>
+
+<div class="callout tip"><span class="lbl">Reading it quickly</span>Scan tools usually turn the byte into words. GDS-style labels such as "Present" and "History" or "Past" map roughly to TF = 1 (failing now) and CDTC = 1 with TF = 0 (stored, not failing now). The exact mapping is tool and module specific, so read the raw byte when the words and the symptom do not agree.</div>
+
+<h3>2. The status lifecycle across operation cycles</h3>
+<div class="diagwrap"><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<text x="10" y="20" fill="currentColor">Operation cycle</text>
+<rect x="130" y="8" width="110" height="20" rx="4" fill="none" stroke="currentColor"/><text x="185" y="22" text-anchor="middle" fill="currentColor">1: fails</text>
+<rect x="250" y="8" width="110" height="20" rx="4" fill="none" stroke="currentColor"/><text x="305" y="22" text-anchor="middle" fill="currentColor">2: fails</text>
+<rect x="370" y="8" width="110" height="20" rx="4" fill="none" stroke="currentColor"/><text x="425" y="22" text-anchor="middle" fill="currentColor">3: passes</text>
+<rect x="490" y="8" width="140" height="20" rx="4" fill="none" stroke="currentColor"/><text x="560" y="22" text-anchor="middle" fill="currentColor">4 to N: passes</text>
+<text x="10" y="60" fill="currentColor">TF (bit 0)</text>
+<line x1="130" y1="62" x2="370" y2="62" stroke="currentColor" stroke-width="3"/><line x1="370" y1="62" x2="630" y2="62" stroke="currentColor" stroke-dasharray="3 4"/>
+<text x="10" y="95" fill="currentColor">PDTC (bit 2)</text>
+<line x1="130" y1="97" x2="480" y2="97" stroke="currentColor" stroke-width="3"/><line x1="480" y1="97" x2="630" y2="97" stroke="currentColor" stroke-dasharray="3 4"/>
+<text x="10" y="130" fill="currentColor">CDTC (bit 3)</text>
+<line x1="130" y1="132" x2="250" y2="132" stroke="currentColor" stroke-dasharray="3 4"/><line x1="250" y1="132" x2="600" y2="132" stroke="currentColor" stroke-width="3"/><line x1="600" y1="132" x2="630" y2="132" stroke="currentColor" stroke-dasharray="3 4"/>
+<text x="10" y="165" fill="currentColor">TFSLC (bit 5)</text>
+<line x1="130" y1="167" x2="630" y2="167" stroke="currentColor" stroke-width="3"/>
+<text x="250" y="195" fill="currentColor">confirmed after 2nd failing cycle</text>
+<text x="420" y="215" fill="currentColor">aged out after N clean cycles (CDTC drops)</text>
+<line x1="600" y1="120" x2="600" y2="140" stroke="currentColor"/>
+</svg></div>
+<p>Solid line = bit set, dashed = bit clear. This shows a common two-trip confirmation strategy. Many body DTCs confirm on the first failure instead; the threshold is module data, not a rule of the standard.</p>
+
+<h3>3. The sub-functions you will actually use</h3>
+<table>
+<tr><th>Request</th><th>Sub-function</th><th>Returns</th><th>Typical use</th></tr>
+<tr><td><code>19 01 [mask]</code></td><td>reportNumberOfDTCByStatusMask</td><td>Availability mask, format ID, 2-byte count</td><td>Fast "any faults?" check across many modules</td></tr>
+<tr><td><code>19 02 [mask]</code></td><td>reportDTCByStatusMask</td><td>Availability mask, then 3-byte DTC + status per entry</td><td>The normal DTC read</td></tr>
+<tr><td><code>19 03</code></td><td>reportDTCSnapshotIdentification</td><td>Which DTCs have snapshots, with record numbers</td><td>Find what freeze frames exist</td></tr>
+<tr><td><code>19 04 [DTC] [rec]</code></td><td>reportDTCSnapshotRecordByDTCNumber</td><td>Snapshot records: DID list with values</td><td>Conditions at the moment of failure</td></tr>
+<tr><td><code>19 06 [DTC] [rec]</code></td><td>reportDTCExtDataRecordByDTCNumber</td><td>Extended data records (OEM-defined)</td><td>Occurrence counter, aging counter, first and last seen</td></tr>
+<tr><td><code>19 0A</code></td><td>reportSupportedDTC</td><td>Every DTC the module can set</td><td>Validation coverage checks, DTC list audits</td></tr>
+<tr><td><code>19 14</code></td><td>reportDTCFaultDetectionCounter</td><td>DTCs with a nonzero debounce counter</td><td>Spot faults that are close to maturing</td></tr>
+<tr><td><code>19 17 [mask] [mem]</code></td><td>reportUserDefMemoryDTCByStatusMask</td><td>DTCs from a secondary memory</td><td>OEM-specific memories, where used</td></tr>
+</table>
+<p>The positive response SID is 0x59 and echoes the sub-function. Common negative responses are <code>7F 19 12</code> (sub-function not supported), <code>7F 19 13</code> (wrong length), and <code>7F 19 31</code> (request out of range, for example an unknown DTC or record number). Related services: <b>0x14 ClearDiagnosticInformation</b> (<code>14 FF FF FF</code> clears all groups, reply <code>54</code>) and <b>0x85 ControlDTCSetting</b> (<code>85 02</code> off, <code>85 01</code> on), which reprogramming sequences use so that bus-off and timeout faults are not logged during flashing.</p>
+
+<h3>4. Decoding the 3-byte DTC</h3>
+<p>With the SAE J2012 style format (format identifier 0x00 in a 0x19 01 reply), the first two bytes make the familiar 5-character code and the third byte is the <b>failure type byte (FTB)</b>. With format 0x01 (ISO 14229-1) the 3 bytes are a plain 24-bit number. Check the format before decoding.</p>
+<table>
+<tr><th>Byte 1 bits 7-6</th><th>Letter</th><th>Byte 1 bits 5-4</th><th>Byte 1 bits 3-0</th><th>Byte 2</th><th>Byte 3</th></tr>
+<tr><td>00 / 01 / 10 / 11</td><td>P / C / B / U</td><td>2nd character (0 to 3)</td><td>3rd character (hex)</td><td>4th and 5th characters</td><td>FTB, such as 0x13 circuit open, 0x87 missing message</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example</span>A tester sends <code>19 02 09</code> (mask: TF or CDTC) to a body module and gets:<br>
+<code>59 02 FF 9A 01 13 2F C1 00 87 28</code><br>
+<b>Availability mask 0xFF:</b> the module supports all 8 status bits.<br>
+<b>Entry 1:</b> <code>9A 01 13</code>, status <code>2F</code>. 0x9A = 1001 1010: bits 7-6 = 10 gives B, bits 5-4 = 01 gives 1, low nibble A, so the code is <b>B1A01</b>, FTB 0x13 (circuit open). Status 0x2F = 0010 1111 = TF, TFTOC, PDTC, CDTC, TFSLC. This fault is <b>failing right now</b> and is confirmed, so it should reproduce on the bench.<br>
+<b>Entry 2:</b> <code>C1 00 87</code>, status <code>28</code>. 0xC1 = 1100 0001 gives U, 0, 1, so <b>U0100</b> with FTB 0x87 (missing message). Status 0x28 = CDTC + TFSLC only. It failed in the past and is stored, but TF, TFTOC and PDTC are clear, and TNCTOC (0x40) is clear too, which means the test <b>has run this cycle and passed</b>. This is history, not a current fault. Often it is a leftover from a battery disconnect or a flash session where ControlDTCSetting was not used.<br>
+The codes and module are illustrative; look up the real meaning in the service information for that vehicle.</div>
+
+<h3>5. Snapshots and extended data</h3>
+<p>A <b>snapshot record</b> (freeze frame) stores a list of DIDs captured when the DTC failed or confirmed. For body and telematics modules it often holds battery voltage, ignition or power mode, vehicle speed, odometer and a time stamp. A request <code>19 04 9A 01 13 FF</code> asks for all snapshot records of B1A01-13. The reply carries the DTC, its status, then for each record its number, a DID count and DID-value pairs, which the tester decodes with the same DID definitions used for 0x22 reads.</p>
+<p>An <b>extended data record</b> is OEM-defined. Commonly used contents include an occurrence counter (how many failing cycles), an aging counter (clean cycles since the last failure), and a fault detection counter. The record numbers and layout come from the module diagnostic specification, so treat any layout you see in a tool as module-specific.</p>
+
+<div class="callout example"><span class="lbl">Worked example</span>A customer reports that the power liftgate sometimes will not open. The liftgate module shows a confirmed motor-overcurrent DTC with status 0x28 (history). The snapshot shows 10.9 V supply, power mode ACC and outside temperature well below freezing. The extended data shows an occurrence count of 3 and an aging counter of 12. Taken together: three separate cold, low-voltage events and no failures in the last 12 cycles. That points toward a weak 12 V battery or a frozen seal raising motor load, not a failed module. Test the battery and the latch and seal before replacing anything. This is a teaching scenario, not a documented Hyundai case.</div>
+
+<h3>6. Aging, clearing and validation pitfalls</h3>
+<table>
+<tr><th>Pitfall</th><th>What happens</th><th>Avoid it by</th></tr>
+<tr><td>Clear, then immediately read "no faults"</td><td>TNCSLC = 1 means the test has not run yet, so no news is not good news</td><td>Read status after the monitor has had a chance to run; check bit 4</td></tr>
+<tr><td>Masking with only CDTC (0x08)</td><td>Pending faults that have not matured are hidden</td><td>Use a mask such as 0x0D or 0xFF for investigations</td></tr>
+<tr><td>Ignoring the availability mask</td><td>A module that does not support a bit always reports it as 0</td><td>Read the first byte of 59 02 before interpreting status</td></tr>
+<tr><td>Flashing without 85 02</td><td>Neighbour modules log U-codes for missing messages</td><td>Follow the reprogramming sequence, and clear network DTCs afterwards</td></tr>
+<tr><td>Assuming confirmation on first failure</td><td>Two-trip or counter-based modules show only PDTC after one event</td><td>Check the module DTC debounce and confirmation spec</td></tr>
+</table>
+
+<pre><code>// Pseudo-code: summarize a 0x59 0x02 response
+avail = resp[2]
+for each 4-byte entry (b1 b2 ftb st):
+    code   = letter(b1 &gt;&gt; 6) + ((b1 &gt;&gt; 4) &amp; 3) + hex(b1 &amp; 0xF) + hex2(b2)
+    active = st &amp; 0x01
+    stored = st &amp; 0x08
+    pend   = st &amp; 0x04
+    label  = active ? "CURRENT" : stored ? "HISTORY" : pend ? "PENDING" : "OTHER"
+    print code, "-", hex2(ftb), label, "status", hex2(st)
+</code></pre>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A module returns a DTC with status byte 0x50 right after DTCs were cleared and the ignition was cycled. What does that mean?</p>
+  <button class="opt">The fault is confirmed and a warning lamp is requested</button>
+  <button class="opt">The test has not completed since the clear or in this cycle, so the module cannot yet say whether the fault is gone</button>
+  <button class="opt">The fault is pending and will confirm next cycle</button>
+  <button class="opt">The module does not support this DTC</button>
+  <div class="exp">0x50 = 0101 0000 = bit 4 (testNotCompletedSinceLastClear) and bit 6 (testNotCompletedThisOperationCycle). No failure bits are set, but the monitor has not run yet. Run the conditions that let the test complete before calling the repair verified.</div>
+</div>
+
+<div class="quiz" data-a="3"><span class="lbl">Quiz</span>
+<p>Which bytes, from a module using the SAE J2012 DTC format, represent U0100 with failure type 0x87?</p>
+  <button class="opt">01 00 87</button>
+  <button class="opt">81 00 87</button>
+  <button class="opt">41 00 87</button>
+  <button class="opt">C1 00 87</button>
+  <div class="exp">The top two bits select the letter: 00 = P, 01 = C, 10 = B, 11 = U. U0100 needs bits 7-6 = 11, bits 5-4 = 00 and low nibble 1, which is 0xC1, followed by 0x00 and the FTB 0x87.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-08. Status bit definitions and sub-function numbers follow the public ISO 14229-1 (UDS) standard, and DTC byte packing follows SAE J2012 conventions. Operation-cycle definitions, confirmation thresholds, aging limits, snapshot DIDs, extended data layouts and scan tool labels vary by Hyundai, Kia or Genesis platform, model year, market and module supplier. DTCs, bytes and scenarios in the examples are illustrative. Use the service information and module diagnostic specification for real values.</div>
 `});
 </script>
 <script id="boot-script">
