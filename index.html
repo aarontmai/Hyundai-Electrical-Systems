@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-09 · run 78</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('aux-12v-battery')">The 12V Auxiliary Battery — Flooded, EFB, AGM &amp; Lithium Chemistries, Testing, Replacement Registration &amp; EV 12V Support</a> (Part XV, Ch.127): chemistry comparison table, 12V charging sources by powertrain, an HV-to-12V power-path diagram, OCV versus SOC table, a test-method pitfalls table, post-replacement checklist, lithium 12V reset notes, a worked example (EV flat 12V after a long park) and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns beyond those already logged were found. Reminders: 26V692 (Elantra and Tucson Hybrid strut fasteners) owner letters December 19; 26V728 (Kona Electric and Veloster N airbag software) already logged; 26V766 GV80 upper ball joint notifications by January 18, 2027. Sources: <a href="https://openclassactions.com/recalls/hyundai-kona-electric-veloster-n-airbag-recall.php" target="_blank">Open Class Actions</a>, <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated OTA releases found this week. Hyundai EU release notes list a CCU fix for intermittent OTA interruptions on Tucson built August 2025 to January 2026. Source: <a href="https://www.hyundai.com/eu/en/driving-hyundai/owning-a-hyundai/over-the-air-updates/english.html" target="_blank">Hyundai EU OTA release notes</a>.</li>
+  <li><b>Glossary:</b> added EFB, AGM battery, Open-circuit voltage (OCV), Surface charge, Conductance tester, Battery sensor reset, 12V BATT RESET.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-08 · run 77</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('uds-read-dtc-info')">UDS ReadDTCInformation (Service 0x19) — The DTC Status Byte, Snapshots, Extended Data &amp; Aging</a> (Part XII, Ch.126): status-bit table, a lifecycle diagram across operation cycles, a sub-function table with negative responses, 3-byte DTC and FTB decoding, snapshot and extended data, a pitfalls table, decoding pseudo-code, two worked examples (decoding a 59 02 reply, liftgate intermittent from snapshot data) and two quizzes.</li>
@@ -3416,6 +3425,13 @@ var GLOSS = [
   ["DTC extended data record","OEM-defined data stored with a DTC, such as occurrence and aging counters, read with UDS 0x19 sub-function 0x06."],
   ["Failure type byte (FTB)","Third DTC byte in the SAE J2012 format, giving the failure mode, for example 0x13 circuit open."],
   ["ControlDTCSetting","UDS service 0x85 that pauses (0x02) or resumes (0x01) DTC logging, used around reprogramming."],
+  ["EFB","Enhanced flooded battery: a flooded lead-acid 12V battery with carbon-enhanced plates for better partial-state-of-charge cycling in entry stop-start vehicles."],
+  ["AGM battery","Absorbent glass mat battery: a valve-regulated lead-acid 12V battery with electrolyte held in glass mat, used in ISG, high-load and many electrified vehicles."],
+  ["Open-circuit voltage (OCV)","Battery terminal voltage measured after a rest with no load or charge, used to estimate lead-acid state of charge."],
+  ["Surface charge","Temporarily elevated lead-acid voltage just after charging or driving, which makes an immediate voltage reading overstate state of charge."],
+  ["Conductance tester","Handheld battery tester that estimates cold cranking ability from internal conductance rather than a heavy load test."],
+  ["Battery sensor reset","Scan-tool or rest-period procedure after 12V battery replacement that lets the IBS re-baseline state of charge and health."],
+  ["12V BATT RESET","Dashboard button on some earlier Hyundai and Kia hybrids that briefly reconnects a protected 12V lithium battery so the vehicle can start."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -11001,6 +11017,118 @@ for each 4-byte entry (b1 b2 ftb st):
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-08. Status bit definitions and sub-function numbers follow the public ISO 14229-1 (UDS) standard, and DTC byte packing follows SAE J2012 conventions. Operation-cycle definitions, confirmation thresholds, aging limits, snapshot DIDs, extended data layouts and scan tool labels vary by Hyundai, Kia or Genesis platform, model year, market and module supplier. DTCs, bytes and scenarios in the examples are illustrative. Use the service information and module diagnostic specification for real values.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"aux-12v-battery", num:"127", title:"The 12V Auxiliary Battery — Flooded, EFB, AGM &amp; Lithium Chemistries, Testing, Replacement Registration &amp; EV 12V Support", mins:9, tag:"Power", html:`
+<p>Every body module, gateway, telematics unit and HV contactor driver in a Hyundai still lives off a nominal 12V supply. Whether the car is an ICE sedan, an ISG crossover, a hybrid or an E-GMP EV, a weak 12V battery is the root cause behind a large share of no-start complaints, random U-codes, smart-key faults and failed OTA campaigns. This chapter covers the battery chemistries in use, how the vehicle charges and monitors them, how to test them properly and what must happen after replacement. It builds on <a onclick="show('ibs-power-mgmt')">IBS &amp; power management</a>, <a onclick="show('dark-current')">dark current</a> and <a onclick="show('isg-stop-start')">ISG</a>.</p>
+
+<h3>1. Chemistries you will meet</h3>
+<table>
+<tr><th>Type</th><th>Construction</th><th>Typical use</th><th>Charge notes</th></tr>
+<tr><td>Flooded (SLI)</td><td>Free liquid electrolyte, vented cells</td><td>Base ICE vehicles without stop-start</td><td>Tolerates higher charge voltage; loses water over time; poor deep-cycle life</td></tr>
+<tr><td>EFB (enhanced flooded)</td><td>Flooded with carbon additive and scrim on plates</td><td>Entry stop-start applications</td><td>Better partial-state-of-charge cycling than flooded; cheaper than AGM</td></tr>
+<tr><td>AGM (absorbent glass mat)</td><td>Electrolyte held in glass mat, valve regulated</td><td>ISG vehicles, high electrical load, many EVs and hybrids</td><td>Sensitive to overvoltage and heat; needs AGM charger profile; must be replaced like for like</td></tr>
+<tr><td>Lithium-ion 12V (often LFP)</td><td>Li cells plus internal BMS and disconnect switch</td><td>Some hybrids and newer EVs; lighter, longer life</td><td>BMS can open its internal switch on deep discharge; needs a lithium-aware charger or the vehicle reset method</td></tr>
+</table>
+<div class="callout warn"><span class="lbl">Like for like</span>An ISG vehicle specified with AGM or EFB must not be downgraded to a flooded battery. The battery sensor and power-management calibration assume the original chemistry, and a flooded battery will fail early under stop-start cycling and may disable ISG.</div>
+
+<h3>2. Who charges the 12V battery</h3>
+<table>
+<tr><th>Powertrain</th><th>12V source</th><th>Control</th></tr>
+<tr><td>ICE</td><td>Alternator</td><td>Engine ECU varies field duty (smart charging) using IBS state of charge, temperature and load; may reduce charge during acceleration and boost it on overrun</td></tr>
+<tr><td>Mild hybrid 48V</td><td>48V to 12V DC-DC converter</td><td>Hybrid controller sets 12V target voltage</td></tr>
+<tr><td>Full hybrid / PHEV</td><td>LDC (low-voltage DC-DC converter) fed from HV battery</td><td>HCU/VCU sets LDC voltage when READY</td></tr>
+<tr><td>BEV (E-GMP and similar)</td><td>LDC function, integrated in the ICCU on E-GMP</td><td>VCU commands target voltage; many models also wake periodically while parked to top up the 12V from the HV battery if HV state of charge allows</td></tr>
+</table>
+<p>The important consequence for EVs: when the 12V battery is too flat to wake the VCU and close the main relays, the LDC cannot help, even with a full HV pack. A flat 12V battery bricks an EV exactly as it does an ICE car. See <a onclick="show('iccu-vcu')">ICCU &amp; VCU</a>.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="20" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="70" y="45" text-anchor="middle" fill="currentColor">HV battery</text>
+<rect x="180" y="20" width="130" height="40" rx="6" fill="none" stroke="currentColor"/><text x="245" y="45" text-anchor="middle" fill="currentColor">LDC / ICCU</text>
+<rect x="360" y="20" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="420" y="45" text-anchor="middle" fill="currentColor">12V battery</text>
+<rect x="520" y="20" width="110" height="40" rx="6" fill="none" stroke="currentColor"/><text x="575" y="45" text-anchor="middle" fill="currentColor">12V loads</text>
+<line x1="130" y1="40" x2="180" y2="40" stroke="currentColor" stroke-width="2"/>
+<line x1="310" y1="40" x2="360" y2="40" stroke="currentColor" stroke-width="2"/>
+<line x1="480" y1="40" x2="520" y2="40" stroke="currentColor" stroke-width="2"/>
+<rect x="360" y="110" width="120" height="36" rx="6" fill="none" stroke="currentColor"/><text x="420" y="132" text-anchor="middle" fill="currentColor">IBS on (-) post</text>
+<line x1="420" y1="60" x2="420" y2="110" stroke="currentColor" stroke-dasharray="4 3"/>
+<rect x="180" y="110" width="130" height="36" rx="6" fill="none" stroke="currentColor"/><text x="245" y="132" text-anchor="middle" fill="currentColor">VCU (LIN master)</text>
+<line x1="310" y1="128" x2="360" y2="128" stroke="currentColor" stroke-dasharray="4 3"/>
+<line x1="245" y1="110" x2="245" y2="60" stroke="currentColor" stroke-dasharray="4 3"/>
+<text x="250" y="90" fill="currentColor">target voltage</text>
+<text x="10" y="185" fill="currentColor">Solid = power path. Dashed = sense and control (LIN from IBS, voltage command to LDC). The VCU needs 12V to wake first.</text>
+</svg></div>
+
+<h3>3. Reading state of charge from voltage</h3>
+<p>Open-circuit voltage (OCV) is only meaningful after the battery has rested with no charge or load, ideally several hours, so the surface charge has dissipated. Approximate values at about 25 °C:</p>
+<table>
+<tr><th>Approx. SOC</th><th>Flooded / EFB OCV</th><th>AGM OCV</th></tr>
+<tr><td>100%</td><td>12.6–12.7 V</td><td>12.8–12.9 V</td></tr>
+<tr><td>75%</td><td>about 12.4 V</td><td>about 12.6 V</td></tr>
+<tr><td>50%</td><td>about 12.2 V</td><td>about 12.3 V</td></tr>
+<tr><td>25%</td><td>about 12.0 V</td><td>about 12.0 V</td></tr>
+<tr><td>Discharged</td><td>11.8 V or below</td><td>11.8 V or below</td></tr>
+</table>
+<p>Lithium 12V packs have a very flat voltage curve, so OCV says little about SOC until the pack is nearly empty. Rely on the vehicle IBS or the pack BMS data instead.</p>
+
+<h3>4. Testing properly</h3>
+<table>
+<tr><th>Test</th><th>What it tells you</th><th>Pitfalls</th></tr>
+<tr><td>Rested OCV</td><td>State of charge</td><td>Surface charge after driving reads high; does not reveal capacity loss</td></tr>
+<tr><td>Conductance / impedance tester</td><td>Estimated CCA versus rating, good / charge and retest / replace</td><td>Must select correct chemistry and rating; a deeply discharged battery must be charged first</td></tr>
+<tr><td>Cranking voltage (ICE)</td><td>Voltage dip during start, typically should stay above about 9.6–10 V</td><td>Cold engine and cable resistance also pull voltage down</td></tr>
+<tr><td>Charging voltage while running</td><td>Alternator or LDC working</td><td>Smart charging legitimately varies the setpoint (roughly 12.5–14.8 V); one reading is not a fault</td></tr>
+<tr><td>Parasitic draw</td><td>Whether something is draining the battery while parked</td><td>Wait for modules to sleep; telematics wake cycles cause periodic spikes. See <a onclick="show('dark-current')">dark current</a></td></tr>
+<tr><td>Scan tool IBS data</td><td>Vehicle-estimated SOC, SOH, temperature and current</td><td>Wrong after battery swap until the sensor relearns</td></tr>
+</table>
+${TOOLS.darkCurrent()}
+
+<h3>5. After replacing the battery</h3>
+<ul>
+<li><b>Match the spec:</b> same chemistry, group size, capacity (Ah) and CCA rating as the service information calls for.</li>
+<li><b>Battery sensor relearn or registration:</b> vehicles with an IBS may need a scan-tool battery replacement or sensor reset function, and some procedures ask for a rest period with the vehicle locked so the sensor can measure OCV and re-baseline. Skipping this can leave ISG disabled and charging strategy wrong for days.</li>
+<li><b>Re-initialisation items:</b> power windows (auto up/down and pinch protection), sunroof, power tailgate, steering angle sensor on some models, clock and radio presets. See <a onclick="show('power-window')">power windows</a> and <a onclick="show('mdps-sas')">MDPS &amp; SAS</a>.</li>
+<li><b>Memory saver caution:</b> backing up through the OBD port protects settings, but the OBD supply fuse is small; do not crank or run high loads while it is connected.</li>
+<li><b>Torque terminals correctly</b> and keep the IBS on the negative post undisturbed; do not clamp ground leads between the sensor and the battery post, or the sensor will not see that current.</li>
+</ul>
+
+<h3>6. Lithium 12V specifics</h3>
+<p>A lithium 12V pack contains its own BMS that opens an internal switch to protect the cells from over-discharge. Some earlier Hyundai and Kia hybrids (for example the first-generation IONIQ Hybrid) used a 12V lithium battery with a dashboard <b>12V BATT RESET</b> button: pressing it closes the internal switch briefly so the car can be started, after which the vehicle recharges it. Jump-starting such packs directly, or charging them with a lead-acid desulfation mode, can damage them. Always follow the model service information.</p>
+
+<div class="callout example"><span class="lbl">Worked example</span>
+<p><b>Complaint:</b> an EV owner reports the car would not unlock or power up after two weeks at an airport car park. Jump pack to the 12V terminals restored normal operation. Customer asks why the full HV battery did not keep the 12V alive.</p>
+<ol>
+<li>Scan stored DTCs: multiple U-codes and low-voltage DTCs with snapshot showing 12V at about 9 V at wake-up. This is consistent with a flat battery, not a network fault.</li>
+<li>Check IBS data after a full charge: SOH reported well below new. Rest the battery and test with a conductance tester set to AGM: result is replace.</li>
+<li>Review settings: the periodic 12V auto-recharge feature was off, and an aftermarket dashcam was hard-wired to a constant feed. Measured dark current after sleep: about 180 mA, far above the expected tens of mA.</li>
+<li>Arithmetic: 180 mA x 24 h x 14 days is about 60 Ah, more than the usable capacity of a typical small AGM 12V battery.</li>
+<li>Fix: replace the battery like for like, perform the battery sensor reset, move the dashcam to a switched feed with low-voltage cut-off, enable the auto-recharge feature, and confirm dark current returns to spec.</li>
+</ol>
+<p><b>Lesson:</b> HV support of the 12V battery only works while the VCU can wake. Parasitic loads and battery health still decide whether the car survives a long park.</p>
+</div>
+
+<div class="callout tip"><span class="lbl">Before any flash or OTA</span>Low 12V voltage is one of the most common reasons for an interrupted reflash. Connect a stable power supply (not a trickle charger) during dealer reprogramming, and expect OTA campaigns to refuse to start when SOC is low. See <a onclick="show('ecu-reprogramming')">ECU reprogramming</a> and <a onclick="show('ota')">OTA</a>.</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>An ISG vehicle came from the factory with an AGM battery. A shop fits a cheaper flooded battery and does not reset the battery sensor. What is the most likely outcome?</p>
+  <button class="opt">No change; any 12V battery of the same size behaves the same</button>
+  <button class="opt">The alternator stops charging entirely</button>
+  <button class="opt">ISG may stay disabled or work poorly, the IBS estimate is wrong, and the flooded battery wears out early from stop-start cycling</button>
+  <button class="opt">The HV battery takes over all 12V loads</button>
+  <div class="exp">Stop-start duty needs AGM or EFB cycling life, and the power-management strategy and IBS assume the original chemistry and a fresh baseline. Downgrading and skipping the reset leads to inhibited ISG and early battery failure.</div>
+</div>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>Why does a resting voltage reading tell you little about the state of charge of a lithium 12V pack?</p>
+  <button class="opt">Lithium packs always read exactly 12.0 V</button>
+  <button class="opt">Their voltage curve is very flat across most of the SOC range, so BMS or IBS data is needed</button>
+  <button class="opt">Lithium packs have no open-circuit voltage</button>
+  <button class="opt">The internal switch is always open at rest</button>
+  <div class="exp">Lithium chemistries such as LFP hold a nearly constant voltage over most of their capacity, so a voltmeter cannot distinguish 30% from 80%. Use the pack BMS or vehicle sensor data.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-09. Voltage tables and test thresholds are general industry values for lead-acid and lithium 12V batteries at room temperature. Battery types, LDC behaviour, auto-recharge features, battery sensor reset procedures and re-initialisation lists vary by Hyundai, Kia or Genesis platform, model year, market and trim. The worked example is illustrative. Use the service information for real procedures and values.</div>
 `});
 </script>
 <script id="boot-script">
