@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-10 · run 79</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('usb-power-outlets')">USB-C Power Delivery Ports, 12V Accessory Sockets &amp; Power Outlets</a> (Part XV, Ch.128): cabin power-point table, charging-module block diagram, PD negotiation steps with failure symptoms, derating triggers, 12V socket failure modes, a no-charge diagnostic flow, bench validation checklist, a worked example (slow rear-port charging and ISG drop-out) and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns beyond those already logged were found. Reminders: 26V692 (Elantra and Tucson Hybrid strut fasteners) owner letters December 19; 26V728 (Kona Electric and Veloster N airbag software) already logged; 26V766 GV80 upper ball joint notifications by January 18, 2027. Sources: <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://www.repairerdrivennews.com/2026/11/10/hyundai-recalls-vehicles-for-software-malfunction-that-disables-airbag/" target="_blank">Repairer Driven News</a>, <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos or OTA announcements found this week. Background: <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/0000000997" target="_blank">Hyundai newsroom, Pleos SDV Standard Forum</a>.</li>
+  <li><b>Glossary:</b> added PDO, PPS, CC line, E-marker, Line-drop compensation, Accessory socket, USB charging module.</li>
+</ul>
+</div>
+
 <div class="callout hy"><span class="lbl">2026-12-09 · run 78</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('aux-12v-battery')">The 12V Auxiliary Battery — Flooded, EFB, AGM &amp; Lithium Chemistries, Testing, Replacement Registration &amp; EV 12V Support</a> (Part XV, Ch.127): chemistry comparison table, 12V charging sources by powertrain, an HV-to-12V power-path diagram, OCV versus SOC table, a test-method pitfalls table, post-replacement checklist, lithium 12V reset notes, a worked example (EV flat 12V after a long park) and two quizzes.</li>
@@ -2875,6 +2884,13 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["PDO (Power Data Object)","An entry in the Source_Capabilities message of USB Power Delivery describing one voltage and maximum current a source can supply, such as 9 V 3 A."],
+["PPS (Programmable Power Supply)","A USB Power Delivery mode in which the sink requests output voltage in small steps, about 20 mV, within an advertised range, reducing heat inside the charged device."],
+["CC line (Configuration Channel)","The USB-C pins CC1 and CC2 used to detect attach and plug orientation and to carry USB Power Delivery messages between source and sink."],
+["E-marker","A chip inside a USB-C cable that reports its current rating and capabilities; required for the cable to be trusted with 5 A."],
+["Line-drop compensation","A charging module feature that raises output voltage slightly as load current rises, to offset resistance in the harness, connector and cable."],
+["Accessory socket","The 12V power outlet (formerly cigar lighter socket) fed through a fuse and sometimes a relay, with no electronics of its own."],
+["USB charging module","A vehicle module that converts 12V to USB-C or USB-A output, combining input protection, a buck-boost converter, a PD controller and thermal derating."],
 ["LDF","LIN Description File: the system-level file that defines a LIN bus, including baud rate, nodes, frames, signals, schedule tables and node addresses."],
 ["NCF","Node Capability File: a supplier file describing what a single LIN slave supports, merged by the integrator into the LDF."],
 ["Master Request Frame","LIN frame 0x3C, published by the master, carrying configuration and diagnostic requests to the slave addressed by its NAD."],
@@ -11129,6 +11145,138 @@ ${TOOLS.darkCurrent()}
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-09. Voltage tables and test thresholds are general industry values for lead-acid and lithium 12V batteries at room temperature. Battery types, LDC behaviour, auto-recharge features, battery sensor reset procedures and re-initialisation lists vary by Hyundai, Kia or Genesis platform, model year, market and trim. The worked example is illustrative. Use the service information for real procedures and values.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"usb-power-outlets", num:"128", title:"USB-C Power Delivery Ports, 12V Accessory Sockets &amp; Power Outlets — Charging Modules, PD Negotiation, Thermal Derating &amp; No-Charge Diagnosis", mins:12, tag:"Body power · Comfort", html:`
+<p>Every modern cabin has several places to plug in: front USB-C ports beside the head unit, rear-seat USB-C ports on the console back or seat backs, one or more 12V accessory sockets, and on some models a household-style AC outlet. Customers judge these ports harshly: a phone that charges slowly or not at all becomes a warranty complaint, even though the vehicle network sees nothing wrong. This chapter covers how these power points are built, how USB Power Delivery negotiation works, why ports deliberately throttle, and how to diagnose a no-charge complaint without swapping modules blindly.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>Port counts, power ratings, the module that owns each port and the circuit names differ by platform, model year, trim and market. Use the vehicle circuit diagram and service information for the exact car. Values below are typical industry figures, not Hyundai specifications.</div>
+
+<h3>1. The power points in a typical cabin</h3>
+<table>
+<tr><th>Power point</th><th>Typical feed</th><th>Typical rating</th><th>Data?</th><th>Owner / controller</th></tr>
+<tr><td>Front USB-C (media)</td><td>ACC or IGN-switched 12V to a USB module</td><td>5 V 3 A up to PD 27 to 60 W depending on generation</td><td>Yes, to head unit (wired projection)</td><td>USB hub module, power stage often inside the hub</td></tr>
+<tr><td>Front USB-C (charge-only)</td><td>Switched 12V</td><td>PD 15 to 60 W</td><td>No</td><td>Standalone charging module</td></tr>
+<tr><td>Rear console / seat-back USB-C</td><td>Switched 12V, sometimes via a rear relay</td><td>PD 27 to 60 W typical</td><td>Usually no</td><td>Rear charging module(s)</td></tr>
+<tr><td>12V accessory socket</td><td>Fused 12V, ACC-switched or constant depending on market</td><td>Commonly a 15 A or 20 A fuse, roughly 180 to 240 W</td><td>No</td><td>Fuse and relay only, no electronics</td></tr>
+<tr><td>AC power outlet (inverter)</td><td>12V-fed inverter, or HV-fed on EVs with V2L</td><td>Roughly 150 W (12V inverter) up to several kW (V2L)</td><td>No</td><td>Inverter ECU or VCU / ICCU path (see <a onclick="show('v2l-bidirectional')">V2L chapter</a>)</td></tr>
+</table>
+
+<h3>2. Inside a USB-C charging module</h3>
+<p>A USB-C charging port is a small DC-DC converter plus a protocol controller. The automotive version must survive the 12V environment: cranking dips to 6 V or lower, load-dump transients, reverse battery, and conducted EMC limits. A typical chain is:</p>
+<ol>
+<li><b>Input protection:</b> reverse-polarity MOSFET or diode, TVS clamp for transients, input filter (pi filter or common-mode choke) for conducted emissions.</li>
+<li><b>Buck-boost converter:</b> produces 5, 9, 15 or 20 V (and PPS steps) from a battery voltage that may be above or below the target. Buck-boost is needed so a 20 V contract survives a 9 V input during cold start-stop.</li>
+<li><b>PD controller:</b> drives the CC (Configuration Channel) lines, advertises Power Data Objects (PDOs), and switches the VBUS output. Often also handles legacy Apple 2.4 A and BC 1.2 signalling on USB-A variants.</li>
+<li><b>Output switch and sense:</b> VBUS MOSFET, current sense shunt, short-circuit and over-voltage protection on the connector side.</li>
+<li><b>Thermal sensing:</b> an NTC near the converter or connector feeds a derating curve.</li>
+<li><b>Illumination and wake input:</b> port lighting driven from the dimmer / tail-lamp signal; some modules read a wake or enable line, others are purely feed-switched.</li>
+</ol>
+
+<div class="diagwrap"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="30" width="90" height="40" rx="6" fill="none" stroke="currentColor"/><text x="55" y="55" text-anchor="middle" fill="currentColor">12V (ACC)</text>
+<rect x="130" y="30" width="100" height="40" rx="6" fill="none" stroke="currentColor"/><text x="180" y="48" text-anchor="middle" fill="currentColor">Fuse +</text><text x="180" y="62" text-anchor="middle" fill="currentColor">protection</text>
+<rect x="260" y="30" width="110" height="40" rx="6" fill="none" stroke="currentColor"/><text x="315" y="55" text-anchor="middle" fill="currentColor">Buck-boost</text>
+<rect x="400" y="30" width="100" height="40" rx="6" fill="none" stroke="currentColor"/><text x="450" y="55" text-anchor="middle" fill="currentColor">VBUS switch</text>
+<rect x="530" y="30" width="100" height="40" rx="6" fill="none" stroke="currentColor"/><text x="580" y="55" text-anchor="middle" fill="currentColor">USB-C port</text>
+<line x1="100" y1="50" x2="130" y2="50" stroke="currentColor" stroke-width="2"/>
+<line x1="230" y1="50" x2="260" y2="50" stroke="currentColor" stroke-width="2"/>
+<line x1="370" y1="50" x2="400" y2="50" stroke="currentColor" stroke-width="2"/>
+<line x1="500" y1="50" x2="530" y2="50" stroke="currentColor" stroke-width="2"/>
+<rect x="330" y="120" width="140" height="40" rx="6" fill="none" stroke="currentColor"/><text x="400" y="145" text-anchor="middle" fill="currentColor">PD controller</text>
+<line x1="400" y1="120" x2="315" y2="70" stroke="currentColor" stroke-dasharray="4 3"/>
+<line x1="470" y1="140" x2="580" y2="70" stroke="currentColor" stroke-dasharray="4 3"/><text x="555" y="115" fill="currentColor">CC1 / CC2</text>
+<rect x="150" y="120" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="210" y="145" text-anchor="middle" fill="currentColor">NTC / derate</text>
+<line x1="270" y1="140" x2="330" y2="140" stroke="currentColor" stroke-dasharray="4 3"/>
+<text x="10" y="190" fill="currentColor">Solid = power path. Dashed = control: voltage setpoint, contract, thermal limit.</text>
+</svg></div>
+
+<h3>3. USB Power Delivery negotiation in brief</h3>
+<p>A USB-C source starts at 5 V and only raises VBUS after a negotiated contract. The sequence over the CC wire is:</p>
+<table>
+<tr><th>Step</th><th>What happens</th><th>What a failure looks like</th></tr>
+<tr><td>Attach</td><td>Source sees the sink pull-down resistor on CC1 or CC2 (which one gives plug orientation) and turns on 5 V</td><td>No 5 V at all: open VBUS switch, damaged CC pin, debris in port</td></tr>
+<tr><td>Source_Capabilities</td><td>Source advertises its PDOs, for example 5 V 3 A, 9 V 3 A, 15 V 3 A, 20 V 2.25 A, plus PPS ranges</td><td>Phone shows "charging" but not "fast charging"</td></tr>
+<tr><td>Request</td><td>Sink picks one PDO and the current it wants</td><td>Repeated renegotiation loop: phone chimes on and off</td></tr>
+<tr><td>Accept / PS_RDY</td><td>Source ramps VBUS to the new voltage and confirms</td><td>Drop to 5 V after a few seconds: source detected a fault or thermal limit</td></tr>
+<tr><td>Ongoing</td><td>Source may resend capabilities with reduced power when hot or when input voltage sags</td><td>Charge rate falls after 10 to 20 minutes in sun</td></tr>
+</table>
+<p><b>PPS (Programmable Power Supply)</b> lets the phone request voltage in small steps, typically 20 mV, so the phone can charge its battery almost directly with less heat inside the handset. Many current phones only reach their headline charge rate with PPS, so a port without PPS can look "slow" while working exactly as designed.</p>
+<p><b>Cable matters:</b> above 3 A, a USB-C cable needs an e-marker chip to be trusted with 5 A. Most vehicle ports stay at or below 3 A, so cable e-marking rarely limits them, but thin, long or damaged cables cause voltage drop. Some modules apply <b>cable (line-drop) compensation</b>, raising the output slightly with load to offset harness and cable resistance.</p>
+
+<h3>4. Why ports deliberately reduce power</h3>
+<table>
+<tr><th>Trigger</th><th>Typical behaviour</th><th>Why</th></tr>
+<tr><td>Module temperature high</td><td>Re-advertise lower PDOs, or limit current, then recover when cool</td><td>Converter sits in a closed console with poor airflow; connector plastics have temperature limits</td></tr>
+<tr><td>Low battery voltage / cranking</td><td>Output drops briefly or shuts off, then renegotiates</td><td>Protect converter and the vehicle power budget during ISG restart (see <a onclick="show('isg-stop-start')">ISG chapter</a>)</td></tr>
+<tr><td>Vehicle power management request</td><td>Accessory loads shed when 12V SOC is low or engine off</td><td>IBS / power management may turn off ACC-fed loads (see <a onclick="show('ibs-power-mgmt')">IBS chapter</a>)</td></tr>
+<tr><td>Multiple ports in use</td><td>Shared budget split between ports</td><td>Dual-port modules often share one converter, so 60 W total can become 30 W plus 30 W</td></tr>
+<tr><td>Over-current or short</td><td>Port latches off until unplug or ignition cycle</td><td>Protection against coins, liquid or damaged cables</td></tr>
+</table>
+
+<h3>5. 12V accessory socket engineering</h3>
+<p>The 12V socket is the simplest circuit in the car: a fuse, sometimes a relay, a socket and a ground. Problems are nearly always mechanical or thermal:</p>
+<ul>
+<li><b>Fuse blown by a coin or a high-draw accessory:</b> tyre inflators and cool boxes routinely sit near the fuse rating.</li>
+<li><b>Contact spring fatigue:</b> the side ground springs and centre contact lose tension, causing intermittent power and heat at the contact.</li>
+<li><b>Melted plug and socket:</b> poor contact creates local heating; the socket and the accessory plug both need replacing.</li>
+<li><b>Constant-feed versus ACC feed:</b> a socket on a constant feed with an accessory left plugged in is a classic parasitic drain (see <a onclick="show('dark-current')">dark current chapter</a>).</li>
+</ul>
+
+<h3>6. Diagnosing a "phone will not charge" complaint</h3>
+<ol>
+<li><b>Reproduce with a known-good phone and a known-good short cable.</b> A large share of complaints are the customer cable or a phone setting such as optimised charging.</li>
+<li><b>Use a USB-C power meter</b> (a PD-capable inline tester). Read VBUS, current, and the advertised PDO list. If the list shows PD capabilities, the module and its feed are alive.</li>
+<li><b>No 5 V at all:</b> check the module feed and ground at the connector with ACC on, then the fuse. Back-probe; do not spread connector terminals.</li>
+<li><b>5 V present but no PD:</b> suspect a CC pin fault (inspect for lint and corrosion with a light) or the module.</li>
+<li><b>Works, then drops:</b> log module temperature conditions; check for blocked console vents, aftermarket covers, or the wireless charger heating the same space (see <a onclick="show('wireless-charging-projection')">wireless charging chapter</a>).</li>
+<li><b>Front media port charges but projection fails:</b> that is a data-path problem, not power. Go to the <a onclick="show('carplay-android-auto')">CarPlay / Android Auto chapter</a>.</li>
+</ol>
+
+<div class="callout example"><span class="lbl">Worked example</span>
+<p><b>Complaint:</b> rear-seat USB-C ports charge a tablet "slowly", and the charge stops for a few seconds every time the vehicle restarts at a light.</p>
+<ol>
+<li>Inline PD meter shows the port advertising 5 V 3 A, 9 V 3 A, 15 V 1.8 A (27 W total). The tablet requests 9 V 3 A. Measured: 9.0 V, 2.9 A. The port is working at its rated contract.</li>
+<li>The tablet maker rates it for 45 W charging, which needs 15 V 3 A or PPS. The vehicle port is a 27 W design, so "slow" is expected behaviour. Customer education, not a repair.</li>
+<li>Restart drop-out: the meter shows VBUS fall to 0 V for about 2 s during the ISG restart, then a fresh negotiation. The module spec allows output interruption during cranking. Battery test and IBS data are normal.</li>
+<li>Check for related campaigns or TSBs for module software that improves cranking ride-through; none applied in this case.</li>
+<li><b>Outcome:</b> no fault found. Document the rated port power and the expected interruption during engine restart.</li>
+</ol>
+<p><b>Lesson:</b> measure the negotiated contract before replacing anything. Charging-rate complaints are often a mismatch between the device expectations and the port rating.</p>
+</div>
+
+<div class="callout tip"><span class="lbl">Engineering note</span>When specifying a charging module, define behaviour for cranking (minimum input voltage that holds the contract), thermal derating curve versus ambient, shared-budget rules across ports, and recovery time after a short. These four items drive most field complaints and are cheap to test on the bench with a programmable supply and a PD analyser.</div>
+
+<h3>7. Validation checklist (bench)</h3>
+<table>
+<tr><th>Test</th><th>Method</th><th>Pass idea</th></tr>
+<tr><td>Cold crank profile</td><td>Programmable supply running a cranking pulse</td><td>Defined behaviour: holds or cleanly renegotiates, never latches off</td></tr>
+<tr><td>Thermal soak</td><td>Max load in a climatic chamber at worst console ambient</td><td>Derates smoothly, no shutdown loop, connector below plastic limit</td></tr>
+<tr><td>Short on VBUS</td><td>Short at connector under load</td><td>Protects, recovers after removal</td></tr>
+<tr><td>Interoperability</td><td>Phone and laptop matrix, PD analyser</td><td>Correct PDOs, stable contract, PPS if specified</td></tr>
+<tr><td>Conducted / radiated EMC</td><td>CISPR 25 setup with AM/FM radio check (see <a onclick="show('emc-emi')">EMC chapter</a>)</td><td>No audible AM radio noise at full load</td></tr>
+</table>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A PD meter shows a rear port advertising 5 V 3 A and 9 V 3 A only, and the phone draws 9 V 2.9 A. The customer says the port is slower than the wall charger at home. What is the best conclusion?</p>
+  <button class="opt">The charging module is faulty and must be replaced</button>
+  <button class="opt">The port is delivering its rated contract; the home charger likely offers higher PDOs or PPS</button>
+  <button class="opt">The 12V accessory fuse is blown</button>
+  <button class="opt">The CC line is shorted to ground</button>
+  <div class="exp">The module is advertising and holding a valid 27 W contract. A faster home charger usually offers 15 or 20 V PDOs or PPS. This is a rating difference, not a defect.</div>
+</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Why does an automotive USB-C charging module commonly use a buck-boost converter rather than a simple buck converter?</p>
+  <button class="opt">Buck-boost converters need no input filter</button>
+  <button class="opt">USB requires negative output voltages</button>
+  <button class="opt">The 12V input can fall below the requested output (for example 15 or 20 V contracts during cranking or always), so the converter must step up as well as down</button>
+  <button class="opt">Buck converters cannot drive a CC line</button>
+  <div class="exp">A 15 V or 20 V PDO is above nominal battery voltage, and cranking dips push input even lower. Buck-boost covers both directions.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-10. Ratings and behaviours are typical industry values for automotive USB-C charging modules and 12V sockets. Port ownership, ratings and power-management behaviour vary by Hyundai, Kia and Genesis platform, model year and market; confirm with service information.</div>
 `});
 </script>
 <script id="boot-script">
