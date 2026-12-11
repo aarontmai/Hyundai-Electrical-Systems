@@ -354,6 +354,14 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-11 · run 80</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('gnss-dead-reckoning')">Vehicle Positioning: GNSS Receivers, Dead Reckoning, Wheel-Tick and Gyro Fusion, Time Sync &amp; No-Fix Diagnosis</a> (Part IV, Ch.129): GNSS signal-chain diagram, receiver and dead-reckoning input tables, GPS time and week-rollover notes, a no-fix diagnostic flow, a validation checklist, a worked example (pinched coax after headliner repair) and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Still current: 26V728 (Kona Electric and Veloster N airbag software); 26V692 (Elantra and Tucson Hybrid strut fasteners, owner letters December 19); 26V766 (GV80 upper ball joint, notifications by January 18, 2027). Sources: <a href="https://www.repairerdrivennews.com/2026/11/10/hyundai-recalls-vehicles-for-software-malfunction-that-disables-airbag/" target="_blank">Repairer Driven News</a>, <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos or OTA announcements found. Background: <a href="https://www.hyundaimotorgroup.com/en/news/hyundai-motor-group-redefines-in-vehicle-experience-with-pleos-connect-next-generation-infotainment-system" target="_blank">Hyundai Motor Group, Pleos Connect</a>.</li>
+  <li><b>Glossary:</b> added C/N0, Dead reckoning, LNA, TTFF, GPS week rollover, Wheel tick.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-10 · run 79</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('usb-power-outlets')">USB-C Power Delivery Ports, 12V Accessory Sockets &amp; Power Outlets</a> (Part XV, Ch.128): cabin power-point table, charging-module block diagram, PD negotiation steps with failure symptoms, derating triggers, 12V socket failure modes, a no-charge diagnostic flow, bench validation checklist, a worked example (slow rear-port charging and ISG drop-out) and two quizzes.</li>
@@ -2884,6 +2892,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["C/N0 (carrier-to-noise density)","GNSS signal quality per satellite in dB-Hz; about 40-50 is healthy in open sky and below 30 is marginal."],
+["Dead reckoning (DR)","Estimating position by integrating distance (wheel speed) and heading change (gyro) from the last known GNSS fix, used in tunnels and car parks."],
+["LNA (low-noise amplifier)","Amplifier in the GNSS antenna that boosts satellite signals before the coax run, usually powered by DC on the coax centre conductor."],
+["TTFF (time to first fix)","Time a GNSS receiver needs to produce a position after power-up; depends on hot, warm or cold start state."],
+["GPS week rollover","Wrap of the legacy 10-bit GPS week counter every 1024 weeks; poorly handled firmware can show a date about 19.6 years wrong."],
+["Wheel tick","Incremental wheel-rotation count shared from the ESC module, used by navigation dead reckoning to measure distance travelled."],
 ["PDO (Power Data Object)","An entry in the Source_Capabilities message of USB Power Delivery describing one voltage and maximum current a source can supply, such as 9 V 3 A."],
 ["PPS (Programmable Power Supply)","A USB Power Delivery mode in which the sink requests output voltage in small steps, about 20 mV, within an advertised range, reducing heat inside the charged device."],
 ["CC line (Configuration Channel)","The USB-C pins CC1 and CC2 used to detect attach and plug orientation and to carry USB Power Delivery messages between source and sink."],
@@ -11277,6 +11291,107 @@ chapter({part:"Part XV · Extended Systems", id:"usb-power-outlets", num:"128", 
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-10. Ratings and behaviours are typical industry values for automotive USB-C charging modules and 12V sockets. Port ownership, ratings and power-management behaviour vary by Hyundai, Kia and Genesis platform, model year and market; confirm with service information.</div>
+`});
+</script>
+<script>
+chapter({part:"Part IV · Telematics & Connectivity", id:"gnss-dead-reckoning", num:"129", title:"Vehicle Positioning — GNSS Receivers, Dead Reckoning, Wheel-Tick and Gyro Fusion, Time Sync &amp; No-Fix Diagnosis", mins:12, tag:"Telematics", html:`
+<p>Almost every connected feature depends on knowing where the car is: navigation, eCall and SOS location, Bluelink find-my-car and stolen-vehicle tracking, geofencing, OTA scheduling by region, speed-limit and map-based ADAS functions, and even the clock in the cluster. In most Hyundai, Kia and Genesis vehicles that position comes from a GNSS receiver inside the head unit or the telematics unit, assisted by vehicle signals so it keeps working in tunnels, garages and city canyons. This chapter explains how that position chain works, which signals it borrows from the body and chassis networks, and how to diagnose the classic complaints: no fix, wrong position, drifting icon and wrong time.</p>
+
+<div class="callout warn"><span class="lbl">Platform caveat</span>Which module owns the GNSS receiver (AVN or ccNC head unit, TCU / CCU, or both), the antenna type, and which signals feed dead reckoning vary by platform, model year and market. Use the circuit diagram and service information for the exact vehicle. Values below are typical industry figures, not Hyundai specifications.</div>
+
+<h3>1. The GNSS signal chain</h3>
+<p>Satellite signals arrive at about -130 dBm, below the thermal noise floor. The receiver recovers them only through correlation gain, so every dB lost in the antenna, cable or connector matters. The usual chain is a patch antenna in the roof shark fin (see <a onclick="show('antenna-systems')">antenna systems chapter</a>), a low-noise amplifier (LNA) powered over the coax, a long coaxial run (often a FAKRA or HSD-family connector), and the receiver chip in the head unit or TCU.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="30" width="100" height="40" rx="6" fill="none" stroke="currentColor"/><text x="60" y="48" text-anchor="middle" fill="currentColor">Patch antenna</text><text x="60" y="62" text-anchor="middle" fill="currentColor">+ LNA (fin)</text>
+<rect x="150" y="30" width="110" height="40" rx="6" fill="none" stroke="currentColor"/><text x="205" y="48" text-anchor="middle" fill="currentColor">Coax + phantom</text><text x="205" y="62" text-anchor="middle" fill="currentColor">power (3-5 V)</text>
+<rect x="300" y="30" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="360" y="48" text-anchor="middle" fill="currentColor">GNSS receiver</text><text x="360" y="62" text-anchor="middle" fill="currentColor">(head unit / TCU)</text>
+<rect x="470" y="30" width="150" height="40" rx="6" fill="none" stroke="currentColor"/><text x="545" y="48" text-anchor="middle" fill="currentColor">Fusion filter</text><text x="545" y="62" text-anchor="middle" fill="currentColor">(position, heading)</text>
+<line x1="110" y1="50" x2="150" y2="50" stroke="currentColor" stroke-width="2"/>
+<line x1="260" y1="50" x2="300" y2="50" stroke="currentColor" stroke-width="2"/>
+<line x1="420" y1="50" x2="470" y2="50" stroke="currentColor" stroke-width="2"/>
+<rect x="300" y="120" width="120" height="40" rx="6" fill="none" stroke="currentColor"/><text x="360" y="138" text-anchor="middle" fill="currentColor">Gyro + accel</text><text x="360" y="152" text-anchor="middle" fill="currentColor">(internal IMU)</text>
+<rect x="470" y="120" width="150" height="40" rx="6" fill="none" stroke="currentColor"/><text x="545" y="138" text-anchor="middle" fill="currentColor">CAN: wheel speed,</text><text x="545" y="152" text-anchor="middle" fill="currentColor">gear (R), yaw rate</text>
+<line x1="420" y1="140" x2="500" y2="70" stroke="currentColor" stroke-width="2"/>
+<line x1="545" y1="120" x2="545" y2="70" stroke="currentColor" stroke-width="2"/>
+<text x="320" y="195" text-anchor="middle" fill="currentColor">Outputs: map position, eCall/SOS location, Bluelink location, UTC time to the cluster clock</text>
+</svg></div>
+
+<table>
+<tr><th>Element</th><th>Typical value or behaviour</th><th>Diagnostic relevance</th></tr>
+<tr><td>Constellations</td><td>GPS, GLONASS, Galileo, BeiDou, QZSS (market dependent); dual-band L1/L5 on newer receivers</td><td>More satellites means faster fix and better urban accuracy</td></tr>
+<tr><td>LNA phantom supply</td><td>About 3.3-5 V DC on the coax centre conductor, 10-30 mA</td><td>Receiver detects open (no current) or short (overcurrent) and sets an antenna DTC</td></tr>
+<tr><td>Signal strength C/N0</td><td>Good: 40-50 dB-Hz with clear sky; marginal below 30</td><td>The single best health indicator in engineering or service menus</td></tr>
+<tr><td>Time to first fix</td><td>Hot start under 5 s; warm 25-35 s; cold 30-60 s or more</td><td>Long fixes after every key cycle point to lost almanac or backup power</td></tr>
+<tr><td>Horizontal accuracy</td><td>Open sky 2-5 m; urban canyon 10-50 m without fusion</td><td>Lane-level claims need dual-band plus fusion</td></tr>
+</table>
+
+<h3>2. Dead reckoning: keeping position without satellites</h3>
+<p>Dead reckoning (DR) integrates distance and heading from the last good fix. Distance comes from wheel-speed data (wheel ticks or vehicle speed from the ESC module, see <a onclick="show('wheel-speed')">wheel speed chapter</a>); heading change comes from a yaw-rate gyro, either a MEMS IMU inside the head unit or TCU or the yaw-rate signal shared by the ESC. Reverse gear status tells the filter which way the wheels are rolling. A Kalman-type filter blends these with GNSS whenever satellites are visible and learns the corrections it needs: the wheel-tick scale factor (tyre circumference), gyro bias and the mounting angle of the module.</p>
+
+<table>
+<tr><th>Input</th><th>Source (typical)</th><th>Failure effect</th></tr>
+<tr><td>Wheel speed or ticks</td><td>ESC/ABS on chassis CAN via gateway</td><td>Icon freezes in tunnels or moves while parked</td></tr>
+<tr><td>Reverse gear</td><td>TCU/SBW or ICU signal</td><td>Icon moves forward while reversing out of a garage</td></tr>
+<tr><td>Yaw rate</td><td>Internal gyro or ESC yaw sensor</td><td>Heading drifts, map shows a parallel road</td></tr>
+<tr><td>Accelerometer</td><td>Internal IMU</td><td>Ramp and multi-level car park errors</td></tr>
+<tr><td>Ignition / power mode</td><td>IBU / BCM</td><td>Receiver cold-starts every trip if backup supply is lost</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Engineering tip</span>After a module replacement or a large tyre size change, the DR filter must re-learn scale factor and mounting angle. Most systems do this automatically over some minutes of open-sky driving with turns; a few require a reset in the engineering menu. Expect poorer tunnel performance until learning completes.</div>
+
+<h3>3. Time: GNSS as the vehicle clock</h3>
+<p>GNSS provides UTC time accurate to well under a microsecond. Many head units set the cluster clock from it, applying a time zone from map position or user setting, and some telematics units use it to timestamp event data and eCall messages. Two well-known effects to understand:</p>
+<ul>
+<li><b>Week-number rollover:</b> the legacy GPS week counter is 10 bits and rolls over every 1024 weeks (last in April 2019, next in November 2038). Firmware that resolves the epoch poorly can show a date about 19.6 years wrong.</li>
+<li><b>Leap seconds:</b> GPS time runs ahead of UTC by the accumulated leap seconds (18 s since 2017). Receivers apply the offset from the navigation message; a missing almanac can briefly show a clock that is off by that amount.</li>
+</ul>
+
+<h3>4. Diagnostic flow for a no-fix or wrong-position complaint</h3>
+<ol>
+<li>Confirm the symptom in open sky, engine running, for at least 10 minutes. Check whether CarPlay or Android Auto is active, since phone projection uses the phone position, not the vehicle receiver (see <a onclick="show('carplay-android-auto')">projection chapter</a>).</li>
+<li>Read DTCs in the head unit and TCU. Antenna open or short DTCs point to the shark fin, coax or connector.</li>
+<li>Open the engineering or GPS diagnostic page: number of satellites in view versus in use, C/N0 values, fix type (none, 2D, 3D, DR).</li>
+<li>If C/N0 is low on all satellites, measure the phantom voltage at the head-unit end of the coax (unplugged, with care) and inspect for crushed or pinched cable at the A-pillar and headliner, and for aftermarket metallised window tint or a roof rack accessory near the fin.</li>
+<li>If the fix is good but the icon drifts in tunnels, check the wheel-speed and gear signals reaching the head unit on the bus, and whether a dashcam, radar detector or USB charger near the head unit causes interference (see <a onclick="show('emc-emi')">EMC chapter</a>).</li>
+<li>Only then suspect the receiver module. Update head-unit and map software first, since position-filter fixes are a frequent content of navigation updates.</li>
+</ol>
+
+<div class="callout example"><span class="lbl">Worked example</span><p><b>Complaint:</b> after a windshield and headliner repair, navigation shows "GPS signal lost" intermittently and the Bluelink app shows the car a few streets away.</p>
+<p><b>Observations:</b> engineering page shows 11 satellites in view, 4 in use, C/N0 between 22 and 30 dB-Hz in an open lot (healthy cars nearby show 42-48). No antenna DTC stored.</p>
+<p><b>Reasoning:</b> an open or short would set a DTC and drop all satellites. Uniformly low C/N0 with satellites still tracked means attenuation or noise, not a dead circuit. Roughly 15-20 dB lost is far beyond normal cable loss, which suggests a damaged coax, a partially seated connector, or an added noise source.</p>
+<p><b>Finding:</b> the GNSS coax was pinched by a headliner clip at the rear roof bow during reassembly, deforming the dielectric. The phantom DC still passed, so no DTC set.</p>
+<p><b>Fix and verification:</b> replace the coax section, reroute away from the clip, re-test: C/N0 44-48 dB-Hz, 18 satellites in use, 3D fix within 30 s. Lesson: an RF cable can pass DC and still fail RF; a C/N0 comparison against a known-good car is the quickest test.</p></div>
+
+<h3>5. Design and validation checklist</h3>
+<table>
+<tr><th>Test</th><th>Method</th><th>Pass criterion (example)</th></tr>
+<tr><td>Antenna sensitivity</td><td>GNSS simulator or open-sky reference comparison</td><td>C/N0 within a few dB of the reference antenna</td></tr>
+<tr><td>Self-interference</td><td>Run all on-board emitters (LTE, Wi-Fi, wireless charger, USB PD, LED drivers)</td><td>No C/N0 drop greater than a small budget, e.g. 2 dB</td></tr>
+<tr><td>Dead reckoning</td><td>Drive a tunnel and car-park route with reference INS</td><td>Error after a 1 km outage within a few percent of distance travelled</td></tr>
+<tr><td>Time robustness</td><td>Simulate week rollover and leap-second events</td><td>Correct date and UTC displayed, logs timestamped correctly</td></tr>
+<tr><td>Antenna fault detection</td><td>Open and short the coax under power</td><td>DTC set and cleared per specification, no receiver damage</td></tr>
+</table>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A car keeps a perfect position in open sky but the map icon stops moving every time it enters a long tunnel, then jumps forward on exit. Which input is most likely missing from the position filter?</p>
+  <button class="opt">The GNSS antenna phantom power</button>
+  <button class="opt">Wheel speed or wheel-tick data from the ESC via the gateway</button>
+  <button class="opt">The leap-second offset</button>
+  <button class="opt">The LTE modem signal</button>
+  <div class="exp">In a tunnel the filter relies on dead reckoning. Without a distance input it cannot advance the position, so the icon freezes until GNSS returns.</div>
+</div>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>The head unit shows all satellites with C/N0 around 25 dB-Hz and no antenna DTC. What does this most strongly suggest?</p>
+  <button class="opt">An open circuit in the antenna coax</button>
+  <button class="opt">A failed receiver clock</button>
+  <button class="opt">RF attenuation or interference while the DC path is intact</button>
+  <button class="opt">A GPS week-number rollover</button>
+  <div class="exp">Open or short circuits are detected through the phantom current and set DTCs. Uniformly low signal with tracking still possible points to attenuation (damaged cable, tint, accessories) or a noise source.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-11. Figures are typical industry values for automotive GNSS and dead-reckoning systems; receiver ownership, signals used and service menus vary by Hyundai, Kia and Genesis platform, model year and market.</div>
 `});
 </script>
 <script id="boot-script">
