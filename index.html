@@ -354,6 +354,14 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-12 · run 81</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('cooling-fan-ewp')">Cooling Fans &amp; Electric Water Pumps: PWM Fan Modules, BLDC Pump Control, Fail-Safe Strategy &amp; Fan-Runs-Constantly Diagnosis</a> (Part XV, Ch.130): load table, fan module block diagram, PWM duty-cycle convention and fail-safe table, fan demand sources (ECT, A/C pressure, EV power electronics, DC-charging battery cooling, after-run), electric water pump diagnostics, a symptom table, a worked example (fan stuck at full speed after a bumper repair), a validation checklist and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai or Kia US campaigns found since the last run. Genesis 26V766 (188 2026 GV80, front-left upper ball joint fasteners, owner notification by January 18, 2027) is still the latest Genesis entry. Owner letters for several Hyundai campaigns, including 26V692 (Elantra and Tucson Hybrid strut fasteners), are due December 19. Sources: <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN, GV80 ball joint recall</a>, <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://www.repairerdrivennews.com/2026/11/10/hyundai-recalls-vehicles-for-software-malfunction-that-disables-airbag/" target="_blank">Repairer Driven News, 26V728</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos or OTA announcements found. Background: <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/0000000997" target="_blank">Hyundai newsroom, Pleos SDV Standard Forum</a>.</li>
+  <li><b>Glossary:</b> added Fan control module, BLDC motor, Electric water pump, Dry-run detection, Fan after-run, Fail-safe fan speed.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-11 · run 80</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('gnss-dead-reckoning')">Vehicle Positioning: GNSS Receivers, Dead Reckoning, Wheel-Tick and Gyro Fusion, Time Sync &amp; No-Fix Diagnosis</a> (Part IV, Ch.129): GNSS signal-chain diagram, receiver and dead-reckoning input tables, GPS time and week-rollover notes, a no-fix diagnostic flow, a validation checklist, a worked example (pinched coax after headliner repair) and two quizzes.</li>
@@ -2892,6 +2900,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["Fan control module (FCM)","Electronics on or near the radiator fan that switch the high motor current from a fused feed, following a low-current PWM speed command from the owning ECU."],
+["BLDC motor","Brushless DC motor driven by electronic three-phase commutation; used in modern cooling fans and electric coolant pumps for efficiency and long life."],
+["Electric water pump (EWP)","Sealed coolant pump with an integrated BLDC driver, commanded by PWM or LIN, used in hybrids, EVs and some turbo engines."],
+["Dry-run detection","Pump driver diagnostic that flags abnormally low current at a given speed, usually meaning air in the coolant loop."],
+["Fan after-run","Radiator fan or coolant pump operation after key off to remove heat soak; limited in time to protect the 12V battery."],
+["Fail-safe fan speed","Fixed high speed a fan module runs at when its command signal is lost (flat 0 or 100 percent), so a wiring fault cannot cause overheating."],
 ["C/N0 (carrier-to-noise density)","GNSS signal quality per satellite in dB-Hz; about 40-50 is healthy in open sky and below 30 is marginal."],
 ["Dead reckoning (DR)","Estimating position by integrating distance (wheel speed) and heading change (gyro) from the last known GNSS fix, used in tunnels and car parks."],
 ["LNA (low-noise amplifier)","Amplifier in the GNSS antenna that boosts satellite signals before the coax run, usually powered by DC on the coax centre conductor."],
@@ -11392,6 +11406,123 @@ chapter({part:"Part IV · Telematics & Connectivity", id:"gnss-dead-reckoning", 
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-11. Figures are typical industry values for automotive GNSS and dead-reckoning systems; receiver ownership, signals used and service menus vary by Hyundai, Kia and Genesis platform, model year and market.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"cooling-fan-ewp", num:"130", title:"Cooling Fans &amp; Electric Water Pumps — PWM Fan Modules, BLDC Pump Control, Fail-Safe Strategy &amp; Fan-Runs-Constantly Diagnosis", mins:12, tag:"Thermal electrical", html:`
+<p>The radiator fan and the electric coolant pumps are some of the biggest 12V loads on the vehicle. They decide whether the engine, inverter, battery or cabin stays at the right temperature, and their faults show up as overheating, a fan that never stops, high dark current or a flat 12V battery. This chapter covers the electrical side: how the fan and pump are driven, how the controlling ECU decides how fast they run, what they do when a signal is lost, and how to diagnose the common complaints. Which ECU owns the fan (ECM/PCM, VCU, a thermal-management controller or the BMS), and whether the pump is switched, PWM or LIN-controlled, varies by platform, model year and market. Always confirm in the service information for the specific vehicle.</p>
+
+<h3>1. Where these loads sit</h3>
+<table>
+<tr><th>Load</th><th>Typical vehicles</th><th>Typical drive</th><th>Typical power</th></tr>
+<tr><td>Radiator / condenser fan, relay-switched</td><td>Older ICE platforms</td><td>Low and high relays, sometimes with a series resistor for low speed</td><td>150 to 400 W</td></tr>
+<tr><td>Radiator fan with PWM fan controller (FCM)</td><td>Most current ICE, hybrid and EV platforms</td><td>Fused battery feed to an integrated BLDC or brushed fan module; a low-current PWM command from the owning ECU</td><td>300 to 850 W</td></tr>
+<tr><td>Electric water pump (EWP), engine or hybrid</td><td>Hybrids, some turbo engines (after-run cooling)</td><td>Integrated BLDC driver, PWM or LIN speed command, diagnostic feedback</td><td>50 to 200 W</td></tr>
+<tr><td>EV coolant pumps (battery loop, power-electronics loop)</td><td>E-GMP and other BEVs</td><td>Integrated BLDC driver, PWM or LIN command from the VCU or thermal controller</td><td>50 to 150 W each</td></tr>
+<tr><td>Auxiliary heater-core pump</td><td>Some ISG and hybrid vehicles, to keep cabin heat at idle stop</td><td>Switched or PWM</td><td>15 to 40 W</td></tr>
+</table>
+
+<div class="diagwrap"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="20" width="120" height="50" rx="6" fill="none" stroke="currentColor"/><text x="70" y="42" text-anchor="middle">12V battery</text><text x="70" y="58" text-anchor="middle">+ fusible link</text>
+<rect x="10" y="130" width="120" height="50" rx="6" fill="none" stroke="currentColor"/><text x="70" y="152" text-anchor="middle">Owning ECU</text><text x="70" y="168" text-anchor="middle">(ECM / VCU / TMS)</text>
+<rect x="250" y="70" width="140" height="70" rx="6" fill="none" stroke="currentColor"/><text x="320" y="98" text-anchor="middle">Fan control</text><text x="320" y="114" text-anchor="middle">module (BLDC driver)</text>
+<circle cx="520" cy="105" r="45" fill="none" stroke="currentColor"/><text x="520" y="109" text-anchor="middle">Fan motor</text>
+<line x1="130" y1="45" x2="250" y2="85" stroke="currentColor" stroke-width="3"/><text x="180" y="55">40-80 A feed</text>
+<line x1="130" y1="155" x2="250" y2="125" stroke="currentColor" stroke-dasharray="5,3"/><text x="150" y="128">PWM command</text>
+<line x1="250" y1="135" x2="130" y2="170" stroke="currentColor" stroke-dasharray="2,3"/><text x="160" y="196">diagnostic feedback (some)</text>
+<line x1="390" y1="105" x2="475" y2="105" stroke="currentColor" stroke-width="3"/><text x="400" y="98">3-phase</text>
+<line x1="320" y1="140" x2="320" y2="200" stroke="currentColor"/><text x="328" y="196">Ground (body / engine)</text>
+</svg></div>
+
+<h3>2. The PWM speed command</h3>
+<p>A PWM fan module takes its power directly from a high-current fused feed and its speed request from a low-current signal wire. The module, not the ECU, switches the motor current. The duty-cycle convention is set by the supplier and the platform, but most designs share these features:</p>
+<table>
+<tr><th>Command duty</th><th>Typical module response</th><th>Why</th></tr>
+<tr><td>0 % or 100 % (wire stuck low or high)</td><td>Fail-safe: often full speed or a fixed high speed</td><td>A shorted or open command wire must not leave the engine uncooled</td></tr>
+<tr><td>Below about 10 %</td><td>Fan off or standby</td><td>Gives a defined off state that differs from a broken wire</td></tr>
+<tr><td>About 10 to 90 %</td><td>Speed roughly proportional to duty</td><td>Normal control range</td></tr>
+<tr><td>Above about 90 %</td><td>Maximum speed</td><td>Normal full-speed request</td></tr>
+</table>
+<p>Because 0 % and 100 % both mean "signal lost", an open command wire, a failed ECU output or a corroded connector usually makes the fan run at full speed. This is deliberate. Some modules also report faults back by pulling the command line low for a short time or using a separate status wire, so the ECU can set a fan circuit DTC.</p>
+
+<div class="callout tip"><span class="lbl">Tip</span>Measure the command at the module connector with an oscilloscope or a duty-cycle meter, key on, engine running, with the actuator test active in GDS. A clean square wave that follows the commanded value clears the ECU and wire; a flat line at battery voltage or ground points to the wire or the ECU output driver.</div>
+
+<h3>3. How the owning ECU decides fan speed</h3>
+<p>The fan request is usually the highest of several independent demands, each computed from its own input:</p>
+<table>
+<tr><th>Demand source</th><th>Input</th><th>Typical behaviour</th></tr>
+<tr><td>Engine coolant</td><td>Coolant temperature sensor (ECT)</td><td>Ramps fan from a start threshold to full speed over a band, with hysteresis</td></tr>
+<tr><td>A/C condenser</td><td>Refrigerant pressure sensor (APT)</td><td>Fan speed rises with high-side pressure; low speed whenever the compressor runs</td></tr>
+<tr><td>EV power electronics</td><td>Inverter, motor and ICCU coolant temperatures</td><td>Fan used when the radiator alone cannot reject heat at low road speed</td></tr>
+<tr><td>Battery cooling</td><td>BMS chiller demand during DC fast charging</td><td>High fan speed at a stationary charger is normal, sometimes for many minutes after charging ends</td></tr>
+<tr><td>Vehicle speed</td><td>Vehicle speed signal</td><td>Fan demand reduced at high speed where ram air is enough</td></tr>
+<tr><td>After-run</td><td>Coolant or turbo temperature at key off</td><td>Fan or pump may run after key off for a limited time</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Warning</span>A fan or pump can start with the ignition off and the key removed during after-run. Keep hands and tools away from the fan, and disconnect the fan connector or remove its fuse before working in the fan area. Treat a hot engine bay on any vehicle as live.</div>
+
+<h3>4. Electric water pumps</h3>
+<p>Electric coolant pumps are almost always sealed BLDC units with the driver electronics inside. They are commanded by PWM or by LIN and report speed, current or faults back. Common diagnostic conditions inside the pump driver include:</p>
+<ul>
+<li><b>Dry-run detection:</b> current drops well below the expected value at a given speed when there is air in the loop. Some pumps report this and some stop to protect the bearing.</li>
+<li><b>Blocked rotor:</b> current rises and speed feedback stays at zero, from debris or a seized bearing.</li>
+<li><b>Over-temperature and over or under voltage:</b> the driver derates or shuts off and reports a fault.</li>
+<li><b>Communication loss:</b> on LIN pumps, a missing schedule makes the pump fall back to a fixed default speed, often a safe high speed.</li>
+</ul>
+<p>After a coolant drain and refill, many hybrid and EV platforms require a GDS bleed or air-purge routine that cycles the pumps and valves in a set pattern. Skipping it leaves air in the loop, which can set dry-run or temperature DTCs later. Follow the procedure in the service information for the vehicle.</p>
+
+<h3>5. Common complaints and where to look</h3>
+<table>
+<tr><th>Complaint</th><th>Likely causes</th><th>First checks</th></tr>
+<tr><td>Fan runs at full speed all the time</td><td>Open or shorted PWM command, ECT sensor failure (default value), APT sensor reading high, ECU fail-safe after a DTC</td><td>Read DTCs and live ECT and APT data, then scope the command wire</td></tr>
+<tr><td>Fan never runs, engine overheats</td><td>Blown fusible link, poor module ground, failed module, seized motor</td><td>Voltage drop on feed and ground under load, actuator test</td></tr>
+<tr><td>Fan runs after key off, 12V battery flat</td><td>Stuck relay, module internal short, ECU not sleeping, high after-run demand from a faulty sensor</td><td>Dark-current test with clamp on the fan feed; check ECU sleep</td></tr>
+<tr><td>Loud fan at the DC charger</td><td>Normal battery cooling demand</td><td>Compare to BMS chiller request in live data before replacing parts</td></tr>
+<tr><td>Pump DTC after coolant service</td><td>Air in loop, bleed routine not run</td><td>Run the bleed routine, top up, clear and retest</td></tr>
+</table>
+
+${TOOLS.darkCurrent()}
+
+<div class="callout example"><span class="lbl">Worked example</span>
+<p><b>Complaint:</b> on a hybrid crossover, the radiator fan runs at full speed from key on, even with a cold engine, after a front-bumper collision repair. No overheating.</p>
+<p><b>Step 1:</b> GDS shows a fan circuit DTC from the engine ECU and normal ECT (22 °C) and A/C pressure readings. So the demand inputs are fine and the full speed is a fail-safe.</p>
+<p><b>Step 2:</b> The actuator test commands 30 % fan. A scope at the fan module connector shows the command wire sitting flat at 0 V. Back-probing at the ECU connector shows a clean 30 % square wave.</p>
+<p><b>Step 3:</b> The wire is clean at the ECU and dead at the module, so the fault is in the harness between them. Inspection finds the command wire cut where the bumper repair re-routed the harness past a sharp bracket edge. The module sees 0 % and goes to its fail-safe full speed.</p>
+<p><b>Fix:</b> repair the wire to the approved splice method, re-route and protect the harness, clear DTCs and verify the fan follows 10, 50 and 90 % actuator commands. Then check a dark-current reading at the fan feed after the after-run period to confirm the fan turns off.</p>
+<p><b>Lesson:</b> a fan stuck at full speed is usually the system working as designed. Find out why the module thinks it has lost its command before replacing the fan.</p>
+</div>
+
+<div class="callout danger"><span class="lbl">Danger</span>Never jumper the fan module feed or apply direct 12V to the command wire to "test" the fan on a running vehicle. Fan modules draw large inrush currents and the fan can start without warning. Use the GDS actuator test with the vehicle secure.</div>
+
+<h3>6. Validation checklist for engineers</h3>
+<ul>
+<li>Fail-safe: open, short-to-ground and short-to-battery on the command wire each produce the specified safe speed and a DTC.</li>
+<li>Low-voltage behaviour: the module restarts correctly after a crank dip and does not latch off.</li>
+<li>Inrush: soft-start limits inrush so that the fuse, ISG restart voltage and lamp flicker targets are met.</li>
+<li>After-run: duration and current are within the battery and dark-current budget, and the ECU sleeps after it.</li>
+<li>EMC: the PWM switching does not disturb AM/FM and other radio reception, a common issue with fan modules.</li>
+<li>Acoustic: fan speed steps and pump speeds avoid audible beat frequencies, especially in EVs at a standstill.</li>
+</ul>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>A PWM fan module receives a command wire that is stuck at 0 V. What is the most likely result?</p>
+  <button class="opt">The fan stays off to protect the motor</button>
+  <button class="opt">The fan runs at a fail-safe high or full speed</button>
+  <button class="opt">The fan runs at low speed only when the A/C is on</button>
+  <button class="opt">The module waits for a LIN wake-up frame</button>
+  <div class="exp">Most PWM fan modules treat a flat 0 % or 100 % signal as signal loss and run at a safe high speed, so a broken wire cannot let the engine overheat.</div>
+</div>
+
+<div class="quiz" data-a="3"><span class="lbl">Quiz</span>
+<p>After a coolant replacement on a hybrid, the electric water pump sets a dry-run DTC. What should be done first?</p>
+  <button class="opt">Replace the pump</button>
+  <button class="opt">Replace the coolant temperature sensor</button>
+  <button class="opt">Reflash the engine ECU</button>
+  <button class="opt">Run the GDS coolant bleed routine and top up</button>
+  <div class="exp">Dry-run detection usually means air in the loop. Many hybrid and EV platforms need a bleed routine after a drain and refill.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-12. Duty-cycle ranges, power levels and fail-safe speeds are typical industry values; the owning ECU, the command type (relay, PWM or LIN) and the service procedures vary by Hyundai, Kia and Genesis platform, model year and market. Confirm against the service information for the specific vehicle.</div>
 `});
 </script>
 <script id="boot-script">
