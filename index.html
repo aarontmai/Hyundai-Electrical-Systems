@@ -354,6 +354,14 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-13 · run 82</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('scope-diagnostics')">Oscilloscope &amp; Current-Probe Diagnostics: CAN Waveforms, PWM Loads, Motor Ripple, Inrush &amp; Voltage-Drop Captures</a> (Part XVI, Ch.131). It includes a probe and scope selection table, ground-safety rules, setup rules (sample rate, aliasing, peak detect, triggers), a healthy-CAN reference diagram, a CAN fault-signature table, PWM driver and motor-ripple interpretation tables, voltage-drop guidance, a worked example (CAN common-mode shift caused by a shared ground), and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Still current: 26V728 (Kona Electric and Veloster N airbag software); 26V692 (Elantra and Tucson Hybrid strut fasteners, owner letters December 19); 26V766 (GV80 upper ball joint, notifications by January 18, 2027). Sources: <a href="https://www.repairerdrivennews.com/2026/11/10/hyundai-recalls-vehicles-for-software-malfunction-that-disables-airbag/" target="_blank">Repairer Driven News</a>, <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>, <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN, GV80 ball joint recall</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos Connect or OTA announcements found. Background: <a href="https://www.hyundaimotorgroup.com/en/news/hyundai-motor-group-redefines-in-vehicle-experience-with-pleos-connect-next-generation-infotainment-system" target="_blank">Hyundai Motor Group, Pleos Connect</a>.</li>
+  <li><b>Glossary:</b> added Oscilloscope bandwidth, Differential probe, Current clamp, Relative compression test, Aliasing, Peak detect, Math channel, Voltage drop test.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-12 · run 81</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('cooling-fan-ewp')">Cooling Fans &amp; Electric Water Pumps: PWM Fan Modules, BLDC Pump Control, Fail-Safe Strategy &amp; Fan-Runs-Constantly Diagnosis</a> (Part XV, Ch.130): load table, fan module block diagram, PWM duty-cycle convention and fail-safe table, fan demand sources (ECT, A/C pressure, EV power electronics, DC-charging battery cooling, after-run), electric water pump diagnostics, a symptom table, a worked example (fan stuck at full speed after a bumper repair), a validation checklist and two quizzes.</li>
@@ -2900,6 +2908,14 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["Oscilloscope bandwidth","The frequency at which a scope or probe attenuates a sine wave by 3 dB. As a rule of thumb, bandwidth should be at least five times the highest signal frequency of interest."],
+["Differential probe","An isolated probe that measures the voltage between two points that are both away from ground, such as CAN-H to CAN-L, without connecting the scope ground to the circuit."],
+["Current clamp (Hall-effect probe)","A clamp-on probe that converts conductor current into a voltage for the scope, so motor, fan and inrush currents can be captured without breaking the circuit."],
+["Relative compression test","A current-clamp capture of starter current during cranking with the engine disabled. Equal current peaks show even cylinder compression."],
+["Aliasing","A false, lower-frequency waveform that appears when the scope samples too slowly for the signal. Avoid it by keeping the sample rate well above twice the signal frequency."],
+["Peak detect (glitch capture)","A scope acquisition mode that records the minimum and maximum of each sample interval, so short spikes and dropouts are visible even at slow timebases."],
+["Math channel","A computed trace, such as channel A minus channel B, often used to show the CAN differential voltage from two single-ended probes."],
+["Voltage drop test","Measuring the voltage across a conductor, connector or switch while it carries load current. Excess drop shows resistance that an unloaded ohmmeter test can miss."],
 ["Fan control module (FCM)","Electronics on or near the radiator fan that switch the high motor current from a fused feed, following a low-current PWM speed command from the owning ECU."],
 ["BLDC motor","Brushless DC motor driven by electronic three-phase commutation; used in modern cooling fans and electric coolant pumps for efficiency and long life."],
 ["Electric water pump (EWP)","Sealed coolant pump with an integrated BLDC driver, commanded by PWM or LIN, used in hybrids, EVs and some turbo engines."],
@@ -11523,6 +11539,120 @@ ${TOOLS.darkCurrent()}
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-12. Duty-cycle ranges, power levels and fail-safe speeds are typical industry values; the owning ECU, the command type (relay, PWM or LIN) and the service procedures vary by Hyundai, Kia and Genesis platform, model year and market. Confirm against the service information for the specific vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XVI · Hardware & Reliability Engineering", id:"scope-diagnostics", num:"131", title:"Oscilloscope &amp; Current-Probe Diagnostics — CAN Waveforms, PWM Loads, Motor Ripple, Inrush &amp; Voltage-Drop Captures", mins:14, tag:"Measurement", html:`
+<p>A multimeter shows an average. Many body-electrical faults are not averages: a CAN bit that rings, a PWM driver that never fully switches, a motor with a dead commutator segment, or a ground that drops out only when the fan starts. The oscilloscope (scope), used with the right probe, turns these into pictures. This chapter covers how to set up a scope safely and the reference captures a body or telematics engineer should know.</p>
+
+<h3>1. Choosing the instrument and probe</h3>
+<table>
+<tr><th>Signal</th><th>Typical frequency or edge</th><th>Minimum scope setup</th><th>Probe</th></tr>
+<tr><td>LIN bus</td><td>up to 20 kbit/s, slow edges</td><td>2 channels, 20 MHz bandwidth</td><td>10:1 passive, scope ground on chassis</td></tr>
+<tr><td>Classic CAN (500 kbit/s)</td><td>2 µs bit time</td><td>2 channels, 20 to 50 MHz, at least 10 MS/s</td><td>Two passive probes plus a math channel, or one differential probe</td></tr>
+<tr><td>CAN FD (2 to 5 Mbit/s data phase)</td><td>200 to 500 ns bit time</td><td>100 MHz or more, at least 250 MS/s</td><td>Differential probe recommended</td></tr>
+<tr><td>Automotive Ethernet (100BASE-T1)</td><td>66 MBd PAM3</td><td>Bench compliance gear only</td><td>Not practical on a service scope; use the PHY link-quality DIDs</td></tr>
+<tr><td>PWM loads (fans, lamps, heaters)</td><td>100 Hz to 25 kHz</td><td>20 MHz, peak detect on</td><td>Passive probe plus current clamp</td></tr>
+<tr><td>Motor and inrush current</td><td>DC to a few kHz</td><td>Long timebase, roll mode</td><td>Hall-effect current clamp (20 A or 600 A range)</td></tr>
+<tr><td>Hall and inductive wheel-speed sensors</td><td>a few Hz to 5 kHz</td><td>20 MHz</td><td>Passive probe or back-probe pin</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Ground safety</span>The ground lead of a mains-powered bench scope is connected to earth. Never clip it to a point that is not chassis ground, such as CAN-L, a sensor return or an ECU reference ground, and never clip it anywhere on a high-voltage system. Use a battery-powered handheld scope, a differential probe or a CAT III-rated HV probe. Orange HV cabling must only be measured by qualified people after following the isolation procedure.</div>
+
+<h3>2. Setup rules that prevent wrong conclusions</h3>
+<ul>
+<li><b>Sample rate.</b> Keep it at least 5 to 10 times the highest frequency of interest. A sample rate that is too low causes aliasing: a 20 kHz PWM can look like a slow 200 Hz wave.</li>
+<li><b>Peak detect.</b> Turn it on for long captures so short dropouts are not lost between samples.</li>
+<li><b>Trigger.</b> Use an edge trigger for periodic signals. For CAN, trigger on a falling edge of CAN-H minus CAN-L, or use the scope serial decoder and trigger on a frame ID.</li>
+<li><b>Coupling.</b> DC coupling shows real levels. Use AC coupling only to zoom into alternator ripple on a 14 V supply.</li>
+<li><b>Probe compensation.</b> Check 10:1 probes on the calibration output. An uncompensated probe rounds or overshoots edges and can look like a bad transceiver.</li>
+<li><b>Back-probing.</b> Use thin back-probe pins from the wire side of the connector. Never pierce insulation on a sealed harness: it lets water in and causes a later corrosion fault.</li>
+</ul>
+
+<h3>3. Reference capture: a healthy CAN frame</h3>
+<div class="diagwrap"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<text x="10" y="18">Healthy high-speed CAN (500 kbit/s), probes on CAN-H and CAN-L to chassis</text>
+<line x1="50" y1="40" x2="630" y2="40" stroke="#999" stroke-dasharray="3,3"/><text x="10" y="44">3.5 V</text>
+<line x1="50" y1="90" x2="630" y2="90" stroke="#999" stroke-dasharray="3,3"/><text x="10" y="94">2.5 V</text>
+<line x1="50" y1="140" x2="630" y2="140" stroke="#999" stroke-dasharray="3,3"/><text x="10" y="144">1.5 V</text>
+<polyline fill="none" stroke="#c0392b" stroke-width="2" points="50,90 110,90 110,40 170,40 170,90 230,90 230,40 350,40 350,90 410,90 410,40 470,40 470,90 630,90"/>
+<polyline fill="none" stroke="#2c6fbb" stroke-width="2" points="50,90 110,90 110,140 170,140 170,90 230,90 230,140 350,140 350,90 410,90 410,140 470,140 470,90 630,90"/>
+<text x="120" y="34" fill="#c0392b">CAN-H dominant</text>
+<text x="120" y="158" fill="#2c6fbb">CAN-L dominant</text>
+<text x="490" y="84">recessive: both near 2.5 V</text>
+<text x="50" y="190">Differential (H minus L): about 2.0 V dominant, about 0 V recessive. The two traces must be mirror images.</text>
+<text x="50" y="208">Acceptable: small overshoot on edges. Not acceptable: steps, slow ramps, offset recessive level or one trace flat.</text>
+</svg></div>
+
+<table>
+<tr><th>What the scope shows</th><th>Likely cause</th><th>Next check</th></tr>
+<tr><td>Mirror-image waveform, 2 V differential</td><td>Healthy physical layer</td><td>Look higher: software, gateway routing or a missing node</td></tr>
+<tr><td>Differential amplitude much lower than normal</td><td>Extra termination or a low-resistance short between H and L</td><td>Key off, measure H-to-L resistance: about 60 ohms expected, much lower means a fault</td></tr>
+<tr><td>Large ringing and reflections on every edge</td><td>Missing termination (about 120 ohms measured) or a long unterminated stub</td><td>Check the terminating ECUs and connectors</td></tr>
+<tr><td>CAN-H stuck near battery voltage or CAN-L at 0 V</td><td>Short to power or ground</td><td>Unplug nodes one at a time until the waveform recovers</td></tr>
+<tr><td>Recessive level offset from 2.5 V</td><td>Ground offset or a node with a damaged transceiver</td><td>Measure ground drop at each node under load</td></tr>
+<tr><td>Normal frames with periodic error frames</td><td>Intermittent contact, EMC or a bit-timing mismatch</td><td>Wiggle test while triggering on error frames; compare sample points</td></tr>
+</table>
+
+<h3>4. Reference capture: PWM loads and smart high-side drivers</h3>
+<p>For a PWM-controlled lamp, heater or fan, put channel A on the load output and a current clamp on the load wire. A healthy output switches cleanly between near-battery voltage and near 0 V, and the current follows the duty cycle. Typical findings:</p>
+<ul>
+<li><b>Output high level well below battery voltage while loaded:</b> resistance on the feed or the driver. Do a voltage-drop test from the fuse to the driver output.</li>
+<li><b>Output never falls to 0 V:</b> a leaking driver or a back-feed from another circuit through a shared ground or a damaged LED module.</li>
+<li><b>Current pulses but no light output:</b> an open LED string inside the lamp module, behind the driver.</li>
+<li><b>Driver switches off after a few milliseconds and retries:</b> overcurrent latch from a short to ground. The retry pattern is usually visible as repeated spikes.</li>
+</ul>
+
+<h3>5. Reference capture: brushed DC motors (ripple and inrush)</h3>
+<p>A current clamp on a window, seat, wiper or fan motor shows a large inrush peak, then a steady current with a small ripple. Each ripple is one commutator segment passing a brush. Many window and sunroof ECUs count these ripples to estimate position, so a damaged commutator also causes anti-pinch and auto-up faults.</p>
+<table>
+<tr><th>Current pattern</th><th>Interpretation</th></tr>
+<tr><td>Even ripple, steady average</td><td>Healthy motor and mechanism</td></tr>
+<tr><td>One missing or deep ripple per revolution</td><td>Open armature winding or a burnt commutator segment</td></tr>
+<tr><td>Average current rises slowly through travel</td><td>Mechanical drag: dry window channel, bent regulator or seized pivot</td></tr>
+<tr><td>Inrush with no settling, blown fuse or driver latch</td><td>Locked rotor or shorted winding</td></tr>
+<tr><td>Random current dropouts to zero</td><td>Intermittent brush contact or a loose connector</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Tip</span>A relative compression test uses the same current clamp on the starter cable with the engine disabled. On a 12 V starter, the current peaks are equal when compression is even. A low peak points to the cylinder with low compression, which you can confirm with a mechanical test.</div>
+
+<h3>6. Voltage-drop captures under load</h3>
+<p>A connector can show 0.1 ohm unloaded and still fail when it carries 20 A. Record battery voltage on channel A and the ground or feed drop on channel B while the load runs. As a common guideline, an individual ground connection should drop less than about 0.1 V, and a full ground path less than about 0.2 to 0.3 V, at rated current. Check the specific limit in the service information. Watch for drops that appear only when another load starts, such as the cooling fan or the heated rear window. This is the classic sign of a shared ground point.</p>
+
+<div class="callout example"><span class="lbl">Worked example</span><b>Complaint:</b> intermittent U-codes for lost communication with the seat and mirror modules on a body CAN, logged only when the heated rear window is on.<br>
+<b>Capture 1:</b> CAN-H and CAN-L at the diagnostic connector look normal at rest. With the heated rear window on, the recessive level of both lines rises from 2.5 V to about 2.9 V, and error frames appear every few seconds.<br>
+<b>Reasoning:</b> both lines shift together, so this is a common-mode shift, not a short. A common-mode shift that follows a high-current load points to a ground offset between nodes.<br>
+<b>Capture 2:</b> channel A on the seat module ground pin, channel B on battery negative. With the defroster on, the difference is 0.65 V.<br>
+<b>Root cause:</b> a corroded ring terminal at a body ground point shared by the defroster return and the seat-side module grounds, after a rear-quarter repair.<br>
+<b>Fix and verification:</b> clean, treat and torque the ground terminal. The drop falls to 0.04 V, the recessive level stays at 2.5 V with the defroster on, and no error frames appear over a 20-minute capture. Clear the DTCs and confirm with a drive cycle.</div>
+
+<h3>7. Saving evidence for engineering</h3>
+<ul>
+<li>Save the raw capture file, not only a screenshot, so the timebase and math can be reviewed.</li>
+<li>Record the probe points (connector and pin), the vehicle state (power mode, loads on) and the battery voltage.</li>
+<li>Record a known-good capture from a healthy vehicle of the same platform for comparison.</li>
+<li>For field issues, attach captures to the quality report along with the GDS DTC snapshot and freeze-frame data.</li>
+</ul>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>With the key off, CAN-H to CAN-L resistance measures about 120 ohms, and the scope shows heavy ringing on every edge. What is the most likely cause?</p>
+  <button class="opt">A short between CAN-H and ground</button>
+  <button class="opt">Two terminating resistors connected in parallel</button>
+  <button class="opt">One terminating resistor missing or disconnected</button>
+  <button class="opt">A failed gateway firmware update</button>
+  <div class="exp">A healthy bus has two 120 ohm terminations in parallel, about 60 ohms. Reading 120 ohms means one end is missing, which causes reflections that appear as ringing.</div>
+</div>
+
+<div class="quiz" data-a="0"><span class="lbl">Quiz</span>
+<p>A power window motor current trace shows one deep notch at the same point in every revolution. What does it indicate?</p>
+  <button class="opt">An open winding or damaged commutator segment</button>
+  <button class="opt">A dry window channel</button>
+  <button class="opt">A blown fuse</button>
+  <button class="opt">Normal operation of ripple counting</button>
+  <div class="exp">A repeating notch once per revolution is a motor fault. Drag from a dry channel raises the average current smoothly instead.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-13. Voltage levels, resistance values and drop limits are typical industry values for ISO 11898 CAN and 12 V systems. Bus layouts, termination locations, pin-outs and diagnostic limits vary by Hyundai, Kia and Genesis platform, model year and market. Confirm against the service information for the specific vehicle.</div>
 `});
 </script>
 <script id="boot-script">
