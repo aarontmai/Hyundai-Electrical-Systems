@@ -354,6 +354,14 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-14 · run 83</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('remote-start-climate')">Remote Engine Start &amp; Remote Climate: Fob and Bluelink Requests, Enable Conditions, Run Timers, Takeover Logic &amp; No-Start Diagnosis</a> (Part XV, Ch.132). It includes a request-path table and diagram, an enable-condition table, run and takeover phases, ICE versus EV differences, a symptom diagnosis table, a worked hood-switch example and two quizzes. Sources: <a href="https://ownersmanual.hyundai.com/ivi/PREM_GEN5/AVNT/FE/KOR/English/bluelink002.html" target="_blank">Hyundai owner manual, Bluelink</a>; <a href="https://www.hyundai.com/id/en/myhyundaicare/kepemilikan/hyundai-bluelink/fitur/convenience" target="_blank">Hyundai Indonesia, Bluelink convenience features</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Still current: 26V664 (Genesis and G80 power seat switch fire risk; park outside, remedy pending); 26V692 and 26V693 (strut and wheel fasteners, owner letters December 19). Sources: <a href="https://www.autoblog.com/news/hyundai-recalls-95000-genesis-sedans-warns-owners-to-park-outside" target="_blank">Autoblog, Genesis recall</a>; <a href="https://www.autoblog.com/news/hyundais-two-new-recalls-boil-down-to-loose-nuts" target="_blank">Autoblog, fastener recalls</a>.</li>
+  <li><b>SDV news:</b> on December 11, Hyundai Motor Group announced an 8.5 trillion won (about 6.4 billion USD) five-year package to help domestic suppliers move toward AI and software-defined vehicles. No new OTA campaign was found. Source: <a href="https://koreatimes.co.kr/business/companies/20261211/hyundai-motor-to-inject-64-bil-for-future-mobility-co-prosperity" target="_blank">Korea Times</a>.</li>
+  <li><b>Glossary:</b> added Remote engine start (RES), Remote climate, Remote start inhibit, Remote start takeover, Remote start counter, Hood switch.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-13 · run 82</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('scope-diagnostics')">Oscilloscope &amp; Current-Probe Diagnostics: CAN Waveforms, PWM Loads, Motor Ripple, Inrush &amp; Voltage-Drop Captures</a> (Part XVI, Ch.131). It includes a probe and scope selection table, ground-safety rules, setup rules (sample rate, aliasing, peak detect, triggers), a healthy-CAN reference diagram, a CAN fault-signature table, PWM driver and motor-ripple interpretation tables, voltage-drop guidance, a worked example (CAN common-mode shift caused by a shared ground), and two quizzes.</li>
@@ -2908,6 +2916,12 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+["Remote engine start (RES)","Starting a combustion engine from the smart key or a phone app with nobody in the car, so the cabin can be heated or cooled first. It runs for a limited time and only when enable conditions are met."],
+["Remote climate","Running the climate system remotely. On an EV this wakes the high-voltage system and runs the compressor or heater without an engine."],
+["Remote start inhibit","A condition that makes the body controller refuse a remote start request, such as hood open, not in P, low fuel or an active engine fault."],
+["Remote start takeover","Change from a remote-start run to a normal drive. The owner unlocks with a valid key, gets in and presses brake and start, and the engine keeps running."],
+["Remote start counter","A count of remote starts without a drive in between. When it reaches its limit, further remote starts are refused until the car is driven."],
+["Hood switch","Latch switch that reports hood open or closed. It is used by the alarm and as a remote start enable input. A failed switch can block remote start."],
 ["Oscilloscope bandwidth","The frequency at which a scope or probe attenuates a sine wave by 3 dB. As a rule of thumb, bandwidth should be at least five times the highest signal frequency of interest."],
 ["Differential probe","An isolated probe that measures the voltage between two points that are both away from ground, such as CAN-H to CAN-L, without connecting the scope ground to the circuit."],
 ["Current clamp (Hall-effect probe)","A clamp-on probe that converts conductor current into a voltage for the scope, so motor, fan and inrush currents can be captured without breaking the circuit."],
@@ -11653,6 +11667,126 @@ chapter({part:"Part XVI · Hardware & Reliability Engineering", id:"scope-diagno
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-13. Voltage levels, resistance values and drop limits are typical industry values for ISO 11898 CAN and 12 V systems. Bus layouts, termination locations, pin-outs and diagnostic limits vary by Hyundai, Kia and Genesis platform, model year and market. Confirm against the service information for the specific vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XV · Extended Systems", id:"remote-start-climate", num:"132", title:"Remote Engine Start &amp; Remote Climate — Fob and Bluelink Requests, Enable Conditions, Run Timers, Takeover Logic &amp; No-Start Diagnosis", mins:12, tag:"Body + Telematics", html:`
+<p>Remote engine start (RES) and remote climate let the owner precondition the cabin before getting in. On a combustion car this means starting the engine with nobody inside. On an EV or hybrid it means waking the high-voltage system and running the electric compressor or heater. The feature crosses several domains: the smart key or TCU receives the request, the body controller checks security and enable conditions, the engine or EV controller does the start, climate runs a preset, and the vehicle then either times out or hands over to a normal drive. Most "remote start does not work" complaints are an unmet enable condition, not a broken part.</p>
+
+<div class="callout warn"><span class="lbl">Standing caveat</span>Which modules own each step, the timer limits and the exact inhibit list vary by Hyundai, Kia and Genesis platform, model year, powertrain and market. Some markets do not offer key-fob remote start at all, and some regions forbid unattended idling. Treat the tables here as typical patterns and confirm against the service information for the vehicle.</div>
+
+<h3>1. Request paths</h3>
+<table>
+<tr><th>Path</th><th>Transport</th><th>Received by</th><th>Typical notes</th></tr>
+<tr><td>Smart key remote start button (lock, then hold start)</td><td>UHF RF from the fob</td><td>RF receiver, then smart key / body controller</td><td>Range limited to tens of metres. The fob usually sends lock first so the car is armed before it starts.</td></tr>
+<tr><td>Bluelink / Kia Connect / Genesis Connected Services app</td><td>Cellular data to the TCU or connected head unit</td><td>TCU, which wakes the vehicle network</td><td>Works at any distance with coverage. It can be slow if the TCU is in deep sleep.</td></tr>
+<tr><td>Scheduled departure / climate timer (mainly EVs)</td><td>Internal schedule</td><td>VCU or climate controller</td><td>Used for EV battery and cabin preconditioning, often tied to charging.</td></tr>
+<tr><td>Digital key / smartwatch app</td><td>Cloud or short-range</td><td>Same as app path</td><td>Same enable logic, with extra authentication on the phone.</td></tr>
+</table>
+
+<div class="diagwrap"><svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="10" y="30" width="110" height="40" fill="#eef3fb" stroke="#2c6fbb"/><text x="22" y="54">Fob (UHF RF)</text>
+<rect x="10" y="110" width="110" height="40" fill="#eef3fb" stroke="#2c6fbb"/><text x="22" y="128">App / cloud</text><text x="22" y="142">(cellular)</text>
+<rect x="160" y="30" width="110" height="40" fill="#fff" stroke="#555"/><text x="170" y="54">RF receiver</text>
+<rect x="160" y="110" width="110" height="40" fill="#fff" stroke="#555"/><text x="185" y="134">TCU</text>
+<rect x="310" y="60" width="130" height="60" fill="#fdf2e9" stroke="#c0392b"/><text x="320" y="82">Body controller</text><text x="320" y="98">(IBU / BCM / SMK)</text><text x="320" y="113">enable check</text>
+<rect x="480" y="20" width="160" height="40" fill="#fff" stroke="#555"/><text x="490" y="44">ECM / VCU: start</text>
+<rect x="480" y="80" width="160" height="40" fill="#fff" stroke="#555"/><text x="490" y="104">Climate: run preset</text>
+<rect x="480" y="140" width="160" height="40" fill="#fff" stroke="#555"/><text x="490" y="164">Lamps / horn: feedback</text>
+<line x1="120" y1="50" x2="160" y2="50" stroke="#333"/><line x1="120" y1="130" x2="160" y2="130" stroke="#333"/>
+<line x1="270" y1="50" x2="310" y2="80" stroke="#333"/><line x1="270" y1="130" x2="310" y2="105" stroke="#333"/>
+<line x1="440" y1="80" x2="480" y2="40" stroke="#333"/><line x1="440" y1="90" x2="480" y2="100" stroke="#333"/><line x1="440" y1="105" x2="480" y2="160" stroke="#333"/>
+<text x="10" y="210">Status (started, refused + reason, timed out) goes back the same path: to the fob LED or to the app through the TCU.</text>
+</svg></div>
+
+<h3>2. Enable conditions</h3>
+<p>Before it asks for a start, the body controller checks a list of conditions. If any check fails, the request is refused and no crank is tried. A good system also reports why it refused, and the app usually shows a short message.</p>
+<table>
+<tr><th>Condition</th><th>Why it matters</th><th>Signal source (typical)</th></tr>
+<tr><td>All doors, tailgate and hood closed</td><td>Nobody can reach the engine bay or cabin while the engine runs unattended</td><td>Door and tailgate switches, hood switch</td></tr>
+<tr><td>Vehicle locked and armed</td><td>Theft protection: an unlocked car must not start itself</td><td>Body controller lock state, alarm state</td></tr>
+<tr><td>Transmission in P</td><td>Stops the car from moving</td><td>Shift-by-wire or range switch on CAN</td></tr>
+<tr><td>Power mode OFF, no key in cabin</td><td>Prevents conflict with a driver already inside</td><td>Smart key interior antenna search</td></tr>
+<tr><td>No alarm triggered, no hazard lamps on</td><td>An alarm event or hazards show an abnormal state</td><td>Alarm logic, hazard switch</td></tr>
+<tr><td>Battery state of charge / voltage OK</td><td>Avoids leaving a car that cannot crank</td><td>IBS / battery sensor, or HV SOC on EVs</td></tr>
+<tr><td>Fuel level above minimum (ICE)</td><td>Avoids running the tank dry</td><td>Fuel sender via cluster</td></tr>
+<tr><td>No relevant engine or powertrain DTC, no check-engine lamp</td><td>An unattended start is not allowed with a known fault</td><td>ECM / VCU status</td></tr>
+<tr><td>Coolant temperature in range</td><td>Some systems block a start when the engine is overheated</td><td>ECM</td></tr>
+<tr><td>Remote start count limit not exceeded</td><td>Stops repeated idling with nobody driving the car</td><td>Body controller counter, reset by a normal drive cycle</td></tr>
+<tr><td>Service enabled (subscription, region, setting)</td><td>Remote start can be turned off in settings or by subscription status</td><td>TCU / head unit configuration</td></tr>
+</table>
+
+<div class="callout tip"><span class="lbl">Design note</span>Refusal reasons are only useful if they reach the user. Many field complaints turn out to be a refused request where the app gave a generic error, for example "hood open" when the real cause is a hood switch reporting open because of a bent striker. Log the specific inhibit bit in the body controller and send it back to the TCU, so both the app and the technician can see it.</div>
+
+<h3>3. Run phase, timers and takeover</h3>
+<table>
+<tr><th>Phase</th><th>What happens</th><th>Typical behavior</th></tr>
+<tr><td>Start</td><td>Body controller authorizes the immobilizer or HV wake, ECM cranks or VCU closes contactors</td><td>Hazard flash or horn chirp confirms. One crank attempt, sometimes two, then a refusal is reported.</td></tr>
+<tr><td>Run</td><td>Climate runs the last or preset temperature. Defrost and seat or steering heat may run depending on settings.</td><td>ICE run time is set by the user, often 2 to 10 minutes. EV climate time can be longer, up to about 30 minutes in some markets.</td></tr>
+<tr><td>Abort</td><td>Hood or door opened without a valid key, brake pressed without key, alarm, fault, low fuel or battery</td><td>Engine or HV shuts down immediately. Opening a door without the key may also trigger the alarm.</td></tr>
+<tr><td>Takeover</td><td>Owner unlocks with a valid key, gets in, presses brake and start</td><td>Mode changes to a normal start without a restart. If no takeover happens before the timer ends, the car shuts down and locks.</td></tr>
+<tr><td>Timeout</td><td>Timer ends</td><td>Engine or climate off, vehicle remains locked. The remote start counter increases.</td></tr>
+</table>
+
+<p>Telematics adds one more limit. To protect the 12V battery, the TCU reduces how often it listens to the cellular network after several days without a drive. Hyundai owner documentation describes remote services being available for only a limited number of hours after the engine stops, for example 96 hours in some markets. After that the car may not respond until it is driven again. This is intended behavior, not a TCU fault.</p>
+
+<div class="callout example"><span class="lbl">Worked example: app says "remote start failed", fob start also fails</span>
+<p><b>Symptom:</b> Owner of a combustion SUV reports that remote start fails from both the app and the fob. Normal start with the key inside works.</p>
+<p><b>Reasoning:</b> Both request paths fail, so the cellular link and RF receiver are unlikely to be the cause. The common point is the body controller enable check. Normal start works, so the immobilizer and starter circuit are fine.</p>
+<p><b>Steps:</b></p>
+<ol>
+<li>Connect the scan tool and view body controller live data for the remote start inhibit status, if it is available. On this car it shows <b>hood: open</b> with the hood shut.</li>
+<li>Check the hood switch input in live data while lifting and closing the hood. The value stays "open".</li>
+<li>Measure at the hood latch switch connector. The switch is a ground-when-closed type. Signal is at 12V pull-up with the hood closed, so the switch is not grounding.</li>
+<li>The switch ground pin reads 0.0V to chassis, so the ground is good. With the hood closed the switch does not pull the signal low, so it is open internally, here from corrosion. Replace the latch switch assembly.</li>
+<li>Recheck: live data shows hood closed. Remote start from fob and app both work. The alarm also starts monitoring the hood again, which it was silently not doing before.</li>
+</ol>
+<p><b>Lesson:</b> When every remote request path fails, read the enable inputs before looking at the TCU or the RF receiver. A single bad switch can block remote start and weaken the alarm at the same time.</p>
+</div>
+
+<h3>4. EV and hybrid differences</h3>
+<table>
+<tr><th>Topic</th><th>Combustion vehicle</th><th>EV (for example E-GMP)</th></tr>
+<tr><td>What starts</td><td>Engine, by the ECM after immobilizer release</td><td>HV system: contactors close, the electric compressor or PTC / heat pump runs</td></tr>
+<tr><td>Main energy limit</td><td>Fuel level, 12V battery to crank</td><td>HV state of charge. Below a threshold the request is refused.</td></tr>
+<tr><td>Run time</td><td>Short, often up to about 10 minutes</td><td>Often longer, with higher limits when plugged in</td></tr>
+<tr><td>Plugged in</td><td>Not relevant</td><td>Climate can run from grid power, so the battery SOC is kept</td></tr>
+<tr><td>Battery preconditioning</td><td>Not applicable</td><td>May be combined with cabin climate before departure or fast charging</td></tr>
+<tr><td>Noise / emissions</td><td>Idling emissions, local anti-idling rules</td><td>Silent, no tailpipe emissions, so it is often allowed in garages. Check the owner manual for the vehicle.</td></tr>
+</table>
+
+<div class="callout danger"><span class="lbl">Safety</span>Never remote-start a combustion vehicle in an enclosed garage. Carbon monoxide builds up quickly and can enter living spaces. Engineering requirements should include this warning in the owner material and the app, and some systems add an extra confirmation step.</div>
+
+<h3>5. Diagnosis by symptom</h3>
+<table>
+<tr><th>Symptom</th><th>Likely area</th><th>First checks</th></tr>
+<tr><td>App start fails, fob start works</td><td>TCU, cellular, subscription, TCU sleep timer</td><td>Service status, TCU DTCs, signal quality, days since last drive</td></tr>
+<tr><td>Fob start fails, app works</td><td>Fob battery, RF receiver, fob programming</td><td>Fob battery, RF receiver live data, test with a second fob</td></tr>
+<tr><td>Both fail, normal start works</td><td>Enable condition in the body controller</td><td>Hood and door switches, P position, battery and fuel status, remote start counter</td></tr>
+<tr><td>Starts then stops after a few seconds</td><td>Abort input changing, or engine fault</td><td>Door and hood inputs for chatter, ECM DTCs, brake switch</td></tr>
+<tr><td>Runs, but cabin stays cold or hot</td><td>Climate preset, HVAC actuators, compressor permission</td><td>Saved preset, climate DTCs, ambient limits for the compressor</td></tr>
+<tr><td>Engine shuts down when the owner gets in</td><td>Takeover not recognized</td><td>Smart key interior detection, brake switch, start button input</td></tr>
+</table>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>Remote start fails from both the smart key and the app, but the car starts normally with the key inside. Where should diagnosis start?</p>
+  <button class="opt">The TCU cellular modem</button>
+  <button class="opt">The RF receiver antenna</button>
+  <button class="opt">The body controller enable inputs, such as hood, doors, P position and battery status</button>
+  <button class="opt">The starter motor</button>
+  <div class="exp">Both request paths fail while a normal start works, so the shared enable logic is the most likely point. Reading the inhibit status and the switch inputs in live data is quickest.</div>
+</div>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>An owner who has not driven for a week says the app no longer reaches the car. The TCU has no DTCs. What is the most likely explanation?</p>
+  <button class="opt">The TCU firmware is corrupted</button>
+  <button class="opt">The telematics unit reduced its listening time after the limit for remote services after engine stop, to protect the 12V battery</button>
+  <button class="opt">The remote start counter is full</button>
+  <button class="opt">The hood switch is faulty</button>
+  <div class="exp">Remote services are limited after a long period without driving, to protect the 12V battery. Driving the car resets this. It is expected behavior.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-14. Run-time ranges and the hours-after-engine-stop limit are from Hyundai owner documentation for some markets (for example <a href="https://ownersmanual.hyundai.com/ivi/PREM_GEN5/AVNT/FE/KOR/English/bluelink002.html" target="_blank">Hyundai owner manual, Bluelink</a> and <a href="https://www.hyundai.com/id/en/myhyundaicare/kepemilikan/hyundai-bluelink/fitur/convenience" target="_blank">Hyundai Indonesia, Bluelink convenience features</a>). Enable conditions and module ownership are typical industry patterns. Confirm details in the service information for the vehicle.</div>
 `});
 </script>
 <script id="boot-script">
