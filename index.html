@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-15 · run 84</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('diag-access-control')">Diagnostic Access Control: SecurityAccess (0x27), Authentication (0x29), the Secure Gateway &amp; Tool Credentials</a> (Part XII, Ch.133). It includes a four-gate model and diagram, byte-level 0x27 and 0x29 sequences, a refusal NRC table, NASTF access steps for 2018 and newer Hyundai vehicles in the US, a symptom table, two worked examples (certificate transfer time, key length versus lockout delay), a validation checklist and two quizzes. Sources: <a href="https://support.nastf.org/support/solutions/articles/43000766281-diagnostic-tool-guide-hyundai" target="_blank">NASTF Hyundai tool guide</a>; <a href="https://www.thedrive.com/news/replacing-brake-pads-on-a-hyundai-ioniq-5-n-requires-a-professional-mechanics-login" target="_blank">The Drive</a>; <a href="https://uds.readthedocs.io/en/latest/pages/knowledge_base/service.html" target="_blank">py-uds documentation</a>.</li>
+  <li><b>Fix:</b> chapters 94 (Power Seats, switch logic) and 97 (TPMS, learning and warning logic) shared internal ids with chapters 59 and 52, so their menu links opened the older chapters. Each now has its own id and opens correctly.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Coming up: 26V692 (Elantra and Tucson Hybrid strut fasteners) owner letters on December 19; 26V728 (Kona Electric and Veloster N airbag software) owner letters expected January 1, 2027. Sources: <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>; <a href="https://openclassactions.com/recalls/hyundai-kona-electric-veloster-n-airbag-recall.php" target="_blank">Open Class Actions</a>.</li>
+  <li><b>Model news:</b> Hyundai revealed the facelifted Santa Fe in Korea on December 9. Reports describe a single central touchscreen of about 17 inches running Pleos Connect in place of the dual 12.3-inch screens, a slimmer driver display and physical climate controls. An extended-range EV version is reported for the first half of 2027. Full specifications differ between outlets. Sources: <a href="https://www.autonewsline.com/2026/12/2027-hyundai-santa-fe-facelift-design-interior-hybrid.html" target="_blank">AutoNewsLine</a>; <a href="https://www.drivespark.com/four-wheelers/2026/2027-hyundai-santa-fe-facelift-revealed-design-interior-features-088659.html" target="_blank">DriveSpark</a>.</li>
+  <li><b>Glossary:</b> added Secure gateway (SGW), UDS Authentication (0x29), APCE, ACR, Proof of ownership, NASTF, Vehicle Security Professional (VSP), Attempt counter.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-14 · run 83</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('remote-start-climate')">Remote Engine Start &amp; Remote Climate: Fob and Bluelink Requests, Enable Conditions, Run Timers, Takeover Logic &amp; No-Start Diagnosis</a> (Part XV, Ch.132). It includes a request-path table and diagram, an enable-condition table, run and takeover phases, ICE versus EV differences, a symptom diagnosis table, a worked hood-switch example and two quizzes. Sources: <a href="https://ownersmanual.hyundai.com/ivi/PREM_GEN5/AVNT/FE/KOR/English/bluelink002.html" target="_blank">Hyundai owner manual, Bluelink</a>; <a href="https://www.hyundai.com/id/en/myhyundaicare/kepemilikan/hyundai-bluelink/fitur/convenience" target="_blank">Hyundai Indonesia, Bluelink convenience features</a>.</li>
@@ -667,7 +676,7 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
 
 <div class="callout hy"><span class="lbl">2026-10-23 · run 44</span>
 <ul>
-  <li><b>New chapter added:</b> <a onclick="show('tpms')">Tire Pressure Monitoring (TPMS)</a> (Part XV, Ch.97): direct versus indirect systems, sensor ID learning, warning logic, diagnostic workflow and a worked relearn example.</li>
+  <li><b>New chapter added:</b> <a onclick="show('tpms-learning')">Tire Pressure Monitoring (TPMS)</a> (Part XV, Ch.97): direct versus indirect systems, sensor ID learning, warning logic, diagnostic workflow and a worked relearn example.</li>
   <li><b>Recall news:</b> Hyundai recalled over 421,000 U.S. vehicles including 2025-2026 Santa Cruz and Tucson (reported May 2026) over a forward collision-avoidance braking issue, and a separate recall of about 96,000 vehicles for a software error was reported. Details and remedies vary; check NHTSA by VIN. Sources: pickuptrucktalk.com/2026/05/2025-2026-hyundai-santa-cruz-tuscon-recall-421k-fca-brake-activation; radiobigboy.com/content/2026-05-26-hyundai-recalls-over-421000-vehicles-to-fix-issue-that-could-cause-a-crash; wdbo.com/news/trending/recall-alert-96k-hyundais-recalled-over-software-error; automotive-fleet.com/news/hyundai-recalls-tucson-for-transmission-control</li>
   <li><b>Glossary:</b> added TPMS, direct TPMS, indirect TPMS, FMVSS 138, cold placard pressure.</li>
 </ul>
@@ -688,7 +697,7 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
 </div>
 <div class="callout hy"><span class="lbl">2026-10-19 · run 41</span>
 <ul>
-  <li><b>New chapter added:</b> <a onclick="show('power-seats')">Power Seats</a> (Part XV, Ch.94): direct-switch versus module-driven motors, protection layers, memory and end-stop learning, a diagnostic workflow and a worked example of a contaminated switch causing run-on and heat.</li>
+  <li><b>New chapter added:</b> <a onclick="show('power-seats-logic')">Power Seats</a> (Part XV, Ch.94): direct-switch versus module-driven motors, protection layers, memory and end-stop learning, a diagnostic workflow and a worked example of a contaminated switch causing run-on and heat.</li>
   <li><b>Recall news:</b> Hyundai recalled about 94,600 U.S. vehicles (2015-2016 Genesis, 2017-2020 Genesis G80; NHTSA 26V664) because a stuck power seat switch can overheat the seat motor and cause a fire; owners were advised to park outdoors until repaired. Check NHTSA by VIN. Sources: wsls.com/news/2026/10/16/hyundai-to-recall-over-94600-us-vehicles-over-fire-risk-from-overheating-nhtsa-says/, forbes.com/sites/zacharyfolk/2026/10/15/hyundai-recalls-over-94600-genesis-vehicles-over-power-seat-issue-that-can-spark-fires/</li>
   <li><b>Glossary:</b> added seat end-stop learning, easy-access, motor stall current, thermal cut-out (PTC), direct-switch circuit.</li>
 </ul>
@@ -2916,6 +2925,14 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+  ["Secure gateway (SGW)","Central gateway function that limits which testers may send active diagnostic requests into the vehicle networks."],
+  ["UDS Authentication (0x29)","Service added in ISO 14229-1:2020 that lets a tester prove its identity with certificates or a challenge and response."],
+  ["APCE","Authentication with PKI Certificate Exchange: the UDS 0x29 method in which the tester sends a certificate and then proves it holds the private key."],
+  ["ACR","Authentication with Challenge-Response: the UDS 0x29 method that uses asymmetric or symmetric keys without a certificate exchange."],
+  ["Proof of ownership","Signed response to a fresh challenge showing that the tester holds the private key that matches its certificate."],
+  ["NASTF","National Automotive Service Task Force: US body that verifies independent technicians for access to protected service functions."],
+  ["Vehicle Security Professional (VSP)","NASTF credential for verified professionals who perform security-related vehicle work such as key and immobilizer service."],
+  ["Attempt counter","ECU count of failed security unlocks; reaching the limit returns NRC 0x36 and starts a time delay."],
 ["Remote engine start (RES)","Starting a combustion engine from the smart key or a phone app with nobody in the car, so the cabin can be heated or cooled first. It runs for a limited time and only when enable conditions are met."],
 ["Remote climate","Running the climate system remotely. On an EV this wakes the high-voltage system and runs the compressor or heater without an engine."],
 ["Remote start inhibit","A condition that makes the body controller refuse a remote start request, such as hood open, not in P, low fuel or an active engine fault."],
@@ -7828,7 +7845,7 @@ chapter({part:"Part XV · Extended Systems", id:"interior-lighting", num:"93", t
 </script>
 
 <script>
-chapter({part:"Part XV · Extended Systems", id:"power-seats", num:"94", title:"Power Seats — Switch Logic, Motor Protection, Memory Positions &amp; Overheating Faults", mins:14, tag:"Body electrical · comfort", html:`
+chapter({part:"Part XV · Extended Systems", id:"power-seats-logic", num:"94", title:"Power Seats — Switch Logic, Motor Protection, Memory Positions &amp; Overheating Faults", mins:14, tag:"Body electrical · comfort", html:`
 <p>A power seat is a set of small DC motors, position sensors and a controller (or, on simpler trims, just switches and relays) mounted where wiring is flexed, soaked with spilled drinks and crushed by cargo. Because the motors are driven directly from the 12 V battery and are not fused individually in many designs, a seat is a good example of a body system where a single stuck input can turn into a thermal problem. This chapter covers architecture, memory logic, protection strategies and a diagnostic approach. Details vary by platform, model year and market.</p>
 
 <div class="callout hy"><span class="lbl">Recent news</span>In October 2026 Hyundai recalled roughly 94,600 U.S. vehicles (2015-2016 Hyundai Genesis and 2017-2020 Genesis G80; NHTSA campaign 26V664) because a power seat control switch may stick and let a seat motor overheat, with a fire risk while driving or parked. Reporting advised owners to park outdoors until repaired. Check NHTSA by VIN for scope and remedy; the lesson for engineers is the failure chain below.</div>
@@ -8070,7 +8087,7 @@ Never test pinch response with a hand or a child present. Use a soft test object
 `});
 </script>
 <script>
-chapter({part:"Part XV · Extended Systems", id:"tpms", num:"97", title:"Tire Pressure Monitoring (TPMS) — Direct Sensors, LF/RF Learning, Indirect ABS Method &amp; Warning Logic", mins:7, tag:"Body Electrical", html:`
+chapter({part:"Part XV · Extended Systems", id:"tpms-learning", num:"97", title:"Tire Pressure Monitoring (TPMS) — Direct Sensors, LF/RF Learning, Indirect ABS Method &amp; Warning Logic", mins:7, tag:"Body Electrical", html:`
 <p>Tire Pressure Monitoring Systems are a regulatory item in the US (FMVSS 138), Europe and many other markets, so almost every Hyundai, Kia and Genesis carries one. Two very different technologies exist: <b>direct</b> TPMS, with a battery-powered pressure sensor in each wheel, and <b>indirect</b> TPMS, which infers low pressure from wheel-speed differences already measured by the ABS/ESC. Which one a vehicle uses varies by market, model year and trim, so always confirm in service information.</p>
 
 <h3>1. Direct TPMS architecture</h3>
@@ -11787,6 +11804,163 @@ chapter({part:"Part XV · Extended Systems", id:"remote-start-climate", num:"132
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-14. Run-time ranges and the hours-after-engine-stop limit are from Hyundai owner documentation for some markets (for example <a href="https://ownersmanual.hyundai.com/ivi/PREM_GEN5/AVNT/FE/KOR/English/bluelink002.html" target="_blank">Hyundai owner manual, Bluelink</a> and <a href="https://www.hyundai.com/id/en/myhyundaicare/kepemilikan/hyundai-bluelink/fitur/convenience" target="_blank">Hyundai Indonesia, Bluelink convenience features</a>). Enable conditions and module ownership are typical industry patterns. Confirm details in the service information for the vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"diag-access-control", num:"133", title:"Diagnostic Access Control — SecurityAccess (0x27), Authentication (0x29), the Secure Gateway &amp; Tool Credentials", mins:15, tag:"Diagnostics · security", html:`
+<p>A tester connects, reads every DTC in the car, and is then refused when it asks one module to run an actuator test. Nothing is broken: the car is enforcing <b>diagnostic access control</b>. This chapter explains the layers that can refuse a request, how <b>UDS SecurityAccess (0x27)</b> and <b>UDS Authentication (0x29)</b> work byte by byte, where the gateway fits, and how to tell an access refusal from a real fault. The basics of 0x27 are in the <a onclick="show('uds')">UDS chapter</a>; the wider security process is in the <a onclick="show('cybersecurity')">cybersecurity chapter</a>.</p>
+
+<h3>1. Four gates, four different refusals</h3>
+<p>A protected request can be stopped at several points. Working out which gate refused it is most of the diagnosis.</p>
+<table>
+<tr><th>Gate</th><th>Where it lives</th><th>What it checks</th><th>Typical sign of refusal</th></tr>
+<tr><td>Tool and user login</td><td>Scan tool software and OEM or third-party servers</td><td>Subscription, user identity, two-factor code, VIN</td><td>A login window or tool message; no request reaches the car</td></tr>
+<tr><td>Secure gateway</td><td>Central gateway, behind the diagnostic connector</td><td>Whether this tester may send this class of request into the vehicle networks</td><td>Reads work, but active functions fail across many modules</td></tr>
+<tr><td>Session and preconditions</td><td>Target ECU</td><td>Diagnostic session, vehicle speed, power mode, battery voltage</td><td>NRC 0x7F, 0x7E or 0x22</td></tr>
+<tr><td>Security level or role</td><td>Target ECU</td><td>0x27 unlock or 0x29 authenticated role</td><td>NRC 0x33 or 0x34</td></tr>
+</table>
+
+<div class="diagwrap"><svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="10" y="60" width="120" height="60" rx="6" fill="none" stroke="currentColor"/><text x="70" y="86" text-anchor="middle" fill="currentColor">Scan tool + VCI</text><text x="70" y="104" text-anchor="middle" fill="currentColor">user login</text>
+<rect x="190" y="60" width="130" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="255" y="86" text-anchor="middle" fill="currentColor">Secure gateway</text><text x="255" y="104" text-anchor="middle" fill="currentColor">filter / authorize</text>
+<rect x="390" y="20" width="130" height="50" rx="6" fill="none" stroke="currentColor"/><text x="455" y="49" text-anchor="middle" fill="currentColor">Body ECU</text>
+<rect x="390" y="115" width="130" height="50" rx="6" fill="none" stroke="currentColor"/><text x="455" y="144" text-anchor="middle" fill="currentColor">Chassis ECU</text>
+<text x="535" y="40" fill="currentColor">session check</text><text x="535" y="58" fill="currentColor">0x27 / 0x29 check</text>
+<text x="535" y="135" fill="currentColor">session check</text><text x="535" y="153" fill="currentColor">0x27 / 0x29 check</text>
+<line x1="130" y1="90" x2="190" y2="90" stroke="currentColor" stroke-width="2"/>
+<line x1="320" y1="80" x2="390" y2="45" stroke="currentColor" stroke-width="2"/><line x1="320" y1="100" x2="390" y2="140" stroke="currentColor" stroke-width="2"/>
+<text x="70" y="145" text-anchor="middle" fill="currentColor">Gate 1</text><text x="255" y="145" text-anchor="middle" fill="currentColor">Gate 2</text><text x="455" y="190" text-anchor="middle" fill="currentColor">Gates 3 and 4</text>
+</svg></div>
+<p>Generic arrangement. The split of work between gateway and ECU differs by platform, model year and market.</p>
+
+<h3>2. SecurityAccess (0x27) in detail</h3>
+<p>0x27 is a shared-secret challenge. Sub-functions come in pairs: an <b>odd</b> value requests a seed for a level, and the next <b>even</b> value sends the key for the same level. Each pair is a separate lock, so unlocking level 0x01 does not unlock level 0x03.</p>
+<table>
+<tr><th>requestSeed</th><th>sendKey</th><th>Use in ISO 14229-1</th></tr>
+<tr><td>0x01 to 0x41 (odd)</td><td>0x02 to 0x42 (even)</td><td>Levels defined by the vehicle manufacturer</td></tr>
+<tr><td>0x5F</td><td>0x60</td><td>End-of-life activation of on-board pyrotechnic devices (ISO 26021-2)</td></tr>
+<tr><td>0x61 to 0x7D (odd)</td><td>0x62 to 0x7E (even)</td><td>Levels defined by the system supplier</td></tr>
+</table>
+<pre><code>10 03                  -&gt; extended session
+50 03 00 32 01 F4      &lt;- accepted, P2 = 50 ms, P2* = 5000 ms
+27 01                  -&gt; request seed, level 1
+67 01 8A 3C 51 E7      &lt;- 4-byte seed (illustrative)
+27 02 xx xx xx xx      -&gt; key computed from the seed
+67 02                  &lt;- unlocked
+3E 80                  -&gt; tester present, no reply wanted</code></pre>
+<ul>
+  <li><b>An all-zero seed</b> means that level is already unlocked. The tester should skip sendKey.</li>
+  <li><b>The unlock is temporary.</b> A session change, an ECU reset or a session timeout locks the ECU again. A tool that stops sending 0x3E loses its unlock without any visible error until the next protected request.</li>
+  <li><b>The weakness is the secret.</b> Every tool needs the algorithm or a server that has it. If it leaks, every ECU that shares it is exposed, and 0x27 gives no way to tell which tool or person was using it.</li>
+</ul>
+
+<h3>3. Authentication (0x29) in detail</h3>
+<p>ISO 14229-1:2020 added service 0x29 so a tester can prove an <b>identity</b> instead of knowledge of a shared secret. There are two families: <b>APCE</b> (authentication with PKI certificate exchange) and <b>ACR</b> (authentication with challenge and response, using asymmetric or symmetric keys without sending a certificate).</p>
+<table>
+<tr><th>Sub-function</th><th>Name</th><th>Family</th></tr>
+<tr><td>0x00</td><td>deAuthenticate</td><td>Both</td></tr>
+<tr><td>0x01</td><td>verifyCertificateUnidirectional (ECU checks the tester)</td><td>APCE</td></tr>
+<tr><td>0x02</td><td>verifyCertificateBidirectional (each checks the other)</td><td>APCE</td></tr>
+<tr><td>0x03</td><td>proofOfOwnership</td><td>APCE</td></tr>
+<tr><td>0x04</td><td>transmitCertificate</td><td>Certificate transfer</td></tr>
+<tr><td>0x05</td><td>requestChallengeForAuthentication</td><td>ACR</td></tr>
+<tr><td>0x06 / 0x07</td><td>verifyProofOfOwnership, unidirectional / bidirectional</td><td>ACR</td></tr>
+<tr><td>0x08</td><td>authenticationConfiguration (which method does this ECU use?)</td><td>Both</td></tr>
+</table>
+<pre><code>29 08                                  -&gt; which method is supported?
+69 08 02                               &lt;- 0x02 = certificate exchange (APCE)
+29 01 00 [len][certificate] 00 00      -&gt; tester certificate, no client challenge
+69 01 11 [len][server challenge] 00 00 &lt;- 0x11 = certificate OK, prove ownership
+29 03 [len][signature] 00 00           -&gt; challenge signed with the private key
+69 03 12 00 00                         &lt;- 0x12 = ownership verified, complete</code></pre>
+<p>The certificate alone proves nothing, because anyone can copy a certificate. Access is granted only after the tester signs a fresh challenge with the matching <b>private key</b>, which should never leave its secure storage. Because the certificate can carry a role, a validity period and a scope, an ECU can allow one tester to run service routines and another to write software.</p>
+
+<table>
+<tr><th>Question</th><th>0x27</th><th>0x29 with certificates</th></tr>
+<tr><td>What is proven?</td><td>Knowledge of a shared secret</td><td>Possession of a private key tied to an identity</td></tr>
+<tr><td>Effect of a leak</td><td>All ECUs sharing the secret are exposed</td><td>One credential can expire or be revoked</td></tr>
+<tr><td>Access detail</td><td>Numbered levels</td><td>Roles and scopes defined by the OEM</td></tr>
+<tr><td>Cost to the ECU</td><td>Small messages, little computing</td><td>Large messages, asymmetric crypto, trusted root storage, a usable clock for validity checks</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example — what a certificate costs on the bus</span>
+A tester sends a 500-byte certificate with <code>29 01</code> and no client challenge.<br>
+<b>Request size:</b> SID 1 + sub-function 1 + communication configuration 1 + certificate length 2 + certificate 500 + challenge length 2 = <b>507 bytes</b>.<br>
+<b>Classical CAN, 8-byte frames:</b> the First Frame carries 6 bytes, leaving 501. Each Consecutive Frame carries 7, so 501 / 7 = 71.6, rounded up to 72. Total <b>73 data frames</b>. If the ECU asks for STmin = 10 ms, the 72 Consecutive Frames take about <b>0.72 s</b>.<br>
+<b>CAN FD, 64-byte frames:</b> the First Frame carries 62 bytes, leaving 445. Each Consecutive Frame carries up to 63, so 8 are needed. Total <b>9 data frames</b>, about 0.08 s at the same STmin.<br>
+The ECU must then verify signatures, so it may answer <code>7F 29 78</code> (response pending) before the real reply. A tool with a short fixed timeout will report "no communication" when the ECU is simply busy. See the <a onclick="show('isotp')">ISO-TP chapter</a> for frame details.</div>
+
+<h3>4. Reading the refusal: NRCs that mean "not allowed"</h3>
+<table>
+<tr><th>NRC</th><th>Meaning</th><th>First thing to check</th></tr>
+<tr><td>0x22</td><td>Conditions not correct</td><td>Speed, power mode, gear, battery voltage. Not a credential problem</td></tr>
+<tr><td>0x24</td><td>Request sequence error</td><td>Key sent without a fresh seed</td></tr>
+<tr><td>0x33</td><td>Security access denied</td><td>No 0x27 unlock, wrong level, or the unlock was lost on a session timeout</td></tr>
+<tr><td>0x34</td><td>Authentication required</td><td>No 0x29 authentication, or the role has too few rights</td></tr>
+<tr><td>0x35</td><td>Invalid key</td><td>Wrong algorithm or level; this counts as an attempt</td></tr>
+<tr><td>0x36</td><td>Exceeded number of attempts</td><td>Stop retrying; a delay timer is now likely</td></tr>
+<tr><td>0x37</td><td>Required time delay not expired</td><td>Wait with the ECU powered, then make one clean attempt</td></tr>
+<tr><td>0x50</td><td>Certificate: invalid time period</td><td>Expired certificate, or a wrong date in the ECU</td></tr>
+<tr><td>0x51 / 0x52</td><td>Certificate: bad signature / bad chain of trust</td><td>Wrong root, such as a development certificate on a production ECU</td></tr>
+<tr><td>0x56 / 0x57</td><td>Certificate: wrong scope / revoked</td><td>Credential is not valid for this vehicle or function</td></tr>
+<tr><td>0x58</td><td>Ownership verification failed</td><td>Signature does not match the challenge</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Same byte, different meaning</span>0x34 is an NRC only when it is the third byte of a negative response. <code>7F 2F 34</code> means "authentication required" for an I/O control request. <code>34 00 44 ...</code> is a RequestDownload service request, and <code>7F 34 33</code> is a RequestDownload refused for security. Read the position before the value.</div>
+
+<h3>5. Secure gateway access on Hyundai vehicles</h3>
+<p>For US independent shops, the National Automotive Service Task Force (NASTF) publishes the current route. Its Hyundai guide says that diagnostic and gateway-protected functions in the J2534 software on <b>2018 and newer</b> Hyundai vehicles need a NASTF <b>Vehicle Security Professional (VSP)</b> or <b>Diagnostic Professional (DP)</b> account. A NASTF login window appears when the user picks a feature such as Actuation Test or Vehicle Software Management. The user confirms the VIN, enters the ID and a two-factor code, and gets a session that lasts up to <b>60 minutes</b> before a new login is needed.</p>
+<p>This reaches ordinary service work. In November 2025 The Drive reported that an Ioniq 5 N owner could not put the electronic parking brake into service mode for a pad change with a consumer scan tool. Hyundai told the outlet that the official procedure uses either GDS or the J2534 application, and that NASTF authentication is required for sensitive operations. See the <a onclick="show('epb-autohold')">EPB chapter</a> for the service-mode procedure itself.</p>
+
+<div class="callout tip"><span class="lbl">Before you start a protected job</span>Check four things first: internet access at the vehicle, a working login with its two-factor device, a battery support unit, and enough session time to finish. A login that expires halfway through a sequence looks very much like a module fault.</div>
+
+<h3>6. Symptom table: access refusal or real fault?</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Next step</th></tr>
+<tr><td>DTC reads work on all modules; every actuator test fails</td><td>Gateway or login not authorized</td><td>Check the login and session time, then retry one simple test</td></tr>
+<tr><td>Only one module refuses; the others run tests</td><td>That ECU needs a different level, role or precondition</td><td>Read the raw NRC in the tool log</td></tr>
+<tr><td>Function works, then fails after a pause</td><td>Session timeout removed the unlock</td><td>Confirm that 0x3E is being sent; reopen the session</td></tr>
+<tr><td>0x37 straight after power-up</td><td>Some ECUs apply the delay after every reset or keep the attempt count through a power cycle</td><td>Wait the specified time; do not cycle power repeatedly</td></tr>
+<tr><td>No reply at all, even to 0x3E or a DTC read</td><td>Not an access refusal: power, ground, network or gateway routing</td><td>Use the normal communication-fault workflow</td></tr>
+</table>
+
+<div class="callout example"><span class="lbl">Worked example — why the delay timer matters</span>
+A design review asks whether a 16-bit key is enough if the ECU allows 3 attempts and then forces a 10 s delay.<br>
+<b>Key space:</b> 2^16 = 65,536 values, so a guesser needs 32,768 attempts on average.<br>
+<b>Time:</b> 32,768 / 3 = about 10,923 lockouts x 10 s = about 109,000 s, or roughly <b>30 hours</b>. That is realistic for an ECU on a bench.<br>
+<b>With a 32-bit key:</b> 2^31 attempts / 3 x 10 s = about 7.2 billion s, or roughly <b>227 years</b>.<br>
+<b>Conclusion:</b> use a longer key, and store the attempt counter in non-volatile memory so a power cycle does not reset it. Neither step helps if the algorithm leaks or the seed generator is predictable, so test seed randomness too, including the first seeds after a cold start.</div>
+
+<h3>7. Validation checklist for a body or telematics ECU</h3>
+<ul>
+  <li>Every protected DID, routine and I/O control refuses correctly in the locked state, with the specified NRC.</li>
+  <li>Unlocking one level does not open another level.</li>
+  <li>Session change, reset and timeout each lock the ECU again.</li>
+  <li>The attempt counter and delay behave as specified across a power cycle and a low-voltage reset.</li>
+  <li>Seeds do not repeat over many cold starts.</li>
+  <li>For 0x29: expired, wrong-root, wrong-scope and revoked certificates are each refused, and the result is defined when the ECU has no valid time.</li>
+  <li>Emissions-related OBD services stay readable without any unlock where regulations require it.</li>
+</ul>
+
+<div class="quiz" data-a="2"><span class="lbl">Quiz</span>
+<p>A tool reads DTCs from all modules, but a lamp actuation test returns 7F 2F 34. What does this tell you?</p>
+  <button class="opt">The lamp driver has failed</button>
+  <button class="opt">The ECU is asking for a software download</button>
+  <button class="opt">The tester is not authenticated, or its role has too few rights for I/O control</button>
+  <button class="opt">The vehicle speed is too high</button>
+  <div class="exp">0x7F marks a negative response, 0x2F is the refused service (InputOutputControlByIdentifier), and 0x34 in the third position is authenticationRequired. The lamp circuit has not been tested yet.</div>
+</div>
+
+<div class="quiz" data-a="1"><span class="lbl">Quiz</span>
+<p>In certificate-based authentication, why does the ECU send a challenge after it has already verified the certificate?</p>
+  <button class="opt">To measure the bus speed</button>
+  <button class="opt">A certificate can be copied, so the tester must prove it holds the matching private key</button>
+  <button class="opt">To give the tester the shared secret algorithm</button>
+  <button class="opt">To clear the attempt counter</button>
+  <div class="exp">Certificates are public. Signing a fresh challenge proves possession of the private key, and because the challenge changes each time, a recorded reply cannot be reused.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-15. Message layouts and NRC names follow the open <a href="https://uds.readthedocs.io/en/latest/pages/knowledge_base/service.html" target="_blank">py-uds documentation of ISO 14229-1</a>, not the standard itself, so confirm against the edition your program uses. Access rules come from the <a href="https://support.nastf.org/support/solutions/articles/43000766281-diagnostic-tool-guide-hyundai" target="_blank">NASTF Hyundai tool guide</a> and <a href="https://www.thedrive.com/news/replacing-brake-pads-on-a-hyundai-ioniq-5-n-requires-a-professional-mechanics-login" target="_blank">The Drive</a>; they are US-specific and can change. Seeds, sizes and timings in the examples are illustrative. This handbook does not claim which Hyundai ECUs use 0x27 or 0x29; check the diagnostic specification for the module.</div>
 `});
 </script>
 <script id="boot-script">
