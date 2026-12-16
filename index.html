@@ -354,6 +354,15 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-16 · run 85</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('hv-isolation')">High-Voltage Isolation Monitoring: Insulation Resistance, Leak Location, Y-Capacitance &amp; Isolation-Fault Diagnosis</a> (Part XIV, Ch.134). It includes a floating-system diagram, a table of FMVSS 305 limits, the two-voltage method, monitoring methods, a table linking when the fault appears to the likely area, an elimination procedure, three worked examples (leak size, settling time, parallel branches), a validation checklist and two quizzes. The contactor chapter now links to it. Source: <a href="https://www.law.cornell.edu/cfr/text/49/571.305" target="_blank">49 CFR 571.305</a>.</li>
+  <li><b>Hyundai TSBs logged (2025 Ioniq 5 built for North America, VIN starting 7YA):</b> <b>26-EV-007H</b> (August 2026) covers DTC P1E3000 set while charging, caused by an under-torqued relay bolt; the rear inverter is inspected and replaced if needed. <b>26-EV-002H</b> (February 2026) replaces 25-EV-002H and extends the production range for battery replacement with active DTC P1AA700 or P1AD300 to September 22, 2025. Sources: <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11036633-0001.pdf" target="_blank">TSB 26-EV-007H</a>; <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11029938-0001.pdf" target="_blank">TSB 26-EV-002H</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. A December 2026 web report of a Kia K5 fuel tank recall (250,547 cars) describes campaign 25V794 from November 2025, not a new one. Still current: 26V692 (Elantra and Tucson Hybrid strut fasteners) owner letters on December 19. Sources: <a href="https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V794-5581.pdf" target="_blank">NHTSA 25V794 report</a>; <a href="https://theweeklydriver.com/recalls/2026-hyundai-elantra-tucson-hybrid-strut-fastener-recall/" target="_blank">The Weekly Driver</a>.</li>
+  <li><b>Korea recall, added detail:</b> the December 4 power steering campaign also covers 21,822 Kia Bongo III EV trucks, in addition to the 30,906 Hyundai Porter II Electric trucks already logged. The reported cause is inadequate moisture protection of the motor-driven power steering unit. Sources: <a href="https://www.koreatimes.co.kr/business/companies/20261203/5-carmakers-to-recall-over-94000-vehicles-due-to-faulty-parts" target="_blank">Korea Times</a>; <a href="https://biz.heraldcorp.com/article/10956838" target="_blank">Herald Business</a>.</li>
+  <li><b>Glossary:</b> added Insulation resistance, Ohms per volt, Insulation monitoring device (IMD), Y-capacitance, Floating HV system, Insulation tester, P0AA6.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-15 · run 84</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('diag-access-control')">Diagnostic Access Control: SecurityAccess (0x27), Authentication (0x29), the Secure Gateway &amp; Tool Credentials</a> (Part XII, Ch.133). It includes a four-gate model and diagram, byte-level 0x27 and 0x29 sequences, a refusal NRC table, NASTF access steps for 2018 and newer Hyundai vehicles in the US, a symptom table, two worked examples (certificate transfer time, key length versus lockout delay), a validation checklist and two quizzes. Sources: <a href="https://support.nastf.org/support/solutions/articles/43000766281-diagnostic-tool-guide-hyundai" target="_blank">NASTF Hyundai tool guide</a>; <a href="https://www.thedrive.com/news/replacing-brake-pads-on-a-hyundai-ioniq-5-n-requires-a-professional-mechanics-login" target="_blank">The Drive</a>; <a href="https://uds.readthedocs.io/en/latest/pages/knowledge_base/service.html" target="_blank">py-uds documentation</a>.</li>
@@ -3523,6 +3532,13 @@ var GLOSS = [
   ["Conductance tester","Handheld battery tester that estimates cold cranking ability from internal conductance rather than a heavy load test."],
   ["Battery sensor reset","Scan-tool or rest-period procedure after 12V battery replacement that lets the IBS re-baseline state of charge and health."],
   ["12V BATT RESET","Dashboard button on some earlier Hyundai and Kia hybrids that briefly reconnects a protected 12V lithium battery so the vehicle can start."],
+  ["Insulation resistance","Resistance between the high-voltage system and the vehicle body; a falling value means leakage current can flow to the body."],
+  ["Ohms per volt","Insulation resistance divided by working voltage. It limits leakage current: 100 ohms per volt equals 10 mA and 500 ohms per volt equals 2 mA."],
+  ["Insulation monitoring device (IMD)","Circuit or module that measures resistance between the high-voltage rails and the body while the system is in use."],
+  ["Y-capacitance","Total capacitance between the high-voltage rails and the body, from EMC filters, cables, windings and cells; it slows insulation measurement and stores energy."],
+  ["Floating HV system","High-voltage system with neither rail connected to the body, so a single insulation fault does not complete a circuit."],
+  ["Insulation tester","Meter that applies a high test voltage, often 500 V, to find leakage that an ordinary ohmmeter cannot show; also called a megohmmeter."],
+  ["P0AA6","Generic trouble code for a hybrid battery voltage system isolation fault."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -4132,7 +4148,7 @@ chapter({part:"Part XIV · Extended EV & Charging", id:"contactor-precharge", nu
 <ul>
   <li><b>Precharge fault</b> — bus voltage does not rise as expected (open precharge resistor/contactor, or a bus short). The car refuses to close main contactors — a protective no-drive condition.</li>
   <li><b>Welded contactor</b> — detected by voltage checks; a serious fault requiring pack service.</li>
-  <li><b>Isolation fault</b> — HV leaking to chassis; blocks power-up and warns. Safety-critical.</li>
+  <li><b>Isolation fault</b> — HV leaking to chassis; blocks power-up and warns. Safety-critical. See the <a onclick="show('hv-isolation')">isolation monitoring chapter</a>.</li>
 </ul>
 
 <div class="callout danger"><span class="lbl">Safety</span>You will not service contactors as a body/telematics engineer, but you must understand that they need 12 V and healthy logic to close, and that HVIL/crash/isolation faults deliberately prevent HV power-up. "EV will not go to READY" often traces to one of these protective conditions — diagnosed with GDS, never by probing orange cables.</div>
@@ -11961,6 +11977,145 @@ A design review asks whether a 16-bit key is enough if the ECU allows 3 attempts
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-15. Message layouts and NRC names follow the open <a href="https://uds.readthedocs.io/en/latest/pages/knowledge_base/service.html" target="_blank">py-uds documentation of ISO 14229-1</a>, not the standard itself, so confirm against the edition your program uses. Access rules come from the <a href="https://support.nastf.org/support/solutions/articles/43000766281-diagnostic-tool-guide-hyundai" target="_blank">NASTF Hyundai tool guide</a> and <a href="https://www.thedrive.com/news/replacing-brake-pads-on-a-hyundai-ioniq-5-n-requires-a-professional-mechanics-login" target="_blank">The Drive</a>; they are US-specific and can change. Seeds, sizes and timings in the examples are illustrative. This handbook does not claim which Hyundai ECUs use 0x27 or 0x29; check the diagnostic specification for the module.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XIV · Extended EV & Charging", id:"hv-isolation", num:"134", title:"High-Voltage Isolation Monitoring — Insulation Resistance, Leak Location, Y-Capacitance &amp; Isolation-Fault Diagnosis", mins:15, tag:"EV · safety", html:`
+<p>An EV shows a high-voltage warning on a wet morning, refuses to go to READY, and behaves normally by lunchtime. The likely cause is not the battery or the contactors but <b>insulation resistance</b>: somewhere, the high-voltage (HV) system has found a weak path to the body. This chapter explains what is measured, what the limits mean, how to read the numbers, and how to find the leak by elimination. It builds on the <a onclick="show('contactor-precharge')">contactor chapter</a> and the <a onclick="show('egmp')">E-GMP chapter</a>.</p>
+
+<div class="callout danger"><span class="lbl">Safety</span>This chapter is for understanding data and planning a diagnosis. Live HV measurement is only for trained, authorized people with rated meters, insulating gloves and the manufacturer procedure. Never insert a resistor between a live HV rail and the body in a workshop; the laboratory method in section 3 is explained so that its numbers make sense.</div>
+
+<h3>1. Why the HV system floats</h3>
+<p>The 12V system uses the body as its return conductor. The HV system does not: both HV+ and HV- are insulated from the body, so the system <b>floats</b>. A person who touches one rail and the body completes a circuit only through the insulation, which lets very little current flow.</p>
+<p>This makes the first insulation fault quiet. One leak to the body causes no short circuit, blows no fuse and may cause no drive symptom. It does remove the protection: the next fault, or a person touching the other rail, now has a return path. Isolation monitoring exists to catch the <b>first</b> fault.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="20" y="50" width="100" height="110" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="102" text-anchor="middle" fill="currentColor">HV battery</text><text x="70" y="120" text-anchor="middle" fill="currentColor">Vb</text>
+<line x1="120" y1="60" x2="560" y2="60" stroke="currentColor" stroke-width="2.5"/><text x="135" y="50" fill="currentColor">HV+</text>
+<line x1="120" y1="150" x2="560" y2="150" stroke="currentColor" stroke-width="2.5"/><text x="135" y="142" fill="currentColor">HV-</text>
+<rect x="560" y="50" width="100" height="110" rx="6" fill="none" stroke="currentColor"/><text x="610" y="96" text-anchor="middle" fill="currentColor">Inverter,</text><text x="610" y="112" text-anchor="middle" fill="currentColor">ICCU, A/C,</text><text x="610" y="128" text-anchor="middle" fill="currentColor">heater</text>
+<line x1="20" y1="210" x2="660" y2="210" stroke="currentColor" stroke-width="3" stroke-dasharray="8 4"/><text x="30" y="202" fill="currentColor">Body / chassis</text>
+<line x1="240" y1="60" x2="240" y2="95" stroke="currentColor"/><rect x="230" y="95" width="20" height="36" fill="none" stroke="currentColor"/><path d="M240 131 V144 A6 6 0 0 1 240 156 V210" fill="none" stroke="currentColor"/><text x="258" y="117" fill="currentColor">R+ (leak from HV+)</text>
+<line x1="400" y1="150" x2="400" y2="162" stroke="currentColor"/><rect x="390" y="162" width="20" height="32" fill="none" stroke="currentColor"/><line x1="400" y1="194" x2="400" y2="210" stroke="currentColor"/><text x="418" y="183" fill="currentColor">R- (leak from HV-)</text>
+</svg></div>
+<p>R+ and R- are not fitted parts. Each one is the combined leakage of every cable, connector, winding and circuit board on that rail. All components are in <b>parallel</b>, so one poor part pulls the whole reading down.</p>
+
+<h3>2. What the limits mean</h3>
+<p>Limits are written in <b>ohms per volt</b>: insulation resistance divided by the working voltage. The unit is really a limit on current. At 100 ohms per volt, the worst-case leakage is 1/100 A = 10 mA; at 500 ohms per volt it is 2 mA, whatever the pack voltage.</p>
+<table>
+<tr><th>Item in FMVSS 305 (US)</th><th>Value</th></tr>
+<tr><td>High-voltage source</td><td>Working voltage above 60 V DC or 30 V AC</td></tr>
+<tr><td>DC high-voltage source</td><td>At least 100 ohms per volt</td></tr>
+<tr><td>AC high-voltage source</td><td>At least 500 ohms per volt, or 100 when conductively connected to a DC source and the added contact-protection rules are met</td></tr>
+<tr><td>Charge inlet, connector removed</td><td>At least 500 ohms per volt for sources connected to the inlet during charging</td></tr>
+<tr><td>Bonding, exposed conductive barrier to chassis</td><td>Below 0.1 ohm</td></tr>
+<tr><td>Voltmeter for the isolation test</td><td>At least 10 Mohm internal resistance</td></tr>
+</table>
+<p>These are regulatory minimums, not service limits. The vehicle normally warns according to thresholds set by the manufacturer, and a healthy dry system often reads in the megohm range. Note the two separate protections: <b>isolation</b> keeps current from reaching a housing, and <b>bonding</b> keeps the housing at body potential if isolation fails. A good result for one says nothing about the other.</p>
+
+<h3>3. The two-voltage method</h3>
+<p>The test in the regulation uses a voltmeter and a known resistor Ro. Let <b>V1</b> be the voltage between HV- and the body, and <b>V2</b> the voltage between HV+ and the body. Their sum should be close to Vb.</p>
+<ul>
+  <li><b>V1 and V2 roughly equal:</b> leakage is balanced, or very small on both sides. This does not prove that insulation is good.</li>
+  <li><b>V2 much smaller than V1:</b> the body is being pulled toward HV+, so the weaker insulation is on the positive side.</li>
+  <li><b>V1 much smaller than V2:</b> the weaker insulation is on the negative side.</li>
+</ul>
+<p>The ratio shows the <b>side</b> but not the <b>size</b>. To get the size, Ro is connected across the stronger side and the voltage there is measured again. When V1 is the larger value:</p>
+<pre><code>Ri = Ro x (1 + V2/V1) x (V1 - V1')/V1'
+
+Ri  = insulation resistance of the weaker side
+V1' = HV- to body voltage with Ro connected between HV- and body</code></pre>
+
+<div class="callout example"><span class="lbl">Worked example — from three voltages to a verdict</span>
+Illustrative 700 V system. Measured: V1 = 608.7 V, V2 = 91.3 V. With Ro = 500 kohm across the negative side, V1' = 400 V.<br>
+<b>Side:</b> V2 is the small one, so the leak is on the positive side.<br>
+<b>Size:</b> 500 x (1 + 91.3/608.7) x (608.7 - 400)/400 = 500 x 1.150 x 0.522 = about <b>300 kohm</b>.<br>
+<b>Per volt:</b> 300,000 / 700 = about <b>429 ohms per volt</b>.<br>
+<b>Verdict:</b> above the 100 minimum for a DC source, but far below a healthy megohm-range reading. A vehicle may already warn at this level, depending on its threshold.<br>
+<b>Check:</b> the same values follow from R+ = 300 kohm and R- = 2 Mohm, since 700 x 2.0/2.3 = 608.7 V. An ideal meter is assumed; a real 10 Mohm meter in parallel with 2 Mohm would shift the readings slightly.</div>
+
+<div class="callout tip"><span class="lbl">Where in the pack?</span>If one leak dominates and it is inside the battery, the body sits at the potential of the leaking cell. With 192 cells in series, Vb = 700 V and V1 = 210 V, the leak is near cell 192 x 210/700 = about <b>58</b>, counted from the negative end. Treat it as a hint, not proof: two smaller leaks at different points can give the same ratio.</div>
+
+<h3>4. How the vehicle measures it</h3>
+<table>
+<tr><th>Method</th><th>How it works</th><th>Weak point</th></tr>
+<tr><td>Switched resistor bridge</td><td>Known resistors are switched between each rail and the body, and the voltage shift is measured</td><td>Needs HV present; must wait for voltages to settle</td></tr>
+<tr><td>Signal injection</td><td>A small low-frequency signal is applied between HV and body, and the response is measured</td><td>Sensitive to inverter noise and large Y-capacitance</td></tr>
+<tr><td>Voltage balance only</td><td>V1 and V2 are compared</td><td>Misses equal leakage on both rails</td></tr>
+</table>
+<p>The function may be inside the battery management system or in a separate <b>insulation monitoring device (IMD)</b>. Check the diagnostic specification for the vehicle rather than assuming either one.</p>
+<p><b>Y-capacitance</b> is the total capacitance between the HV rails and the body, made up of EMC filter capacitors plus the natural capacitance of cables, windings and cells. It has two effects. It slows the measurement, because each change must charge it through the insulation resistance. It also stores energy that insulation resistance does not limit.</p>
+<div class="callout example"><span class="lbl">Worked example — why the reading is not instant</span>
+Total Y-capacitance 1 uF, parallel insulation resistance 2 Mohm.<br>
+<b>Time constant:</b> 2,000,000 x 0.000001 = <b>2 s</b>. Settling to within 1 percent takes about five time constants, or <b>10 s</b>.<br>
+<b>Effect:</b> software that samples after 1 s reads a value that is still moving. The result is an unstable reading on a good car, or a fault that appears only just after power-up. A real monitor shortens this with lower bridge resistance or by fitting the settling curve.<br>
+<b>Test idea:</b> check the monitor with the largest Y-capacitance the vehicle can have, including a connected DC charger.</div>
+
+<h3>5. When the fault appears is the best clue</h3>
+<table>
+<tr><th>Fault appears</th><th>Suspect first</th><th>Reason</th></tr>
+<tr><td>With contactors still open</td><td>Battery pack, its internal wiring, coolant leak in the pack</td><td>Only the pack side is connected</td></tr>
+<tr><td>As soon as contactors close</td><td>HV cables, junction parts, inverter DC side, ICCU</td><td>The DC bus has been added</td></tr>
+<tr><td>When A/C or heat is requested</td><td>Electric compressor, PTC heater</td><td>Their windings or elements become live</td></tr>
+<tr><td>Only when driving or in gear</td><td>Motor windings, phase cables, inverter output</td><td>The AC side is energized only when the inverter switches</td></tr>
+<tr><td>Only when charging</td><td>Inlet, charge cables, on-board charger, or the charging station</td><td>The charging path has been added</td></tr>
+<tr><td>After rain, washing or a cold night, then clears</td><td>Connector seals, inlet, condensation in a housing</td><td>Water lowers surface resistance until it dries</td></tr>
+</table>
+<p>DC fast charging has its own check: the station tests insulation before it applies power (see the <a onclick="show('charging-handshake')">charging handshake chapter</a>). Two active monitors on one system can disturb each other, so their operation must be coordinated. If charging fails at one station only, try another before opening the car.</p>
+
+<h3>6. Finding the leak by elimination</h3>
+<ol>
+  <li><b>Save the evidence first.</b> Store DTCs, freeze-frame data, insulation value, temperature and contactor state before clearing anything. The generic code <b>P0AA6</b> is the hybrid battery voltage system isolation fault; manufacturer codes may also be present.</li>
+  <li><b>Ask about recent events:</b> collision, flood, coolant loss, A/C service, accessory fitting, or pressure washing.</li>
+  <li><b>Recreate the condition.</b> Use the table above and add one load at a time while watching the insulation value in the data list.</li>
+  <li><b>Shut down HV</b> with the manufacturer procedure, wait the stated time, and verify zero volts with a meter proven on a known source before and after.</li>
+  <li><b>Disconnect one branch at a time</b> and test each with an insulation tester at the specified voltage and test points. Never apply it to a circuit with electronics still connected unless the procedure allows it.</li>
+  <li><b>Repair, then prove it</b> in the same condition that set the fault, not only in a dry workshop.</li>
+</ol>
+
+<div class="callout example"><span class="lbl">Worked example — reading a parallel system</span>
+The complete system reads 290 kohm. With the electric compressor unplugged, it reads 4.0 Mohm.<br>
+<b>Compressor branch:</b> 1 / (1/0.290 - 1/4.0) = 1 / (3.448 - 0.250) = about <b>0.313 Mohm</b>.<br>
+<b>Conclusion:</b> the compressor branch holds nearly all of the leakage. Before ordering a compressor, inspect its connector for moisture and check the service history: electric compressors need the specified insulating oil, and the wrong type can lower winding insulation.</div>
+
+<div class="callout warn"><span class="lbl">A multimeter is not an insulation tester</span>An ordinary ohmmeter applies only a few volts. Damaged insulation can look perfect at that level and break down at several hundred volts. An open-line reading on a multimeter does not clear a component.</div>
+
+<h3>7. What this means for body and telematics engineers</h3>
+<ul>
+  <li><b>Same symptom, different cause:</b> "will not go to READY" can come from a weak 12V supply, an open interlock or an isolation fault. Read the HV codes before replacing a body module.</li>
+  <li><b>Remote functions:</b> remote climate and scheduled charging may be refused while an HV fault is active. The app should show a vehicle fault, not a network error.</li>
+  <li><b>Useful remote data:</b> insulation value with ambient temperature, humidity if available, contactor state and charging state. A slow fall over weeks is more useful than one fault flag.</li>
+  <li><b>Hyundai service practice:</b> TSB 26-EV-007H (August 2026, 2025 Ioniq 5 built for North America, DTC P1E3000) tells technicians to confirm that no relay is welded and that insulation resistance is within specification <b>before</b> disconnecting the HV circuit.</li>
+</ul>
+
+<h3>8. Validation checklist</h3>
+<ul>
+  <li>Insert known leaks on HV+, on HV-, and equally on both rails. All three must be detected.</li>
+  <li>Test just above and just below each threshold, at minimum and maximum pack voltage.</li>
+  <li>Repeat with minimum and maximum Y-capacitance, and while the inverter is switching.</li>
+  <li>Confirm the reaction in each state: parked, READY, driving and charging. A fault while moving normally calls for a warning and a controlled response, not a sudden loss of drive.</li>
+  <li>Confirm that the monitor detects its own failure, including a broken body connection. Without that check, a disconnected monitor reports perfect insulation.</li>
+</ul>
+
+<div class="quiz" data-a="1">
+  <div class="q">A 700 V system shows HV- to body = 620 V and HV+ to body = 80 V. What can you conclude?</div>
+  <button class="opt">The insulation resistance is 80 ohms per volt</button>
+  <button class="opt">The weaker insulation is on the positive side, but its resistance is still unknown</button>
+  <button class="opt">The weaker insulation is on the negative side</button>
+  <button class="opt">The battery has lost 80 V</button>
+  <div class="exp">The body is pulled toward the rail with the lower resistance, here HV+. The ratio gives only the side. A second measurement with a known resistor, or the value from the vehicle monitor, is needed for the size.</div>
+</div>
+
+<div class="quiz" data-a="3">
+  <div class="q">An isolation fault sets only when the car is driven, never when parked in READY with A/C on. Which area should you check first?</div>
+  <button class="opt">The 12V battery</button>
+  <button class="opt">The electric A/C compressor</button>
+  <button class="opt">The charge inlet</button>
+  <button class="opt">The motor windings, phase cables and inverter output</button>
+  <div class="exp">In READY the DC bus and the compressor are already live, and no fault is set. Driving adds the AC side, which is energized only when the inverter switches.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-16. Regulatory values are from <a href="https://www.law.cornell.edu/cfr/text/49/571.305" target="_blank">49 CFR 571.305</a>, which applies to vehicles built before September 1, 2027 unless they are certified to its successor, 571.305a; check the version and market that apply. The isolation formula was checked by circuit analysis because the source shows it only as an image. The TSB is <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11036633-0001.pdf" target="_blank">Hyundai 26-EV-007H</a>. Monitoring methods and fault patterns are general engineering practice, and all example values are illustrative. Hyundai thresholds, module ownership and test points vary by platform, model year and market, so use the service information for the vehicle.</div>
 `});
 </script>
 <script id="boot-script">
