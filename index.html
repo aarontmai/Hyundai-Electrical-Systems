@@ -354,6 +354,16 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-17 · run 86</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('nacs-plug-charge')">NACS (SAE J3400) Inlets, Adapters &amp; Plug &amp; Charge: Shared Pins, Pilot Voltages, 400V Stations and Certificates</a> (Part XIV, Ch.135). It includes a pin-function table, a shared-path diagram, proximity voltages, an adapter table, a layer-by-layer diagnosis table, three worked examples (contact resistance, charging speed, contact heating), a validation checklist and two quizzes. The charging handshake and charge port chapters now link to it. Source: <a href="https://digitalassets.tesla.com/tesla-contents/image/upload/North-American-Charging-Standard-Technical-Specification-TS-0023666" target="_blank">NACS specification TS-0023666</a>.</li>
+  <li><b>Hyundai TSB logged:</b> <b>26-01-043H</b> (May 2026, campaign LA18) updates VCMS software on certain 2026 Ioniq 5 cars to enable Plug &amp; Charge on Tesla V3 and V4, IONNA and ChargePoint stations. Source: <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11032591-0001.pdf" target="_blank">TSB 26-01-043H</a>.</li>
+  <li><b>Charging news, Korea:</b> on December 16, Hyundai Motor Group said it is combining its charging operations under Hyundai Engineering with the E-pit brand, and plans to grow from about 16,000 to 250,000 chargers by 2035. Plug &amp; Charge 2.0, activated in the brand app after purchase, starts with the Genesis GV90 and is planned for other Hyundai and Kia EVs in 2027. Source: <a href="https://en.sedaily.com/economy/2026/12/16/hyundai-motor-group-to-expand-ev-chargers-to-250000-by-2035" target="_blank">Seoul Economic Daily</a>.</li>
+  <li><b>Faster charging start:</b> Chaevi, SK Signet and EVSIS signed an agreement on November 30 to adopt a Hyundai, Kia and Hyundai Kefico method that cuts the wait after authentication from about 20 to 30 seconds to about 2 seconds, or about 7 seconds with Plug &amp; Charge. It first appeared on the GV90. Source: <a href="https://en.sedaily.com/business/2026/12/01/hyundai-expands-2-second-ev-charging-start-tech-to-three" target="_blank">Seoul Economic Daily</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Still current: 26V664 (Genesis and G80 power seat switch fire risk; park outside, remedy pending). Source: <a href="https://settlementinsight.com/news/hyundai-genesis-recall-interim-letters-december-1-2026" target="_blank">Settlement Insight</a>.</li>
+  <li><b>Glossary:</b> added NACS / SAE J3400, Plug &amp; Charge (PnC), Contract certificate, PCID, SLAC, DIN 70121, VCMS.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-16 · run 85</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('hv-isolation')">High-Voltage Isolation Monitoring: Insulation Resistance, Leak Location, Y-Capacitance &amp; Isolation-Fault Diagnosis</a> (Part XIV, Ch.134). It includes a floating-system diagram, a table of FMVSS 305 limits, the two-voltage method, monitoring methods, a table linking when the fault appears to the likely area, an elimination procedure, three worked examples (leak size, settling time, parallel branches), a validation checklist and two quizzes. The contactor chapter now links to it. Source: <a href="https://www.law.cornell.edu/cfr/text/49/571.305" target="_blank">49 CFR 571.305</a>.</li>
@@ -3539,6 +3549,13 @@ var GLOSS = [
   ["Floating HV system","High-voltage system with neither rail connected to the body, so a single insulation fault does not complete a circuit."],
   ["Insulation tester","Meter that applies a high test voltage, often 500 V, to find leakage that an ordinary ohmmeter cannot show; also called a megohmmeter."],
   ["P0AA6","Generic trouble code for a hybrid battery voltage system isolation fault."],
+  ["NACS / SAE J3400","North American charging connector in which the same two power contacts carry either AC or DC; used on newer Hyundai EVs in North America."],
+  ["Plug & Charge (PnC)","Charging start and payment by certificates exchanged between car and station, with no card or app needed at the stall."],
+  ["Contract certificate","Digital certificate stored in the vehicle that links it to a charging payment contract under ISO 15118."],
+  ["PCID","Identifier read from the vehicle, or entered in the app, to link a Hyundai EV to its Plug & Charge account."],
+  ["SLAC","Signal Level Attenuation Characterization: the step in which car and charger confirm over power line communication that they are connected to each other."],
+  ["DIN 70121","Early DC charging communication protocol over power line communication; it does not support certificate-based Plug & Charge."],
+  ["VCMS","Hyundai charging management controller; its software version can decide whether Plug & Charge is available."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -4089,7 +4106,7 @@ chapter({part:"Part XIV · Extended EV & Charging", id:"charging-handshake", num
 </ol>
 
 <h3>50.3 ISO 15118 &amp; Plug &amp; Charge</h3>
-<p><b>ISO 15118</b> is the vehicle-to-charger communication standard enabling <b>Plug &amp; Charge</b> (the car authenticates and bills automatically via certificates — no app/card) and, in future, <b>V2G</b> bidirectional energy. It rides the same PLC pilot connection. Certificate handling ties back into the secure element/HSM world (Chapter 20).</p>
+<p><b>ISO 15118</b> is the vehicle-to-charger communication standard enabling <b>Plug &amp; Charge</b> (the car authenticates and bills automatically via certificates — no app/card) and, in future, <b>V2G</b> bidirectional energy. It rides the same PLC pilot connection. Certificate handling ties back into the secure element/HSM world (Chapter 20). For NACS inlets, adapters and Plug &amp; Charge setup on Hyundai vehicles, see <a onclick="show('nacs-plug-charge')">Chapter 135</a>.</p>
 
 <div class="callout example"><span class="lbl">Worked example — car won't start a DC session</span>
 Plug in at a fast charger; nothing happens. Because charging is a handshake, check the sequence: does the <b>connector lock</b> engage (body/IGPM side)? Is the <b>proximity/pilot</b> detected (a dirty/damaged port or pin)? Does PLC communication establish (car or charger comms)? Does the isolation test pass (an isolation fault blocks contactor closure)? Each stage is a different suspect — the body-side (port/lock/pilot) failures are yours; the isolation/contactor stage is HV. Localize by where in the sequence it stops.</div>
@@ -7444,7 +7461,7 @@ chapter({part:"Part XV · Extended Systems", id:"power-window", num:"87", title:
 
 <script>
 chapter({part:"Part XV · Extended Systems", id:"charge-port", num:"88", title:"Charge Port Door, Inlet Lock &amp; Cable-Latch Actuators — Light Ring, Status Signals &amp; Failure Modes", mins:12, tag:"EV · Body Interface", html:`
-<p>The charge inlet looks like a door and a socket, but it is a small mechatronic system: a motorized or spring-latched door, a lock actuator that holds the connector during charging, position and temperature sensing, and a status light. It sits at the boundary between the body electronics and the charging controller, so a fault can look like a body problem, a charging problem or both. This chapter covers the parts, the control handshake and the field failure patterns. Module names, door types and sequences vary by platform, model year and market (CCS1, NACS and other inlet standards differ), so confirm against service information.</p>
+<p>The charge inlet looks like a door and a socket, but it is a small mechatronic system: a motorized or spring-latched door, a lock actuator that holds the connector during charging, position and temperature sensing, and a status light. It sits at the boundary between the body electronics and the charging controller, so a fault can look like a body problem, a charging problem or both. This chapter covers the parts, the control handshake and the field failure patterns. Module names, door types and sequences vary by platform, model year and market (CCS1, NACS and other inlet standards differ; see <a onclick="show('nacs-plug-charge')">Chapter 135</a> for NACS), so confirm against service information.</p>
 
 <h3>1. Parts and who owns them</h3>
 <table>
@@ -12116,6 +12133,143 @@ The complete system reads 290 kohm. With the electric compressor unplugged, it r
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-16. Regulatory values are from <a href="https://www.law.cornell.edu/cfr/text/49/571.305" target="_blank">49 CFR 571.305</a>, which applies to vehicles built before September 1, 2027 unless they are certified to its successor, 571.305a; check the version and market that apply. The isolation formula was checked by circuit analysis because the source shows it only as an image. The TSB is <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11036633-0001.pdf" target="_blank">Hyundai 26-EV-007H</a>. Monitoring methods and fault patterns are general engineering practice, and all example values are illustrative. Hyundai thresholds, module ownership and test points vary by platform, model year and market, so use the service information for the vehicle.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XIV · Extended EV & Charging", id:"nacs-plug-charge", num:"135", title:"NACS (SAE J3400) Inlets, Adapters &amp; Plug &amp; Charge — Shared Pins, Pilot Voltages, 400V Stations and Certificates", mins:15, tag:"EV · charging", html:`
+<p>Starting with the 2025 Ioniq 5, Hyundai began moving its North American EVs from the CCS1 inlet to the smaller Tesla-style inlet, known as <b>NACS</b> and standardized as <b>SAE J3400</b>. The change looks mechanical, but it alters the pin functions, the adapters in the trunk, the charging speed to expect at each station and the way a driver pays. This chapter covers those differences. For the basic sequence, read the <a onclick="show('charging-handshake')">charging handshake chapter</a> first; for the door and lock, see the <a onclick="show('charge-port')">charge port chapter</a>.</p>
+
+<div class="callout danger"><span class="lbl">Safety</span>Never probe the power pins of an inlet, and never defeat a lock, pilot circuit or temperature sensor to force a session. The pilot voltages below are for reading data and for bench work on a disconnected, de-energized assembly.</div>
+
+<h3>1. Five contacts instead of seven</h3>
+<p>A CCS1 inlet has separate AC and DC power pins. NACS has two large power contacts that carry <b>either</b> AC or DC, plus ground and two small signal contacts.</p>
+<table>
+<tr><th>Contact</th><th>During AC charging</th><th>During DC charging</th></tr>
+<tr><td>DC+ / L1</td><td>AC line 1</td><td>Battery positive path</td></tr>
+<tr><td>DC- / L2</td><td>AC line 2 (or neutral)</td><td>Battery negative path</td></tr>
+<tr><td>Ground</td><td colspan="2">Earth to vehicle chassis; reference for the signals and for isolation monitoring</td></tr>
+<tr><td>Control pilot (CP)</td><td>PWM duty cycle states the available current</td><td>PWM plus power line communication (PLC) on the same wire</td></tr>
+<tr><td>Proximity pilot (PP)</td><td colspan="2">Shows whether the connector is absent, latched, or has its release button pressed</td></tr>
+</table>
+
+<div class="diagwrap"><svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<rect x="20" y="40" width="120" height="170" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="80" y="30" text-anchor="middle" fill="currentColor">NACS inlet</text>
+<circle cx="115" cy="75" r="11" fill="none" stroke="currentColor" stroke-width="2"/><text x="95" y="79" text-anchor="end" fill="currentColor">DC+ / L1</text>
+<circle cx="115" cy="125" r="11" fill="none" stroke="currentColor" stroke-width="2"/><text x="95" y="129" text-anchor="end" fill="currentColor">DC- / L2</text>
+<circle cx="115" cy="185" r="6" fill="none" stroke="currentColor"/><text x="95" y="189" text-anchor="end" fill="currentColor">CP, PP</text>
+<path d="M126 75 H400 M126 125 H400" stroke="currentColor" stroke-width="2.5" fill="none"/>
+<rect x="400" y="60" width="90" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="445" y="96" text-anchor="middle" fill="currentColor">K3, K4</text><text x="445" y="113" text-anchor="middle" fill="currentColor">contactors</text>
+<path d="M490 75 H560 M490 125 H560" stroke="currentColor" stroke-width="2.5" fill="none"/>
+<rect x="560" y="50" width="100" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="610" y="134" text-anchor="middle" fill="currentColor">HV battery</text>
+<path d="M200 75 V170 M230 125 V170" stroke="currentColor" fill="none"/><circle cx="200" cy="75" r="3.5" fill="currentColor"/><circle cx="230" cy="125" r="3.5" fill="currentColor"/>
+<rect x="180" y="170" width="200" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="280" y="194" text-anchor="middle" fill="currentColor">On-board charger (AC to DC)</text>
+<path d="M380 190 H560" stroke="currentColor" stroke-width="2" fill="none"/>
+<text x="260" y="62" text-anchor="middle" fill="currentColor">shared power path</text>
+<text x="340" y="238" text-anchor="middle" fill="currentColor">AC: K3 and K4 open, charger active. DC: K3 and K4 closed, charger bypassed.</text>
+</svg></div>
+<p>This is a simplified view. The design consequence is important: on a shared-pin inlet the AC input of the on-board charger and the DC path meet at the same terminals. The vehicle must <b>know which type of supply is connected before it closes anything</b>, and it must detect a welded DC contactor before it accepts AC. Hardware isolation and software plausibility checks both matter more than on CCS1, where separate pins provide part of that protection.</p>
+
+<h3>2. Reading the proximity circuit</h3>
+<p>The published NACS specification gives a simple resistor network. The vehicle feeds 5 V through R3 (330 ohm) and has R4 (2.7 kohm) to ground. The connector adds R1 (150 ohm), and R2 (330 ohm) in series with it when the release button opens switch S1.</p>
+<table>
+<tr><th>State</th><th>Resistance to ground in the connector</th><th>Nominal PP voltage at the vehicle</th><th>Vehicle reaction</th></tr>
+<tr><td>No connector</td><td>Open</td><td>4.5 V</td><td>Idle</td></tr>
+<tr><td>Latched, button released</td><td>150 ohm</td><td>1.5 V</td><td>Lock, then start communication</td></tr>
+<tr><td>Button pressed</td><td>480 ohm</td><td>2.8 V</td><td>Stop current, then release</td></tr>
+<tr><td>Anything else</td><td>Fault</td><td>Outside the windows</td><td>Remove power: below 60 V within 1 s</td></tr>
+</table>
+<div class="callout example"><span class="lbl">Worked example — a dirty pin that looks like a pressed button</span>
+<b>Healthy latch:</b> 150 ohm in parallel with 2.7 kohm = 142 ohm. PP = 5 x 142 / (330 + 142) = <b>1.50 V</b>.<br>
+<b>Now add 180 ohm of contact resistance</b> on the PP pin: 330 ohm in parallel with 2.7 kohm = 294 ohm. PP = 5 x 294 / (330 + 294) = <b>2.36 V</b>.<br>
+<b>Meaning:</b> 2.36 V is neither latched nor pressed, so the session is refused or stopped. At about 330 ohm of extra resistance the reading reaches 2.76 V, and the vehicle believes that someone is pressing the button.<br>
+<b>Lesson:</b> a session that stops when the cable is moved, with a PP voltage drifting upward, points to the contact, the latch or the adapter, not to the battery.</div>
+
+<h3>3. Adapter logic is reversed</h3>
+<table>
+<tr><th>Station cable</th><th>Older Hyundai with CCS1 inlet</th><th>Newer Hyundai with NACS inlet</th></tr>
+<tr><td>Tesla V3 or V4 Supercharger</td><td>Approved NACS-to-CCS1 DC adapter</td><td>Direct</td></tr>
+<tr><td>CCS1 DC fast charger</td><td>Direct</td><td>CCS1 DC adapter supplied with the car</td></tr>
+<tr><td>J1772 Level 2 (AC)</td><td>Direct</td><td>Separate J1772 AC adapter</td></tr>
+<tr><td>Tesla wall or destination unit (AC)</td><td>AC adapter</td><td>See the Hyundai compatibility table for the unit</td></tr>
+<tr><td>Tesla V1 or V2 Supercharger</td><td>Not compatible</td><td>Not compatible</td></tr>
+</table>
+<div class="callout warn"><span class="lbl">AC and DC adapters are not interchangeable</span>Hyundai states that the CCS DC adapter must not be used with a J1772 Level 2 charger, and that resulting damage may not be covered by the warranty. It also advises using only adapters with CSA or UL certification. An adapter adds another set of contacts in series, so inspect it as carefully as the inlet.</div>
+<p>In a customer interview, do not accept the phrase "the Tesla adapter". Ask which plug hangs from the station and which inlet is on the car.</p>
+
+<h3>4. Why the direct plug can be the slower one</h3>
+<p>E-GMP cars have a battery of roughly 800 V class. Most Tesla V3 stations work in the 400 V class, so the car must step the voltage up using its drive hardware, and that path limits power. With a 350 kW CCS station and the adapter, no step-up is needed.</p>
+<table>
+<tr><th>2025-2026 Ioniq 5, long-range battery</th><th>Power</th><th>10 to 80 percent</th></tr>
+<tr><td>Tesla V3 or V4, direct</td><td>Hyundai pages list a maximum of 125 or 135 kW; an independent test saw a 123 kW peak</td><td>About 30 minutes</td></tr>
+<tr><td>350 kW CCS station with supplied adapter</td><td>Much higher peak, varies with temperature and charge level</td><td>About 20 minutes</td></tr>
+</table>
+<div class="callout example"><span class="lbl">Worked example — is this car slow?</span>
+A customer complains that the car "only" reached 118 kW at a Supercharger.<br>
+<b>Energy needed:</b> 84 kWh x 0.70 = 58.8 kWh.<br>
+<b>Average power for 30 minutes:</b> 58.8 / 0.5 = <b>118 kW</b>. For 20 minutes it is 58.8 / 0.333 = <b>176 kW</b>.<br>
+<b>Current:</b> 126 kW at 400 V is 315 A. The same 315 A at 800 V would deliver 252 kW.<br>
+<b>Verdict:</b> the car is normal. The station voltage is the limit, not the battery, the adapter or the inlet. Charging losses are ignored here.</div>
+
+<h3>5. Heat at the contact</h3>
+<p>Heat in a contact rises with the <b>square</b> of current, and current is the same on both sides of the connector. The NACS specification sets no fixed maximum current. Instead it limits the contact to <b>105 °C</b>, so a product rated for 50 °C ambient may rise by 55 °C.</p>
+<div class="callout example"><span class="lbl">Worked example — what a worn contact costs</span>
+Illustrative: a good contact rises 45 °C at 300 A, which is within the 55 °C allowance. Wear doubles its resistance, so the rise at 300 A would be 90 °C.<br>
+<b>Allowed current:</b> 300 x square root of (55 / 90) = about <b>235 A</b>.<br>
+<b>Effect:</b> at 800 V, power falls from 240 to 188 kW. The customer reports slow charging, with no fault code at first. Compare inlet temperature with current over time before suspecting the battery.</div>
+
+<h3>6. Plug &amp; Charge: the car is the payment card</h3>
+<p>With <b>Plug &amp; Charge (PnC)</b> the driver connects the cable and the car identifies itself. PLC carries the data, and ISO 15118 defines the messages and certificates. The older DIN 70121 protocol supports DC charging but not this contract-based payment.</p>
+<ol>
+  <li><b>Link:</b> car and station find each other over PLC (a step called SLAC) and set up a network connection.</li>
+  <li><b>Secure channel:</b> the station presents its certificate, and the car checks that it chains to a trusted root.</li>
+  <li><b>Contract:</b> the car presents its <b>contract certificate</b> and signs a fresh challenge with its private key.</li>
+  <li><b>Authorization:</b> the station operator checks the contract with the payment back end.</li>
+  <li><b>Electrical start:</b> parameters, cable isolation check, precharge, then current. This part is the same as without PnC.</li>
+</ol>
+<p>In the US, Hyundai links the car to the account with an identifier called the <b>PCID</b>. The MyHyundai app tries to read it from the vehicle; if that fails, the owner scans a QR code or types it in from the infotainment charging menu. A Hyundai Pay account with a stored card is also needed.</p>
+<div class="callout hy"><span class="lbl">Hyundai field data</span><b>TSB 26-01-043H</b> (May 2026, campaign LA18) updates the <b>VCMS</b> on certain 2026 Ioniq 5 cars built August 7, 2025 to April 29, 2026, to enable PnC on Tesla V3 and V4, IONNA and ChargePoint stations. GDS lists the update under the <b>PCM</b> system, event 1388, with ROM ID NEEP-S11RC as the latest version. Hyundai instructs technicians to keep the 12V supply above 12.5 V and not to enter READY mode during the update.</div>
+
+<h3>7. Diagnosis: first decide which layer failed</h3>
+<table>
+<tr><th>Symptom</th><th>Layer</th><th>First checks</th></tr>
+<tr><td>Nothing happens on plug-in</td><td>Physical: PP, latch, lock</td><td>PP voltage in live data, debris, adapter seated, door and lock state</td></tr>
+<tr><td>Connector detected, no DC start at any station</td><td>PLC link or HV permission</td><td>CP pin, inlet harness, isolation and contactor codes</td></tr>
+<tr><td>App start works, PnC does not</td><td>Contract or software</td><td>PnC switch in the car, PCID active in the app, stored card, VCMS software version, network supported</td></tr>
+<tr><td>PnC fails at one network only</td><td>Station or trust chain</td><td>Another network; network status; supported list</td></tr>
+<tr><td>App shows an error, but the car is charging</td><td>Two start requests</td><td>PnC may already have started the session; trust the car display</td></tr>
+<tr><td>AC works, DC fails, or the reverse</td><td>Power path</td><td>Correct adapter type, contactor feedback, on-board charger codes</td></tr>
+</table>
+<div class="callout tip"><span class="lbl">The fastest split test</span>Start the same stall once with PnC and once with the app. If the app start works, the pins, PLC link, lock, isolation and contactors have all just been proven. Stay with the contract, the account and the software.</div>
+
+<h3>8. Validation checklist</h3>
+<ul>
+  <li>Sweep PP through every window and the gaps between them, with tolerance on all four resistors and on the 5 V supply.</li>
+  <li>Offer AC when the car expects DC, and DC when it expects AC. Simulate a welded DC contactor before an AC session.</li>
+  <li>Press the release button at full current. Confirm that current stops before the lock opens, and that the lock stays engaged while more than 60 V is present.</li>
+  <li>Repeat with each approved adapter, including a warm adapter and one that is not fully seated.</li>
+  <li>For PnC: expired certificate, unknown root, wrong vehicle clock, deleted contract, station with no back-end connection, and a change of vehicle owner.</li>
+  <li>Confirm that a failed PnC attempt falls back to app or card payment without unplugging.</li>
+</ul>
+
+<div class="quiz" data-a="2">
+  <div class="q">A NACS-equipped Ioniq 5 charges normally when started from the app, but Plug &amp; Charge never works at the same stall. What should you check first?</div>
+  <button class="opt">The inlet temperature sensor</button>
+  <button class="opt">The high-voltage contactors</button>
+  <button class="opt">PnC activation, the account and the VCMS software version</button>
+  <button class="opt">The proximity pilot resistor in the station cable</button>
+  <div class="exp">The app session proves the physical and electrical path. Only the identification and contract layer differs between the two starts.</div>
+</div>
+
+<div class="quiz" data-a="1">
+  <div class="q">Why must a car with a shared-pin inlet check for a welded DC contactor before accepting AC?</div>
+  <button class="opt">Because AC charging uses a higher current than DC charging</button>
+  <button class="opt">Because AC and DC use the same power contacts, so a closed DC contactor would connect the battery to the AC supply</button>
+  <button class="opt">Because the control pilot does not work during AC charging</button>
+  <button class="opt">Because the 12V battery would discharge</button>
+  <div class="exp">The DC contactors K3 and K4 must be open during AC charging. If one is welded, separation between the battery and the shared contacts is reduced or lost.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-17. Pin functions, pilot values, shutdown times and the temperature limit are from the <a href="https://digitalassets.tesla.com/tesla-contents/image/upload/North-American-Charging-Standard-Technical-Specification-TS-0023666" target="_blank">published NACS specification TS-0023666</a> (2022), not from SAE J3400 itself, so confirm against the current SAE edition. Adapter rules and charging limits are from the Hyundai <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/hyundai-nacs-adapter-faqs" target="_blank">adapter FAQ</a> (125 kW) and <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/hyundai-charging-information-2025-ioniq5" target="_blank">Supercharger guide</a> (135 kW); charging times from <a href="https://www.hyundaiusa.com/us/en/vehicles/2026-ioniq-5" target="_blank">Hyundai USA</a>; the 123 kW test from <a href="https://electrek.co/2025/01/16/hyundai-ioniq-5-charges-faster-on-a-tesla-supercharger-than-a-model-3/" target="_blank">Electrek</a>; PnC setup from the <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/ioniq5-ccu-pnc-ota-faqs" target="_blank">Hyundai PnC FAQ</a>; and the bulletin is <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11032591-0001.pdf" target="_blank">TSB 26-01-043H</a>. The message sequence, diagnosis table and checklist are general engineering practice. Examples are illustrative. Inlets, adapters and supported networks vary by model, model year and market and can change.</div>
 `});
 </script>
 <script id="boot-script">
