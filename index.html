@@ -354,6 +354,16 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-18 · run 87</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('water-ingress')">Water Ingress &amp; Corrosion: IP Ratings, Seals and Vents, Leakage Faults, Leak Tracing &amp; Repair</a> (Part XVI, Ch.136). It includes an IP water-code table, an entry-path table, a drip-loop diagram, two worked examples (thermal suction on a seal, a wet door input), four Hyundai and Genesis field cases, a leak-tracing sequence, repair decisions, a validation checklist and two quizzes. The connector and harness chapter now links to it.</li>
+  <li><b>Hyundai TSBs logged:</b> <b>25-BD-012H</b> (November 2025, all models) separates normal lamp condensation from a leak and adds the desiccant pack to the repair. <b>24-EM-010H</b> (December 2024) covers P1326 caused by water in the knock sensor connector on Elantra N, Kona N and Veloster N. Sources: <a href="https://static.nhtsa.gov/odi/tsbs/2025/MC-11025476-0001.pdf" target="_blank">TSB 25-BD-012H</a>; <a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11012045-0001.pdf" target="_blank">TSB 24-EM-010H</a>.</li>
+  <li><b>Earlier 2026 recalls not logged before:</b> <b>26V047</b> (January; instrument panel display software on certain 2025-2026 models, including Ioniq 5, Santa Fe, Palisade, Sonata and Tucson; OTA or dealer update) and <b>26V254</b> (April; possibly misassembled B-pillar impact sensors on certain 2025 Elantra N, 2026 Elantra and 2026 Tucson models; inspect and replace as needed). Source: <a href="https://www.cars.com/research/hyundai-tucson_hybrid-2026/recalls/" target="_blank">Cars.com recall list</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Owner letters for 26V692 (Elantra and Tucson Hybrid strut fasteners) are expected tomorrow, December 19. Still current: 26V664 (Genesis and G80 power seat switch fire risk; park outside, remedy pending). Sources: <a href="https://www.cars.com/research/hyundai-tucson_hybrid-2026/recalls/" target="_blank">Cars.com recall list</a>; <a href="https://hyundaihq.com/2026/12/2015-2020-genesis-g80-and-hyundai-genesis-recalled-over-fire-risk/" target="_blank">HyundaiHQ</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos Connect or OTA announcements found.</li>
+  <li><b>Glossary:</b> added ISO 20653, IP6K9K, Vent membrane, Blanking plug, Wicking, Drip loop, Electrochemical migration, Conformal coating.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-17 · run 86</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('nacs-plug-charge')">NACS (SAE J3400) Inlets, Adapters &amp; Plug &amp; Charge: Shared Pins, Pilot Voltages, 400V Stations and Certificates</a> (Part XIV, Ch.135). It includes a pin-function table, a shared-path diagram, proximity voltages, an adapter table, a layer-by-layer diagnosis table, three worked examples (contact resistance, charging speed, contact heating), a validation checklist and two quizzes. The charging handshake and charge port chapters now link to it. Source: <a href="https://digitalassets.tesla.com/tesla-contents/image/upload/North-American-Charging-Standard-Technical-Specification-TS-0023666" target="_blank">NACS specification TS-0023666</a>.</li>
@@ -3556,6 +3566,14 @@ var GLOSS = [
   ["SLAC","Signal Level Attenuation Characterization: the step in which car and charger confirm over power line communication that they are connected to each other."],
   ["DIN 70121","Early DC charging communication protocol over power line communication; it does not support certificate-based Plug & Charge."],
   ["VCMS","Hyundai charging management controller; its software version can decide whether Plug & Charge is available."],
+  ["ISO 20653","Road-vehicle standard for IP protection codes; follows IEC 60529 and adds vehicle-specific codes marked K."],
+  ["IP6K9K","Protection code for a dust-tight part that also passes a close-range, high-pressure hot water wash."],
+  ["Vent membrane","Small patch in a sealed housing that lets air pressure equalize but holds back liquid water."],
+  ["Blanking plug","Insert that seals an unused connector cavity; if it is missing, water can enter the whole connector. Also called a blanking pin or cavity plug."],
+  ["Wicking","Movement of water between the strands inside wire insulation, which can carry it from a damaged section into a sealed connector."],
+  ["Drip loop","Low point formed in a harness before a connector so that water drops off instead of running into it."],
+  ["Electrochemical migration","Growth of metal branches (dendrites) between conductors at different voltages when moisture and contamination are present, ending in a short circuit."],
+  ["Conformal coating","Thin protective film over a circuit board that slows moisture leakage and corrosion but does not make it waterproof."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -6923,7 +6941,7 @@ chapter({part:"Part XVI · Hardware & Reliability Engineering", id:"connector-ha
 </div>
 
 <h3>Diagnosing the harness without damaging it</h3>
-<p>Good harness diagnosis avoids creating the next fault while chasing the current one. Back-probing a sealed connector by pushing a probe alongside a wire into the seal enlarges that seal hole permanently and creates a future water path, so sealed connectors should be probed with proper back-probe adapters or breakout harnesses rather than a bare pick. Dielectric grease belongs in a sealed connector to exclude moisture from the contact area; it does not belong on an unsealed low-voltage signal connector, where the wrong grease can itself add resistance at a gold-flash low-current contact. Green or white powdery corrosion on a terminal is a clear water-intrusion signature and is reason to inspect the seal and drain path, not just clean and reconnect. A connector that has been opened for diagnosis should always be checked for a fully seated TPA and, on mating, a positively locked CPA before it is called finished.</p>
+<p>Good harness diagnosis avoids creating the next fault while chasing the current one. Back-probing a sealed connector by pushing a probe alongside a wire into the seal enlarges that seal hole permanently and creates a future water path (see the <a onclick="show('water-ingress')">water ingress chapter</a>), so sealed connectors should be probed with proper back-probe adapters or breakout harnesses rather than a bare pick. Dielectric grease belongs in a sealed connector to exclude moisture from the contact area; it does not belong on an unsealed low-voltage signal connector, where the wrong grease can itself add resistance at a gold-flash low-current contact. Green or white powdery corrosion on a terminal is a clear water-intrusion signature and is reason to inspect the seal and drain path, not just clean and reconnect. A connector that has been opened for diagnosis should always be checked for a fully seated TPA and, on mating, a positively locked CPA before it is called finished.</p>
 
 <table>
 <thead><tr><th>Symptom</th><th>Likely harness cause</th><th>First check</th></tr></thead>
@@ -12270,6 +12288,144 @@ Illustrative: a good contact rises 45 °C at 300 A, which is within the 55 °C a
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-17. Pin functions, pilot values, shutdown times and the temperature limit are from the <a href="https://digitalassets.tesla.com/tesla-contents/image/upload/North-American-Charging-Standard-Technical-Specification-TS-0023666" target="_blank">published NACS specification TS-0023666</a> (2022), not from SAE J3400 itself, so confirm against the current SAE edition. Adapter rules and charging limits are from the Hyundai <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/hyundai-nacs-adapter-faqs" target="_blank">adapter FAQ</a> (125 kW) and <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/hyundai-charging-information-2025-ioniq5" target="_blank">Supercharger guide</a> (135 kW); charging times from <a href="https://www.hyundaiusa.com/us/en/vehicles/2026-ioniq-5" target="_blank">Hyundai USA</a>; the 123 kW test from <a href="https://electrek.co/2025/01/16/hyundai-ioniq-5-charges-faster-on-a-tesla-supercharger-than-a-model-3/" target="_blank">Electrek</a>; PnC setup from the <a href="https://owners.hyundaiusa.com/us/en/resources/general-information/ioniq5-ccu-pnc-ota-faqs" target="_blank">Hyundai PnC FAQ</a>; and the bulletin is <a href="https://static.nhtsa.gov/odi/tsbs/2026/MC-11032591-0001.pdf" target="_blank">TSB 26-01-043H</a>. The message sequence, diagnosis table and checklist are general engineering practice. Examples are illustrative. Inlets, adapters and supported networks vary by model, model year and market and can change.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XVI · Hardware & Reliability Engineering", id:"water-ingress", num:"136", title:"Water Ingress &amp; Corrosion — IP Ratings, Seals and Vents, Leakage Faults, Leak Tracing &amp; Repair", mins:15, tag:"Reliability · sealing", html:`
+<p>Water causes faults that come and go, set unrelated codes and disappear by the time the car reaches the workshop. This chapter explains how water gets into connectors and modules, what it does to a circuit once inside, and how to trace it back to the entry point. For terminals and seals as parts, read the <a onclick="show('connector-harness')">connector and harness chapter</a> first; for corroded ground points, see the <a onclick="show('ground-distribution')">ground distribution chapter</a>.</p>
+
+<div class="callout danger"><span class="lbl">Safety</span>Do not open, dry or power up a wet high-voltage component, and do not probe orange cables. Isolate the vehicle and follow the manufacturer high-voltage procedure. Treat a flooded airbag module or seat-mounted squib connector as a restraint-system repair, not as a drying job.</div>
+
+<h3>1. What an IP rating does and does not promise</h3>
+<p>The IP code has two parts: the first digit covers solids and dust, the second covers water. Road vehicles use <b>ISO 20653</b>, which follows IEC 60529 and adds codes marked <b>K</b> for conditions specific to vehicles. The figures below are commonly published test conditions; take the values for a real specification from the current standard.</p>
+<table>
+<tr><th>Water code</th><th>Test idea</th><th>Typical published condition</th><th>What it represents</th></tr>
+<tr><td>X4</td><td>Splash from all directions</td><td>About 10 minutes with an oscillating tube</td><td>Protected underhood or door cavity</td></tr>
+<tr><td>X5</td><td>Water jet</td><td>12.5 L/min, 6.3 mm nozzle, at least 3 minutes</td><td>Road spray</td></tr>
+<tr><td>X6K</td><td>Strong jet at raised pressure</td><td>75 L/min, about 1,000 kPa, at least 3 minutes</td><td>Heavy wheel spray</td></tr>
+<tr><td>X7</td><td>Temporary immersion</td><td>Up to 1 m deep for 30 minutes</td><td>Standing water, wading</td></tr>
+<tr><td>X9K</td><td>High-pressure hot wash</td><td>14 to 16 L/min, 8 to 10 MPa, 80 °C, 0.10 to 0.15 m away</td><td>Pressure washer or steam cleaning</td></tr>
+</table>
+<div class="callout warn"><span class="lbl">A bigger number is not always better</span>Above X6 the water codes are <b>not cumulative</b>. A part that passes immersion (X7) has not been shown to survive a jet (X5 or X6K). If a part faces both, the specification must name both. The rating also applies only to the tested condition: mated connector, all cavities filled, new seals.</div>
+
+<h3>2. How water gets in</h3>
+<table>
+<tr><th>Path</th><th>Mechanism</th><th>Typical evidence</th></tr>
+<tr><td>Unfilled connector cavity</td><td>Blanking plug missing or not seated</td><td>Corrosion concentrated around one empty cavity</td></tr>
+<tr><td>Damaged wire seal</td><td>Back-probing, wrong wire diameter, sharp wire bend at the exit</td><td>Green deposit on one terminal only</td></tr>
+<tr><td>Wicking along the wire</td><td>Water enters at a chafe or splice and travels between the strands</td><td>Dark copper inside the insulation; connector seal looks perfect</td></tr>
+<tr><td>Harness as a gutter</td><td>No drip loop, so water runs down the loom into the connector</td><td>Water tracks on the tape, lower cavities worst</td></tr>
+<tr><td>Pressure pumping</td><td>A hot sealed housing is cooled quickly and draws water past the seal</td><td>Fault after a car wash or puddle, not after steady rain</td></tr>
+<tr><td>Condensation</td><td>Humid air cools below its dew point</td><td>Even mist, no tide line</td></tr>
+<tr><td>Body leak</td><td>Blocked sunroof drain, door membrane, grommet or lamp gasket</td><td>Wet carpet, tide line, module affected at floor level</td></tr>
+</table>
+
+<div class="diagwrap"><svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<text x="165" y="20" text-anchor="middle" fill="currentColor">Poor: loom drains into the connector</text>
+<rect x="120" y="140" width="90" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="165" y="170" text-anchor="middle" fill="currentColor">Module</text>
+<rect x="150" y="118" width="30" height="22" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M40 40 C100 45 165 60 165 118" stroke="currentColor" stroke-width="3" fill="none"/>
+<text x="60" y="80" text-anchor="middle" fill="currentColor">water runs down</text>
+<text x="165" y="212" text-anchor="middle" fill="currentColor">connector faces up</text>
+<path d="M340 30 V210" stroke="currentColor" stroke-dasharray="4 4"/>
+<text x="510" y="20" text-anchor="middle" fill="currentColor">Better: drip loop, connector faces sideways</text>
+<rect x="540" y="80" width="90" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="585" y="110" text-anchor="middle" fill="currentColor">Module</text>
+<rect x="515" y="94" width="25" height="22" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M380 40 C390 200 470 200 480 130 C483 110 495 105 515 105" stroke="currentColor" stroke-width="3" fill="none"/>
+<path d="M443 180 V200" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="450" y="216" text-anchor="middle" fill="currentColor">water drops off at the lowest point</text>
+</svg></div>
+
+<h3>3. Why sealed boxes need to breathe</h3>
+<p>A sealed housing traps a fixed amount of air. When that air cools, its pressure falls, and the seal now has to hold back water with suction behind it. Many exterior modules therefore have a <b>vent membrane</b>: a small patch that passes air but holds back liquid water. Paint, wax, underbody coating or a sticker over the vent removes that protection.</p>
+<div class="callout example"><span class="lbl">Worked example — a puddle after a motorway drive</span>
+An unvented module with 300 mL of free air is at 80 °C (353 K). It is splashed and cools to 10 °C (283 K).<br>
+<b>Pressure inside:</b> 101.3 x 283 / 353 = <b>81.2 kPa</b>.<br>
+<b>Suction:</b> 101.3 - 81.2 = <b>20.1 kPa</b>, equal to about 2.05 m of water.<br>
+<b>Compare:</b> 1 m of immersion applies only about 9.8 kPa.<br>
+<b>If the seal leaks:</b> the pressure equalizes by drawing in about 300 x (1 - 283 / 353) = <b>59 mL</b> of air, water or a mix.<br>
+<b>Lesson:</b> this thermal shock loads the seal about twice as hard as the 1 m immersion depth alone. A test with the part and the water at similar temperatures would miss it.</div>
+
+<h3>4. What water does to the circuit</h3>
+<p>Clean water is a poor conductor. Road salt, dirt and flux residue make it conductive. The damage then follows three routes, on very different time scales.</p>
+<table>
+<tr><th>Route</th><th>Time scale</th><th>Electrical effect</th></tr>
+<tr><td>Surface leakage</td><td>Immediate; may vanish when dry</td><td>Input voltages shift, wake-up lines trigger, dark current rises</td></tr>
+<tr><td>Electrolytic corrosion</td><td>Days to months, faster on permanently powered pins</td><td>Rising contact resistance, then an open circuit</td></tr>
+<tr><td>Electrochemical migration</td><td>Varies with voltage, spacing and contamination</td><td>Metal dissolves at the positive conductor and regrows as a fine branch, or <b>dendrite</b>, from the negative one until it shorts</td></tr>
+</table>
+<p>A pin that stays at battery voltage with the ignition off is under bias all day and night, so it usually suffers first. This is also why a short caused by water can develop in a <b>parked</b> car.</p>
+<div class="callout example"><span class="lbl">Worked example — a door that opens itself on paper</span>
+A door-ajar input has a 10 kohm pull-up to 5 V and is grounded by the switch. Illustrative thresholds: below 1.5 V is low, above 3.5 V is high. Wet dirt places 4.7 kohm from the pin to ground.<br>
+<b>Switch open, wet pin:</b> 5 x 4.7 / (10 + 4.7) = <b>1.60 V</b>. This is in the undefined band, so the state can flicker and keep the body network awake.<br>
+<b>With a 1 kohm pull-up:</b> 5 x 4.7 / (1 + 4.7) = <b>4.12 V</b>, still a valid high. The cost is 5 mA whenever the switch is closed, so designers often pulse the pull-up.<br>
+<b>Drain:</b> a 2.7 kohm wet path from a 12.6 V feed to ground draws 4.7 mA, or about <b>3.4 Ah in 30 days</b>.<br>
+<b>Lesson:</b> a leak far too small to blow a fuse can still corrupt an input and add to dark current.</div>
+
+<h3>5. Hyundai and Genesis field cases</h3>
+<table>
+<tr><th>Case</th><th>Entry point</th><th>Effect</th><th>Action in the document</th></tr>
+<tr><td>TSB 24-EM-010H, Elantra N, Kona N, Veloster N</td><td>Knock sensor connector, in heavy rain or a car wash</td><td>P1326 and possible limp-home mode, with no abnormal engine noise</td><td>Replace the sensor and splice in a new connector</td></tr>
+<tr><td>Genesis recall 020G, certain 2024 GV70</td><td>Blanking pins incorrectly installed in the transmission control harness connector</td><td>Short circuit; the car could shift from Park to Neutral</td><td>Inspect for corrosion, then rework the blanking pins; corroded cars wait for parts</td></tr>
+<tr><td>22V-633 and 23V-181, tow hitch harness</td><td>Debris and moisture on the accessory module circuit board</td><td>Short circuit and fire risk, even when switched off</td><td>See the <a onclick="show('trailer-towing')">trailer towing chapter</a> for the system; check the VIN for an open campaign</td></tr>
+<tr><td>25V-291, certain 2025 Palisade</td><td>Insufficient sealing of the electric oil pump controller housing</td><td>Short circuit on the board, fire risk</td><td>Replace the controller</td></tr>
+</table>
+<p>The first case is a useful warning. P1326 belongs to the knock-sensing system, so a technician could start looking for engine damage. The missing noise and the link to rain point to the connector instead.</p>
+<div class="callout hy"><span class="lbl">Lamp condensation: normal or a leak?</span>Hyundai TSB <b>25-BD-012H</b> (November 2025, all models) treats mist after rain, a car wash or a cold night as normal. It suspects a leak when water <b>collects at the bottom</b>, when there are <b>streaks</b>, or when condensation <b>remains after the lamps have been on for 30 minutes or more</b>. Its drying method is to remove the dust caps and run the engine with the lamps on for 30 minutes in a well-ventilated area, then refit the caps. If moisture remains and there is no damage, replace the desiccant pack and dry the lamp again.</div>
+<p>Dew point explains the mist. Air at 25 °C and 60 percent relative humidity has a dew point of about 16.7 °C, so any lens surface cooled below that by rain will fog, with no leak at all.</p>
+
+<h3>6. Tracing the leak</h3>
+<ol>
+  <li><b>Ask when.</b> Steady rain suggests a body leak. A car wash suggests a jet or thermal shock. Parking on a slope suggests a drain.</li>
+  <li><b>Photograph before touching.</b> Tide lines, drip tracks and the color of the deposit are evidence, and drying destroys them.</li>
+  <li><b>Save the data.</b> Record codes, freeze frames and dark current before disconnecting the battery.</li>
+  <li><b>Look uphill.</b> Water is found at the lowest point, not at the entry. Follow the loom, seams and trim upward.</li>
+  <li><b>Wet one area at a time.</b> Use low-pressure water, start at the bottom and work up, and wait several minutes at each level with a helper inside. Starting at the roof wets everything and proves nothing.</li>
+  <li><b>Prove the repair.</b> Repeat the same water test, then repeat the electrical check.</li>
+</ol>
+<div class="callout warn"><span class="lbl">Keep the pressure washer away</span>Do not aim a high-pressure lance at connectors, seals or open trim to find a leak. It can force water past a good seal and create a second fault.</div>
+
+<h3>7. Repair decisions</h3>
+<table>
+<tr><th>Finding</th><th>Usual decision</th></tr>
+<tr><td>Damp connector, bright terminals</td><td>Dry gently, find the cause, check the seal and terminal grip, retest</td></tr>
+<tr><td>Green or white deposit on terminals</td><td>Replace terminals and seals, or the connector; cleaning removes plating</td></tr>
+<tr><td>Dark strands under the insulation</td><td>Cut back to bright copper; if the darkening continues, replace the wire section</td></tr>
+<tr><td>Water or deposits inside a module</td><td>Replace the module; a dried board can fail later</td></tr>
+<tr><td>Splice in a wet area</td><td>Sealed crimp with adhesive-lined heat shrink, placed away from the low point</td></tr>
+</table>
+<p>Use grease or contact spray only where service information calls for it. The wrong product can swell a seal or hold dirt against a terminal. <b>Conformal coating</b>, a thin protective film over a circuit board, slows leakage and migration, but it does not make a board waterproof and does not protect bare connector pins.</p>
+
+<h3>8. Validation checklist</h3>
+<ul>
+  <li>Test the jet and immersion codes separately, on parts that have already been through vibration and temperature cycling.</li>
+  <li>Immerse the module <b>hot</b> in cold water, powered, and measure leakage and sleep current during the test.</li>
+  <li>Include production variants with empty cavities, and confirm that the plant detects a missing blanking plug.</li>
+  <li>Check connector direction, drip loop and vent position in the vehicle, not only on the bench.</li>
+  <li>Add salt, then leave the part powered and wet for long enough to expose migration.</li>
+  <li>Block each body drain in turn and record which modules get wet first.</li>
+  <li>Review the failure effect: a wet input should lead to a safe state, not to unlocking, movement or a permanent wake-up.</li>
+</ul>
+
+<div class="quiz" data-a="1">
+  <div class="q">A supplier offers a wheel-arch sensor rated IPX7. Why is that not enough evidence on its own?</div>
+  <button class="opt">IPX7 covers dust only</button>
+  <button class="opt">Immersion does not prove resistance to water jets, so a jet rating is also needed</button>
+  <button class="opt">IPX7 applies only to high-voltage parts</button>
+  <button class="opt">IPX7 is always weaker than IPX4</button>
+  <div class="exp">The codes above X6 are not cumulative. Wheel spray is a jet load, so the sensor also needs a code such as X6K.</div>
+</div>
+
+<div class="quiz" data-a="3">
+  <div class="q">A module connector has a perfect seal, but one terminal is corroded and the copper under the insulation is dark. What is the most likely path?</div>
+  <button class="opt">Condensation inside the module</button>
+  <button class="opt">A blocked vent membrane</button>
+  <button class="opt">A missing blanking plug</button>
+  <button class="opt">Water wicking along the strands from a damaged section or splice elsewhere</button>
+  <div class="exp">Darkened strands show that water travelled inside the wire. Replacing only the connector leaves the entry point open.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-18. Field cases are from <a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11012045-0001.pdf" target="_blank">TSB 24-EM-010H</a>, <a href="https://static.nhtsa.gov/odi/tsbs/2025/MC-11025476-0001.pdf" target="_blank">TSB 25-BD-012H</a>, <a href="https://static.nhtsa.gov/odi/rcl/2024/RCRIT-24V205-5328.pdf" target="_blank">Genesis 24-01-022G-1</a>, the <a href="https://auto-recalls.justia.com/hyundai/santa-fe/2023/23v181000" target="_blank">tow hitch harness recall summary</a> and the <a href="https://auto-recalls.justia.com/hyundai/palisade/2025/25v291000" target="_blank">Palisade oil pump recall summary</a>. IP test values are from a <a href="https://en.wikipedia.org/wiki/IP_code" target="_blank">public IP code summary</a>, not from the standard; confirm them in <a href="https://www.iso.org/standard/76116.html" target="_blank">ISO 20653:2023</a>. Resistances, thresholds and volumes in the worked examples are illustrative. Seal parts, sealing targets and repair rules vary by platform, model year and market, so use current service information for the VIN.</div>
 `});
 </script>
 <script id="boot-script">
