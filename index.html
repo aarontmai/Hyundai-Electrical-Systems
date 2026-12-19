@@ -354,6 +354,18 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-19 · run 88</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('fmea-root-cause')">FMEA, Fault Trees &amp; Root-Cause Analysis: Finding Failures Before Launch and Explaining Them After</a> (Part IX, Ch.137). It includes a method comparison, the seven FMEA steps on a power window, a fault-tree diagram, an 8D table, three worked examples (RPN against Action Priority, shared-cause failure, catching a rare timing fault), two Hyundai recall case studies, a sample-size calculation and two quizzes. The functional safety, V-model and non-volatile memory chapters now link to it.</li>
+  <li><b>Corrections to older entries:</b> the Tucson instrument cluster recall is <b>26V400</b>, not 26V160. Recall 26V160 is the Palisade power seat campaign; its Hyundai number is <b>296</b>, not 293, and its filing describes an interim update to the power seat control software, not the instrument panel display. Sources: <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V160-3144.pdf" target="_blank">NHTSA 26V160 report</a>; <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V400-5456.pdf" target="_blank">NHTSA 26V400 report</a>.</li>
+  <li><b>Recall detail, 26V728:</b> the full filing (Kona Electric and Veloster N airbag control unit, supplier ZF) shows that the fault was not duplicated on a vehicle but could be induced on the bench. The remedy software keeps the last known valid data if a transfer is interrupted. Owner letters are planned for January 1, 2027. Source: <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V728-4779.pdf" target="_blank">NHTSA 26V728 report</a>.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. Today, December 19, is the planned owner letter date for 26V692 (strut fasteners) and 26V693 (lug nuts on certain 2026 models, including Venue and Elantra N). Sources: <a href="https://www.cars.com/research/hyundai-tucson_hybrid-2026/recalls/" target="_blank">Cars.com recall list</a>; <a href="https://www.arfc.org/recalls/vehicles/26V693000" target="_blank">26V693 summary</a>.</li>
+  <li><b>Autonomous driving news:</b> on December 17, Hyundai and Kia agreed to supply 200 Ioniq 5-based test vehicles to a pilot city program in Gwangju, Korea. Each has 10 cameras, one radar and 12 ultrasonic sensors. The companies will also trial their Level 4 Atria AI system and the Shucle dispatch platform there. Source: <a href="https://automotiveworld.com/news/hyundai-kia-join-gwangju-autonomous-pilot-with-atria-ai" target="_blank">Automotive World</a>.</li>
+  <li><b>Chip plans (October, not logged before):</b> Hyundai Motor Group plans to launch a car with its own automotive chips in 2029, working with Korean chipmakers. Source: <a href="https://www.kedglobal.com/automobiles/newsView/ked202610210012" target="_blank">KED Global</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos Connect or OTA release found.</li>
+  <li><b>Glossary:</b> added DFMEA, FMEA-MSR, Action Priority, RPN, Fault tree, Common-cause failure, 8D, Escape point.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-18 · run 87</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('water-ingress')">Water Ingress &amp; Corrosion: IP Ratings, Seals and Vents, Leakage Faults, Leak Tracing &amp; Repair</a> (Part XVI, Ch.136). It includes an IP water-code table, an entry-path table, a drip-loop diagram, two worked examples (thermal suction on a seal, a wet door input), four Hyundai and Genesis field cases, a leak-tracing sequence, repair decisions, a validation checklist and two quizzes. The connector and harness chapter now links to it.</li>
@@ -878,7 +890,7 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
   <li><b>New chapter added:</b> <a onclick="show('rspa-summon')">Remote Smart Parking Assist (RSPA) &amp; Summon</a> (Part XV, Ch.75): the feature that parks the car from outside it, framed as a software layer that borrows hardware it does not own — the ultrasonic park sensors, the smart key and Digital Key remote link, and the by-wire chassis (MDPS, shift-by-wire, ESC/EPB) all commanded over the bus; the split between Parking Assist (driver inside, system steers) and RSPA (driver outside, system owns steer, gear, throttle and brake at walking pace); the dead-man heartbeat rule where the car moves only while a held button keeps feeding a consent signal and brakes the instant it stops; the interlock stack the car checks before moving itself and why most no-fault complaints are an unmet interlock; a worked works-at-home-refuses-at-the-office case that resolves to a location-dependent interlock rather than a defect; and a symptom/DTC table keyed on the coordinator reporting a missing partner. Ties into the smart-key and Digital Key chapters (Ch.14, 57), MDPS/SAS (Ch.58), shift-by-wire (Ch.72), EPB (Ch.63) and gateway routing (Ch.46).</li>
   <li><b>Industry update — Kia and Genesis fuel-leak recall (~235,792 vehicles):</b> Kia and Genesis are recalling roughly 141,032 Kia Carnival (2022-2026) and 94,760 Genesis (2021-2026 G80, G90, GV70, GV80) vehicles fitted with the 3.5-litre V6 because retention fasteners on the crossover fuel pipe may loosen, allowing fuel to escape at the connection between the fuel rail and the pipe and raising the risk of an engine-bay fire; dealers inspect and tighten or replace the fuel pipes free of charge. Another assembly-torque miss on a critical joint — a real-world tie-in to the fastener-integrity and connection-resistance themes running through Chapters 43 and 69.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Autoblog Kia and Genesis recall 235,000 vehicles over fuel leak risk (autoblog.com/news/kia-and-genesis-recall-235000-vehicles-over-fuel-leak-risk-linked-to-one-part), Cars.com 235,000-plus Genesis, Kia vehicles recalled for fire risk (cars.com/articles/235000-plus-genesis-kia-vehicles-recalled-for-fire-risk-523575/), KTBS Kia and Genesis recall more than 235,000 vehicles for potential fuel leaks (ktbs.com/news/kia-and-genesis-recall-more-than-235-000-vehicles-for-potential-fuel-leaks/article_cae44b92-ddb5-467f-90ac-682f8bc5a6a2.html).</div></li>
-  <li><b>Industry update — Hyundai Palisade power-seat recall (NHTSA 26V160, Hyundai recall 293, ~61,093 vehicles):</b> Hyundai is recalling 2026 Palisade and Palisade Hybrid vehicles in Limited and Calligraphy trims because the second and third-row power seats may fail to detect a person and keep moving after contacting an occupant or object during powered functions such as one-touch tilt-and-slide or automatic fold-and-stow; the remedy updates the detection logic in the instrument-panel display software over the air or at a dealer, free of charge. A direct tie-in to the power-seats chapter (Ch.59) and the anti-pinch current-sensing method in Chapters 12 and 60 — a detection-logic gap in exactly the pinch-protection function those chapters describe.
+  <li><b>Industry update — Hyundai Palisade power-seat recall (NHTSA 26V160, Hyundai recall 296, ~61,093 vehicles):</b> Hyundai is recalling 2026 Palisade and Palisade Hybrid vehicles in Limited and Calligraphy trims because the second and third-row power seats may fail to detect a person and keep moving after contacting an occupant or object during powered functions such as one-touch tilt-and-slide or automatic fold-and-stow; the filing describes an interim update to the power seat control software, over the air or at a dealer, free of charge, with the full remedy still in development at the time of filing. A direct tie-in to the power-seats chapter (Ch.59) and the anti-pinch current-sensing method in Chapters 12 and 60 — a detection-logic gap in exactly the pinch-protection function those chapters describe.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Hyundai News 2026 Hyundai Palisade power seat recall facts and updates (hyundainews.com/contents/2026-hyundai-palisade-power-seat-recall-facts-and-updates), Cars.com Hyundai Palisade recalls (cars.com/research/hyundai-palisade/recalls/), NHTSA recall document RCAK-26V160 (static.nhtsa.gov/odi/rcl/2026/RCAK-26V160-3716.pdf).</div></li>
   <li><b>Glossary:</b> added Remote Smart Parking Assist (RSPA), dead-man (hold-to-run) control, summon, Parking Distance Warning (PDW), ultrasonic park sensor, remote parking heartbeat, interlock (feature precondition).</li>
 </ul></div>
@@ -1016,8 +1028,8 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
   <li><b>New chapter added:</b> <a onclick="show('power-seats')">Power Seats — Memory (IMS), Heating, Ventilation &amp; Massage</a> (Part XV, Ch.59): the seat as a mini-network of DC motors and a Seat Control Module, Hall-effect versus potentiometer position feedback, the Integrated Memory System with smart-key-linked profiles and easy-access, PTC versus resistive heating and blower/Peltier ventilation, pneumatic massage and lumbar bladders, a B-series DTC and normalization table, and a worked lost-memory-after-a-jump-start case.</li>
   <li><b>Industry update — Kona rear-center seat-belt recall (NHTSA 26V452):</b> Hyundai is recalling <b>47,749</b> vehicles — certain 2025 <b>Kona Electric</b> and 2026 <b>Kona</b> models — because the <b>rear center seat-belt buckle</b> may have been manufactured out of specification (a worn supplier stamping die) and could fail to properly restrain an occupant in a crash. Dealers replace the affected rear belt assembly free of charge; owners are told to avoid the rear center seat until repaired, VINs are already searchable on NHTSA.gov, and owner letters mail 2026-09-11. Reinforces the restraints material in Chapter 53.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Cars.com (cars.com/articles/hyundai-recalls-more-than-47000-kona-suvs-over-rear-seat-belt-buckle-527150), Fox Business (foxbusiness.com/lifestyle/hyundai-recalls-nearly-48000-suvs-seat-belt-issue-increase-crash-injury-risk), WardsAuto (wardsauto.com/news/hyundai-recalls-48k-kona-suvs-over-seat-belt-buckles/826301), NHTSA 26V452.</div></li>
-  <li><b>Industry update — Tucson instrument-cluster reboot recall (NHTSA 26V160):</b> more than <b>96,000</b> MY2025-2026 <b>Tucson</b>, Tucson Hybrid and Tucson Plug-in Hybrid vehicles were recalled because a communication error between the main digital systems can make the <b>instrument cluster reboot without warning</b>, momentarily blanking speed, fuel and warning lights. The remedy is a free software update at a dealer or <b>over-the-air</b> for Bluelink-enrolled owners, with owner letters in late August 2026. A clean example of the cluster-software and OTA path in Chapters 18-19.
-    <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Cars.com (cars.com/articles/hyundai-recalls-more-than-96000-tucson-suvs-over-instrument-panel-issue-526501), Top Class Actions (topclassactions.com/lawsuit-settlements/lawsuit-news/hyundai-recalls-96000-tucson-suvs-due-to-software-glitch), NHTSA 26V160 (static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V160-3144.pdf).</div></li>
+  <li><b>Industry update — Tucson instrument-cluster reboot recall (NHTSA 26V400):</b> more than <b>96,000</b> MY2025-2026 <b>Tucson</b>, Tucson Hybrid and Tucson Plug-in Hybrid vehicles were recalled because a communication error between the main digital systems can make the <b>instrument cluster reboot without warning</b>, momentarily blanking speed, fuel and warning lights. The remedy is a free software update at a dealer or <b>over-the-air</b> for Bluelink-enrolled owners, with owner letters in late August 2026. A clean example of the cluster-software and OTA path in Chapters 18-19.
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Cars.com (cars.com/articles/hyundai-recalls-more-than-96000-tucson-suvs-over-instrument-panel-issue-526501), Top Class Actions (topclassactions.com/lawsuit-settlements/lawsuit-news/hyundai-recalls-96000-tucson-suvs-due-to-software-glitch), NHTSA 26V400 (static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V400-5456.pdf).</div></li>
   <li><b>Glossary:</b> added IMS, Seat Control Module, PTC element, Hall-effect position sensor, seat ventilation, pneumatic lumbar, easy-access.</li>
 </ul></div>
 <div class="callout hy"><span class="lbl">2026-07-24 · run 5</span>
@@ -2748,6 +2760,7 @@ chapter({part:"Part IX · Process & Safety", id:"iso26262", num:"33", title:"Fun
 <div class="callout example"><span class="lbl">Worked example — rating two body functions</span>
 <b>Ambient cabin lighting fails off:</b> Severity low, controllability high → <b>QM</b>. Normal quality processes.
 <br><br><b>Brake lamps fail to illuminate:</b> a following driver may not know you are braking (potential rear-end at speed): higher severity, meaningful exposure, limited controllability → a real <b>ASIL</b> rating with redundancy and monitoring (IPS open-detect, secondary activation). Same domain (lighting), vastly different rigor. This is why "it's just a light" is the wrong instinct.</div>
+<p>For the analysis methods behind step 5 below, see the <a onclick="show('fmea-root-cause')">FMEA, fault tree and root-cause chapter</a>.</p>
 
 <h3>33.3 The safety lifecycle (V-model flavored)</h3>
 <ol>
@@ -2827,7 +2840,7 @@ chapter({part:"Part IX · Process & Safety", id:"aspice-vmodel", num:"35", title
     Architecture  --------------------  Integration test
       Detailed design  ----------  Unit test
                    Implementation</code></pre>
-<p>You define requirements top-down, build bottom-up, and <b>verify each level against its counterpart</b>. Functional safety (Chapter 33) and cybersecurity (Chapter 20) lifecycles map onto this V. Traceability — every requirement linked to a design element and a test — is the backbone.</p>
+<p>You define requirements top-down, build bottom-up, and <b>verify each level against its counterpart</b>. Functional safety (Chapter 33) and cybersecurity (Chapter 20) lifecycles map onto this V. Traceability — every requirement linked to a design element and a test — is the backbone. The <a onclick="show('fmea-root-cause')">FMEA and root-cause chapter</a> covers failure analysis along the V.</p>
 
 <h3>35.2 ASPICE (Automotive SPICE)</h3>
 <p><b>ASPICE</b> is a framework for assessing the <b>maturity of a development process</b>. OEMs (including HMG) audit suppliers (like Mobis) against it, rating process areas by <b>capability levels (0–5)</b>. It emphasizes exactly what the V-model needs: clear requirements, bidirectional <b>traceability</b>, reviews, configuration management, and consistent verification. A supplier's ASIL work and ASPICE rating together signal whether their process can be trusted for safety-relevant parts.</p>
@@ -3574,6 +3587,14 @@ var GLOSS = [
   ["Drip loop","Low point formed in a harness before a connector so that water drops off instead of running into it."],
   ["Electrochemical migration","Growth of metal branches (dendrites) between conductors at different voltages when moisture and contamination are present, ending in a short circuit."],
   ["Conformal coating","Thin protective film over a circuit board that slows moisture leakage and corrosion but does not make it waterproof."],
+  ["DFMEA","Design failure mode and effects analysis: a structured review of how a design could fail, what the effect would be and which controls prevent or detect it."],
+  ["FMEA-MSR","Supplemental FMEA for monitoring and system response; rates whether the vehicle detects a fault in customer use and reacts safely."],
+  ["Action Priority","High, Medium or Low result read from an FMEA table that considers severity, occurrence and detection together; replaced RPN in the AIAG and VDA handbook."],
+  ["RPN","Risk priority number: severity times occurrence times detection. An older FMEA ranking that can hide a severe effect behind low values."],
+  ["Fault tree","Top-down diagram that links one unwanted event to its causes through AND and OR gates."],
+  ["Common-cause failure","One fault, such as a lost shared supply or ground, that disables several channels assumed to be independent."],
+  ["8D","Eight-discipline problem-solving method covering containment, root cause, correction and prevention of recurrence."],
+  ["Escape point","The earliest check that should have caught a defect but did not."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -8753,7 +8774,7 @@ chapter({part:"Part XVI · Hardware & Reliability Engineering", id:"nvm-power-lo
   <button class="opt">Stop communicating on CAN until reprogrammed</button>
   <div class="exp">Each record carries a checksum. A torn write fails the check, so the reader falls back to the last valid copy. If no valid copy exists, the function goes to a safe default and sets a DTC.</div>
 </div>
-<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-11-12. Memory types, block layouts, write strategies and relearn procedures vary by supplier, platform, model year and market; always follow the service information for the exact vehicle.</div>
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-11-12. For a field case of an interrupted write, see the <a onclick="show('fmea-root-cause')">root-cause chapter</a>. Memory types, block layouts, write strategies and relearn procedures vary by supplier, platform, model year and market; always follow the service information for the exact vehicle.</div>
 `});
 </script>
 <script>
@@ -12426,6 +12447,164 @@ A door-ajar input has a 10 kohm pull-up to 5 V and is grounded by the switch. Il
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-18. Field cases are from <a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11012045-0001.pdf" target="_blank">TSB 24-EM-010H</a>, <a href="https://static.nhtsa.gov/odi/tsbs/2025/MC-11025476-0001.pdf" target="_blank">TSB 25-BD-012H</a>, <a href="https://static.nhtsa.gov/odi/rcl/2024/RCRIT-24V205-5328.pdf" target="_blank">Genesis 24-01-022G-1</a>, the <a href="https://auto-recalls.justia.com/hyundai/santa-fe/2023/23v181000" target="_blank">tow hitch harness recall summary</a> and the <a href="https://auto-recalls.justia.com/hyundai/palisade/2025/25v291000" target="_blank">Palisade oil pump recall summary</a>. IP test values are from a <a href="https://en.wikipedia.org/wiki/IP_code" target="_blank">public IP code summary</a>, not from the standard; confirm them in <a href="https://www.iso.org/standard/76116.html" target="_blank">ISO 20653:2023</a>. Resistances, thresholds and volumes in the worked examples are illustrative. Seal parts, sealing targets and repair rules vary by platform, model year and market, so use current service information for the VIN.</div>
+`});
+</script>
+<script>
+chapter({part:"Part IX · Process & Safety", id:"fmea-root-cause", num:"137", title:"FMEA, Fault Trees &amp; Root-Cause Analysis — Finding Failures Before Launch and Explaining Them After", mins:17, tag:"Process · reliability", html:`
+<p>Two questions run through every body-electronics program: what could fail, and why did this one fail? <b>FMEA</b> (failure mode and effects analysis) and <b>FTA</b> (fault tree analysis) answer the first before launch. <b>8D</b> and root-cause analysis answer the second when parts come back from the field. This chapter covers both, using two 2026 Hyundai recall filings as case studies. It builds on the <a onclick="show('iso26262')">functional safety</a> and <a onclick="show('aspice-vmodel')">V-model</a> chapters.</p>
+
+<h3>1. Choosing the method</h3>
+<table>
+<tr><th>Method</th><th>Direction</th><th>Question it answers</th><th>Best used</th></tr>
+<tr><td>DFMEA (design)</td><td>Bottom-up</td><td>If this part or function fails, what does the customer experience?</td><td>From concept until design freeze, then at every change</td></tr>
+<tr><td>PFMEA (process)</td><td>Bottom-up</td><td>How could the plant build it wrong?</td><td>Before tooling and line setup</td></tr>
+<tr><td>FMEA-MSR</td><td>Bottom-up, in customer use</td><td>Does the vehicle detect the fault and respond safely?</td><td>Systems with diagnostics and a safe state</td></tr>
+<tr><td>FTA</td><td>Top-down</td><td>Which combinations of faults cause this one bad event?</td><td>Safety goals and redundant designs</td></tr>
+<tr><td>8D</td><td>Backward from a real failure</td><td>What happened, why, and why did we not catch it?</td><td>Warranty returns, plant rejects, field incidents</td></tr>
+</table>
+
+<h3>2. The seven FMEA steps</h3>
+<p>The AIAG and VDA handbook (2019) combined the North American and German methods into seven steps. The example column uses a driver power window.</p>
+<table>
+<tr><th>Step</th><th>What you do</th><th>Window example</th></tr>
+<tr><td>1. Planning and preparation</td><td>Set the scope, team and timing</td><td>Door module, motor, switch and harness; glass seals excluded</td></tr>
+<tr><td>2. Structure analysis</td><td>Break the system into elements and interfaces</td><td>Door module, motor driver, current-sense circuit</td></tr>
+<tr><td>3. Function analysis</td><td>State what each element must do, with a measurable limit</td><td>Reverse the glass before the closing force limit is exceeded</td></tr>
+<tr><td>4. Failure analysis</td><td>Link effect, failure mode and cause</td><td>Glass keeps closing; current reads low; amplifier offset drifts</td></tr>
+<tr><td>5. Risk analysis</td><td>List current controls, then rate them</td><td>Offset check at wake-up; force test on warm and cold doors</td></tr>
+<tr><td>6. Optimization</td><td>Assign actions, owners and dates, then rate again</td><td>Add a Hall-sensor speed check independent of current</td></tr>
+<tr><td>7. Results documentation</td><td>Record and communicate the outcome</td><td>Link each action to its test report</td></tr>
+</table>
+<div class="callout tip"><span class="lbl">Keep the chain straight</span>Write the <b>failure mode</b> as the function going wrong, the <b>effect</b> as what the person notices, and the <b>cause</b> as something an engineer can change. "Module fails" is none of these. "Output stays on after the switch is released, because the driver is shorted" contains a mode and a cause you can test.</div>
+
+<h3>3. Rating risk: why the old number was retired</h3>
+<p>Each chain gets three ratings from 1 to 10: <b>severity (S)</b>, <b>occurrence (O)</b> and <b>detection (D)</b>. A high D means the problem is <b>unlikely</b> to be found before release. Older FMEAs multiplied them into a risk priority number (RPN). The ratings are only ranks, so the product can hide what matters.</p>
+<div class="callout example"><span class="lbl">Worked example: same RPN, different risk</span>
+<b>Chain A, window does not reverse on contact:</b> S 10, O 2, D 4. RPN = 10 x 2 x 4 = <b>80</b>.<br>
+<b>Chain B, window switch lamp flickers:</b> S 4, O 5, D 4. RPN = 4 x 5 x 4 = <b>80</b>.<br>
+<b>With a cutoff of 100:</b> both would be ignored.<br>
+<b>Lesson:</b> one chain can injure a person and the other is an annoyance. Review severity first; never let a low O or D average it away.</div>
+<p>The current method replaces RPN with <b>Action Priority (AP)</b>, read from a table that considers S, O and D together. The table itself is in the handbook, so use a licensed copy for real ratings. Its three results mean roughly this:</p>
+<table>
+<tr><th>AP</th><th>Expected response</th></tr>
+<tr><td>High</td><td>Improve prevention or detection, or document why the present controls are adequate</td></tr>
+<tr><td>Medium</td><td>Should improve the controls, or justify leaving them</td></tr>
+<tr><td>Low</td><td>Could improve the controls</td></tr>
+</table>
+<p>AP ranks the <b>work</b>. It is not a release decision, and it does not replace an ASIL. <b>FMEA-MSR</b> keeps the severity scale but replaces the other two ratings with <b>frequency (F)</b> and <b>monitoring (M)</b>, because in customer use the question is whether the car itself notices the fault.</p>
+
+<h3>4. Fault trees and the shared-cause trap</h3>
+<p>A fault tree starts with one unwanted event. An <b>OR gate</b> means any input is enough to cause it. An <b>AND gate</b> means all inputs must be present. The tree below is a teaching model of an airbag control unit that loses its stored data.</p>
+<div class="diagwrap"><svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="230" y="12" width="220" height="38" rx="6"/>
+<rect x="305" y="74" width="70" height="28" rx="14"/>
+<rect x="110" y="132" width="200" height="38" rx="6"/>
+<rect x="440" y="132" width="200" height="38" rx="6"/>
+<rect x="175" y="194" width="70" height="28" rx="14"/>
+<rect x="15" y="248" width="120" height="42" rx="6"/>
+<rect x="150" y="248" width="120" height="42" rx="6"/>
+<rect x="285" y="248" width="120" height="42" rx="6"/>
+</g>
+<g stroke="currentColor" stroke-width="1.5" fill="none">
+<path d="M340 50 V74"/><path d="M340 102 V117 M210 132 V117 H540 V132"/>
+<path d="M210 170 V194"/><path d="M210 222 V235 M75 248 V235 H345 V248 M210 235 V248"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="340" y="36">Airbag system deactivated</text>
+<text x="340" y="93">OR</text>
+<text x="210" y="156">Stored data is corrupted</text>
+<text x="540" y="156">Other confirmed internal fault</text>
+<text x="210" y="213">AND</text>
+<text x="75" y="273">Write in progress</text>
+<text x="210" y="266">Reset or power</text><text x="210" y="281">interruption</text>
+<text x="345" y="266">No valid copy</text><text x="345" y="281">to fall back on</text>
+</g>
+</svg></div>
+<p>The AND gate shows where to act. Power interruptions and memory writes are part of normal life, so the practical fix is the third box: always keep a valid copy. See the <a onclick="show('nvm-power-loss')">non-volatile memory chapter</a> for how that is built.</p>
+<div class="callout example"><span class="lbl">Worked example: two channels that share a supply</span>
+Illustrative figures, per demand. Channel 1 and channel 2 each miss an obstacle with probability 0.001.<br>
+<b>If independent:</b> 0.001 x 0.001 = <b>0.000001</b>, or 1 in a million.<br>
+<b>Now add a shared sensor supply</b> that disables both with probability 0.00002.<br>
+<b>Total:</b> about 0.000001 + 0.00002 = <b>0.000021</b>, which is 21 times worse.<br>
+<b>Lesson:</b> the shared part now decides the result. Look for common supplies, grounds, connectors, clocks and software libraries before claiming redundancy.</div>
+
+<h3>5. From a field return to a root cause: 8D</h3>
+<table>
+<tr><th>Step</th><th>Purpose</th><th>Evidence to keep</th></tr>
+<tr><td>D0</td><td>Prepare and take emergency action</td><td>Safety assessment, stop-ship decision if needed</td></tr>
+<tr><td>D1</td><td>Form the team</td><td>Named owner, supplier and plant contacts</td></tr>
+<tr><td>D2</td><td>Describe the problem</td><td>What, where, when, how many; also what is <b>not</b> affected</td></tr>
+<tr><td>D3</td><td>Contain it</td><td>Suspect part numbers, dates and software versions</td></tr>
+<tr><td>D4</td><td>Find the root cause and the escape point</td><td>The fault switched on and off at will</td></tr>
+<tr><td>D5</td><td>Choose and verify the correction</td><td>Test results against the original fault</td></tr>
+<tr><td>D6</td><td>Implement and validate</td><td>Build break point, first corrected VIN</td></tr>
+<tr><td>D7</td><td>Prevent recurrence</td><td>Updated FMEA, design rule and test; check on sister products</td></tr>
+<tr><td>D8</td><td>Recognize the team and close</td><td>Lessons learned record</td></tr>
+</table>
+<p>D4 has <b>two</b> answers. The root cause explains why the fault exists. The <b>escape point</b> is the earliest check that should have caught it and did not. Fixing only the first leaves the same gap open for the next fault.</p>
+<div class="callout warn"><span class="lbl">Where 5 Whys goes wrong</span>Repeatedly asking "why?" is useful, but it follows one path and tends to stop at a person. "The technician forgot" is not a root cause. Ask what allowed the mistake and what let it pass. Support each answer with a measurement, not a vote.</div>
+
+<h3>6. Case study: a fault the car would not reproduce</h3>
+<p>Recall <b>26V728</b> covers 37,901 US vehicles: 2019-2023 Kona Electric and 2019-2022 Veloster N. A reset or power interruption while the airbag control unit writes to memory may corrupt data, turn on the airbag lamp and deactivate the system. The filing gives a clear view of a real investigation:</p>
+<table>
+<tr><th>Date</th><th>Event in the filing</th><th>Engineering point</th></tr>
+<tr><td>August 19, 2024</td><td>Investigation opened after a rise in airbag lamp warranty claims</td><td>The trend was the signal</td></tr>
+<tr><td>September to December 2024</td><td>Five recovered units sent to the supplier</td><td>Returned parts and internal fault codes come first</td></tr>
+<tr><td>May to August 2025</td><td>Electrical stress tests over an expanded voltage range</td><td>Testing a hypothesis beyond the normal limits</td></tr>
+<tr><td>September 2025 to August 2026</td><td>Not duplicated on the vehicle; a fault could be induced on the bench</td><td>A rare timing fault needs controlled timing</td></tr>
+<tr><td>September 18, 2026</td><td>Other vehicles found that might contain the same driver software</td><td>Scope follows the shared software, not the model name</td></tr>
+<tr><td>October 22, 2026</td><td>Recall decision; 331 incidents, no crashes, fires or injuries reported</td><td>331 / 37,901 = 0.87 percent, close to the 1 percent estimate</td></tr>
+</table>
+<p>The remedy software keeps the last known valid data if a transfer is interrupted. In fault-tree terms, it removes the third input of the AND gate.</p>
+<div class="callout example"><span class="lbl">Worked example: why random testing can miss it</span>
+These timings are invented for illustration and are not from the filing. A unit writes for 20 ms once every 60 s, and power is cut at random moments.<br>
+<b>Chance that one cut hits a write:</b> 0.020 / 60 = <b>1 in 3,000</b>.<br>
+<b>Cuts needed for a 95 percent chance of at least one hit:</b> ln(0.05) / ln(1 - 1/3000) = about <b>8,990</b>.<br>
+<b>On the bench:</b> trigger the cut from the write signal and sweep it across the 20 ms in 0.1 ms steps. About <b>200 cuts</b> cover the whole window.<br>
+<b>Lesson:</b> "could not duplicate" often means the test did not control the right variable.</div>
+
+<h3>7. Case study: acting before the cause is known</h3>
+<p>Recall <b>26V160</b> covers 61,093 model year 2026 Palisade and Palisade Hybrid vehicles whose second- and third-row power seats may not respond as intended to contact with a person or object. The filing says earlier second-row reports had been assessed as low risk, based on the anti-pinch logic and estimated injury parameters. After a reported fatality on March 9, 2026, the matter was escalated, and the recall decision came on March 12, <b>while the root cause was still being assessed</b>. The first step was interim power seat control software. The system itself is covered in the <a onclick="show('power-fold-seats')">power-folding seats chapter</a>.</p>
+<ul>
+  <li><b>Containment does not wait for D4.</b> When people can be hurt, reduce exposure first and keep investigating.</li>
+  <li><b>A severity rating is an assumption.</b> Ask who was represented in the test: adult or child, seated or leaning, front or side contact.</li>
+  <li><b>Each field report tests the FMEA.</b> If an effect occurs that the FMEA rated unlikely or minor, reopen that line.</li>
+</ul>
+<div class="callout hy"><span class="lbl">US reporting clock</span>Under <a href="https://www.law.cornell.edu/cfr/text/49/573.6" target="_blank">49 CFR 573.6</a>, a manufacturer must report to NHTSA within <b>5 working days</b> after a defect is determined to be safety-related. The report includes a chronology of the main events behind that decision. Keep investigation notes dated, factual and complete, and send safety concerns to the responsible safety office early.</div>
+
+<h3>8. Proving that the fix works</h3>
+<p>If n independent samples pass with no failures, the confidence that the true failure rate is below p is 1 - (1 - p)^n. To show a rate below 1 percent with 95 percent confidence, n = ln(0.05) / ln(0.99) = 298.1, so you need <b>299 passes with no failures</b>. Ten good cars prove very little about a 1 percent fault. A trigger that forces the fault every time is far stronger: show that the old software fails and the new software passes under the same trigger.</p>
+
+<h3>9. Review checklist</h3>
+<ul>
+  <li>Does every high-severity chain have a prevention control, not only a test?</li>
+  <li>Does each detection control name a real test, with its limits and sample size?</li>
+  <li>Are interfaces covered: low voltage, lost ground, missing or stale messages, reset during a write?</li>
+  <li>Are redundant channels checked for shared supply, ground, connector and software?</li>
+  <li>When shared software changes or fails, can you list every vehicle that uses it?</li>
+  <li>Was the FMEA updated after the last field problem, and did the lesson reach sister programs?</li>
+</ul>
+
+<div class="quiz" data-a="2">
+  <div class="q">Two FMEA lines both have an RPN of 80. One has severity 10 and the other severity 4. What should the team do?</div>
+  <button class="opt">Treat them equally, because the RPN is equal</button>
+  <button class="opt">Ignore both, because 80 is below 100</button>
+  <button class="opt">Look at the severity 10 line first and assess it with the Action Priority table</button>
+  <button class="opt">Average the two severities</button>
+  <div class="exp">RPN multiplies ranks and can hide a dangerous effect behind low occurrence or detection values. Action Priority considers the three ratings together.</div>
+</div>
+
+<div class="quiz" data-a="1">
+  <div class="q">A team finds that a solder crack caused a module failure and changes the solder profile. What is still missing from D4?</div>
+  <button class="opt">A higher RPN</button>
+  <button class="opt">The escape point: which check should have caught the crack, and why it did not</button>
+  <button class="opt">The name of the operator</button>
+  <button class="opt">A new part number for the housing</button>
+  <div class="exp">D4 needs both the root cause and the escape point. Without the second, another defect can pass through the same gap.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-19. Case facts are from the NHTSA Part 573 reports for <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V728-4779.pdf" target="_blank">26V728</a> and <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V160-3144.pdf" target="_blank">26V160</a>; the engineering points are commentary, not statements by Hyundai. Method summaries draw on secondary sources: <a href="https://umbrex.com/resources/frameworks/automotive-mobility-frameworks/aiag-vda-seven-step-fmea/" target="_blank">Umbrex on the seven steps</a>, a <a href="https://www.slideshare.net/RanjeetDongre1/scac2019fmeahandbooksgfinal13sept2019pdf" target="_blank">2019 AIAG and VDA handbook presentation</a>, a <a href="https://www.slideshare.net/slideshow/the-first-edition-of-the-aiag-vda-fmea-pptx-8e6a/280314522" target="_blank">slide summary of the AP levels</a> and a <a href="https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving" target="_blank">public 8D summary</a>. Confirm rating tables in the handbook itself. Ratings, probabilities and the window example are illustrative. Forms, rating rules and release gates vary by company, program and market.</div>
 `});
 </script>
 <script id="boot-script">
