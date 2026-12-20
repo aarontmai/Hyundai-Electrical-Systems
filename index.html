@@ -354,6 +354,16 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-20 · run 89</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('network-dtcs')">Network DTCs (U-Codes): Lost Communication, Invalid Data, Bus-Off &amp; Finding the Module That Is Really at Fault</a> (Part XII, Ch.138). It includes a code-family table, a failure type table, the path from timeout to stored DTC, a witness matrix with a split-bus diagram, a resistance table, two worked examples (a dropout that stores no code, an extra load on the bus), a seven-step routine, a design checklist and two quizzes. The CAN arbitration and DTC catalog chapters now link to it.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. The planned owner letter date for 26V692 and 26V693 (December 19) has passed; mailing was not confirmed. Still current: 26V664 (Genesis and G80 power seat switch fire risk; park outside, remedy pending). Sources: <a href="https://www.arfc.org/recalls/vehicles/26V693000" target="_blank">26V693 summary</a>; <a href="https://hyundaihq.com/2026/12/2015-2020-genesis-g80-and-hyundai-genesis-recalled-over-fire-risk/" target="_blank">HyundaiHQ</a>.</li>
+  <li><b>Engineering leadership:</b> on December 17, Hyundai Motor Group named Dr. Ingo Albers as Managing Director of the Hyundai Motor Europe Technical Center, effective January 1, 2027. Dr. Albers was previously a Vice President of R&amp;D at Porsche, responsible for chassis, electric drivetrain and ADAS. Source: <a href="https://www.hyundai.com/worldwide/en/newsroom/detail/0000001321" target="_blank">Hyundai newsroom</a>.</li>
+  <li><b>Vehicle software supplier:</b> Hyundai AutoEver, whose portfolio includes vehicle software and OTA solutions, has a new CEO, Shin Gye-young, previously a Samsung SDS vice president. The appointment was reported on December 17. Source: <a href="https://ad-hoc-news.de/boerse/news/nebenwerte/hyundai-autoever-stock-gets-new-ceo-from-samsung-sds/70684326" target="_blank">Ad hoc news, citing Chosun Biz</a>.</li>
+  <li><b>SDV / OTA:</b> no newly dated Pleos Connect or OTA release found.</li>
+  <li><b>Glossary:</b> added Lost-communication DTC, Invalid-data DTC, Message timeout, Substitute value, Fault qualification, Witness matrix, Bus stub.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-19 · run 88</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('fmea-root-cause')">FMEA, Fault Trees &amp; Root-Cause Analysis: Finding Failures Before Launch and Explaining Them After</a> (Part IX, Ch.137). It includes a method comparison, the seven FMEA steps on a power window, a fault-tree diagram, an 8D table, three worked examples (RPN against Action Priority, shared-cause failure, catching a rare timing fault), two Hyundai recall case studies, a sample-size calculation and two quizzes. The functional safety, V-model and non-volatile memory chapters now link to it.</li>
@@ -1442,7 +1452,7 @@ ${TOOLS.canDecoder()}
   <li><b>Bus-off</b> — TEC &gt; 255; the node removes itself entirely. It rejoins only after a controller reset or 128 occurrences of 11 recessive bits.</li>
 </ul>
 
-<div class="callout warn"><span class="lbl">This is what a U-code often means</span>A Hyundai <code>U</code> DTC like "U0100 Lost Communication with ECM" or a "bus-off" code usually means a node went bus-off or a message stopped arriving. The trap: <b>the DTC is stored by the victims, not the culprit.</b> If the gateway/IGPM loses power or a wire shorts, dozens of modules each log "lost comms with X." Find the <b>single root</b> (unpowered node, shorted pair, one bus-off ECU) rather than chasing every U-code.</div>
+<div class="callout warn"><span class="lbl">This is what a U-code often means</span>A Hyundai <code>U</code> DTC like "U0100 Lost Communication with ECM" or a "bus-off" code usually means a node went bus-off or a message stopped arriving. The trap: <b>the DTC is stored by the victims, not the culprit.</b> If the gateway/IGPM loses power or a wire shorts, dozens of modules each log "lost comms with X." Find the <b>single root</b> (unpowered node, shorted pair, one bus-off ECU) rather than chasing every U-code. The <a onclick="show('network-dtcs')">network DTC chapter</a> gives a full method.</div>
 
 <h3>5.5 A structured bus-fault method</h3>
 <ol>
@@ -2669,7 +2679,7 @@ ${TOOLS.dtcDecoder()}
   <tr><td><code>Cxxxx</code></td><td>Chassis (ABS/ESC/EPS/steering-angle)</td><td>Often needs sensor init/calibration after service</td></tr>
   <tr><td><code>Pxxxx</code></td><td>Powertrain / EV drivetrain</td><td>Coordinate with powertrain; may still set body victims via low voltage</td></tr>
 </table>
-<p><b>Exact codes vary by model</b> — always confirm the definition and the diagnostic tree in GDS for the specific VIN. Treat any code list as a map, not gospel.</p>
+<p><b>Exact codes vary by model</b> — always confirm the definition and the diagnostic tree in GDS for the specific VIN. Treat any code list as a map, not gospel. For U-codes, see the <a onclick="show('network-dtcs')">network DTC chapter</a>.</p>
 
 <h3>31.3 The troubleshooting method (memorize this)</h3>
 <ol>
@@ -2967,6 +2977,13 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+  ["Lost-communication DTC","Network code stored by a receiver when an expected message from the named module stops arriving."],
+  ["Invalid-data DTC","Network code stored when a message arrives but its content is marked invalid or fails a check. The named module is still transmitting."],
+  ["Message timeout","Time without a valid frame after which a receiver treats the message as lost, usually several message cycles."],
+  ["Substitute value","Safe default that a receiver uses in place of a signal that is missing or invalid."],
+  ["Fault qualification","Time or count for which a fault must persist before a DTC is stored. Also called debouncing."],
+  ["Witness matrix","Table showing which modules report which other modules as missing, used to locate a network fault."],
+  ["Bus stub","Short branch that connects one node to the main CAN trunk."],
   ["Secure gateway (SGW)","Central gateway function that limits which testers may send active diagnostic requests into the vehicle networks."],
   ["UDS Authentication (0x29)","Service added in ISO 14229-1:2020 that lets a tester prove its identity with certificates or a challenge and response."],
   ["APCE","Authentication with PKI Certificate Exchange: the UDS 0x29 method in which the tester sends a certificate and then proves it holds the private key."],
@@ -12605,6 +12622,144 @@ These timings are invented for illustration and are not from the filing. A unit 
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-19. Case facts are from the NHTSA Part 573 reports for <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V728-4779.pdf" target="_blank">26V728</a> and <a href="https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V160-3144.pdf" target="_blank">26V160</a>; the engineering points are commentary, not statements by Hyundai. Method summaries draw on secondary sources: <a href="https://umbrex.com/resources/frameworks/automotive-mobility-frameworks/aiag-vda-seven-step-fmea/" target="_blank">Umbrex on the seven steps</a>, a <a href="https://www.slideshare.net/RanjeetDongre1/scac2019fmeahandbooksgfinal13sept2019pdf" target="_blank">2019 AIAG and VDA handbook presentation</a>, a <a href="https://www.slideshare.net/slideshow/the-first-edition-of-the-aiag-vda-fmea-pptx-8e6a/280314522" target="_blank">slide summary of the AP levels</a> and a <a href="https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving" target="_blank">public 8D summary</a>. Confirm rating tables in the handbook itself. Ratings, probabilities and the window example are illustrative. Forms, rating rules and release gates vary by company, program and market.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"network-dtcs", num:"138", title:"Network DTCs (U-Codes) — Lost Communication, Invalid Data, Bus-Off &amp; Finding the Module That Is Really at Fault", mins:13, tag:"Diagnostics · Networking", html:`
+<p>A network code is a witness statement. The module that stores it is usually the one still working well enough to notice that something is missing. This chapter shows how to combine several statements, find the node or wire they point to, and prove it with a few measurements before any part is ordered.</p>
+<p>It builds on <a onclick="show('can-arb')">CAN errors and fault confinement</a> and <a onclick="show('uds-read-dtc-info')">ReadDTCInformation</a>. Code definitions, bus layouts and terminator locations vary by platform, model year and market, so confirm them in GDS and the wiring diagram for the VIN.</p>
+
+<h3>1. Three families that need different thinking</h3>
+<table>
+<tr><th>Family</th><th>Generic examples</th><th>What the reporting module saw</th><th>Look first at</th></tr>
+<tr><td>Bus fault</td><td>U0001 high-speed CAN bus; U0073 control module communication bus off</td><td>The bus itself could not be used, or its own controller went bus-off</td><td>Shorts, opens, termination, and the reporting module itself</td></tr>
+<tr><td>Lost communication</td><td>U0100 ECM/PCM; U0101 TCM; U0121 ABS; U0126 steering angle sensor; U0140 body control module; U0151 restraints; U0155 cluster</td><td>An expected message stopped arriving</td><td>The <b>named</b> module: its power, ground and bus connection, and the gateway route</td></tr>
+<tr><td>Invalid data</td><td>U0401 engine control module; U0415 ABS; U0422 body control module</td><td>The message arrived, but its content was flagged or failed a check</td><td>DTCs stored <b>inside the named module</b>, then software and variant coding</td></tr>
+</table>
+<p>The difference between the last two matters most. With invalid data the named module is powered, connected and transmitting, so checking its fuse is usually wasted time. Often it is honestly reporting that one of its own sensors has failed.</p>
+<p>Where the module reports three-byte DTCs, the failure type byte refines the picture. Typical SAE J2012-DA meanings are listed below; check the current edition and the module specification.</p>
+<table>
+<tr><th>FTB</th><th>Meaning</th><th>Practical reading</th></tr>
+<tr><td>0x81</td><td>Invalid serial data received</td><td>Message present, content not usable</td></tr>
+<tr><td>0x82</td><td>Alive or sequence counter incorrect</td><td>Sender frozen, frames lost, or a gateway repeating old data</td></tr>
+<tr><td>0x83</td><td>Signal protection calculation incorrect</td><td>Checksum mismatch; suspect mismatched software versions</td></tr>
+<tr><td>0x86</td><td>Signal invalid</td><td>The sender marked its own value as invalid</td></tr>
+<tr><td>0x87</td><td>Missing message</td><td>Timeout: no frame within the allowed time</td></tr>
+<tr><td>0x88</td><td>Bus off</td><td>The controller left the bus after too many transmit errors</td></tr>
+</table>
+
+<h3>2. How a timeout becomes a DTC</h3>
+<p>A receiver does not store a code at the first missing frame. The usual chain is:</p>
+<ol>
+  <li><b>Monitor enabled.</b> Supply voltage is in range, the ignition state is correct, and a start-up delay has passed. Good designs block timeout monitoring during cranking and low voltage.</li>
+  <li><b>Timeout.</b> No valid frame arrives for several cycle times.</li>
+  <li><b>Substitute value.</b> The receiver changes to a safe default, so the function degrades.</li>
+  <li><b>Qualification.</b> The fault must last for a set time, or be counted several times.</li>
+  <li><b>Storage.</b> The DTC is stored with its status byte and snapshot.</li>
+</ol>
+<div class="callout example"><span class="lbl">Worked example: a real complaint with no DTC</span>
+Illustrative values. A message has a 20 ms cycle. Timeout is 10 missed cycles, and qualification takes a further 500 ms.<br>
+<b>Timeout:</b> 10 x 20 ms = <b>200 ms</b>. <b>DTC stored:</b> 200 + 500 = <b>700 ms</b> of silence.<br>
+<b>150 ms dropout:</b> no effect and no code.<br>
+<b>300 ms dropout:</b> the function changes to its default and the driver notices, but <b>no code is stored</b>.<br>
+<b>800 ms dropout:</b> the function degrades and the code is stored.<br>
+<b>Lesson:</b> a clean scan does not rule out a network dropout. For an intermittent complaint, log the bus and look for gaps longer than the timeout.</div>
+
+<h3>3. Build a witness matrix</h3>
+<p>List each module that answers the tester, and write down which modules it says are missing. The pattern usually shows the fault area before you touch the car.</p>
+<div class="diagwrap"><svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="30" y="30" width="110" height="46" rx="6"/>
+<rect x="190" y="30" width="110" height="46" rx="6"/>
+<rect x="380" y="30" width="110" height="46" rx="6"/>
+<rect x="540" y="30" width="110" height="46" rx="6"/>
+<path d="M85 76 V130 M245 76 V130 M435 76 V130 M595 76 V130"/>
+<path d="M85 130 H325 M355 130 H595"/>
+<path d="M330 120 L350 140 M350 120 L330 140" stroke="#ff6b6b" stroke-width="3"/>
+<path d="M165 130 V165"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="85" y="50">Node A</text><text x="85" y="67" font-size="11">120 Ω inside</text>
+<text x="245" y="58">Node B</text>
+<text x="435" y="58">Node C</text>
+<text x="595" y="50">Node D</text><text x="595" y="67" font-size="11">120 Ω inside</text>
+<text x="340" y="108" font-size="11">open trunk</text>
+<text x="165" y="182" font-size="11">Measuring point: 120 Ω</text>
+<text x="165" y="200" font-size="11">A and B both report C and D missing</text>
+<text x="500" y="182" font-size="11">C and D both report A and B missing</text>
+</g>
+</svg></div>
+<table>
+<tr><th>Pattern</th><th>Most likely area</th><th>First check</th></tr>
+<tr><td>Everyone reports one module; that module does not answer</td><td>Its power, ground, stub wiring, or the module itself</td><td>Supply and ground at its connector, under load</td></tr>
+<tr><td>Everyone reports one module; that module answers and reports everyone else</td><td>It can be reached by another route, but its connection to this bus has failed</td><td>CAN pins and stub for this bus</td></tr>
+<tr><td>Two groups, each reporting the other</td><td>Open trunk between the groups</td><td>Resistance from the diagnostic side, then the joint between the groups</td></tr>
+<tr><td>Only modules on other buses report it; its own neighbors do not</td><td>Gateway routing, gateway coding, or the other bus segment</td><td>Gateway DTCs, variant coding and software level</td></tr>
+<tr><td>One module reports everyone; nobody reports it</td><td>Often its receive path, its wake-up timing, or old history</td><td>Status byte and snapshot: is the fault present now?</td></tr>
+<tr><td>Nothing on one bus answers</td><td>Short on that bus, gateway fault, or shared supply</td><td>Bus voltages, then resistance</td></tr>
+<tr><td>Many codes across several buses at the same time</td><td>Low voltage or a shared ground</td><td>12 V battery, charging and <a onclick="show('ground-distribution')">ground points</a></td></tr>
+</table>
+<div class="callout warn"><span class="lbl">Not every missing module is a fault</span>A receiver can only miss a module it was told to expect. If a replacement module is coded for an option the car does not have, it can report that option as lost for ever. Check variant coding before searching for a module that was never fitted.</div>
+
+<h3>4. Measurements that separate the causes</h3>
+<p>Measure resistance with the ignition off, the 12 V battery disconnected and the modules asleep. A live bus gives false readings. These values assume a classic two-terminator high-speed CAN bus. Some diagnostic connectors reach only the gateway, so a good reading there may say nothing about the bus behind it.</p>
+<table>
+<tr><th>CAN-H to CAN-L</th><th>Meaning</th></tr>
+<tr><td>About 60 Ω</td><td>Both terminators are connected. It does <b>not</b> prove that every module is powered or that every stub is good</td></tr>
+<tr><td>About 120 Ω</td><td>One terminator is missing, or the trunk is open</td></tr>
+<tr><td>About 40 Ω</td><td>A third 120 Ω terminator is present, for example from a wrong module variant</td></tr>
+<tr><td>Near 0 Ω</td><td>CAN-H is shorted to CAN-L</td></tr>
+<tr><td>Open circuit</td><td>The measuring point is cut off from both terminators</td></tr>
+</table>
+<div class="callout example"><span class="lbl">Worked example: what is the extra load?</span>
+A healthy bus should read 60 Ω. This one reads <b>45 Ω</b>.<br>
+<b>Extra parallel resistance:</b> (60 x 45) / (60 - 45) = 2700 / 15 = <b>180 Ω</b>.<br>
+<b>Compare:</b> a third terminator would be (60 x 40) / (60 - 40) = <b>120 Ω</b>, giving a 40 Ω reading.<br>
+<b>Conclusion:</b> 180 Ω does not match a terminator. Suspect a leakage path, such as a wet connector or a damaged transceiver. Disconnect sections one at a time; the reading jumps back to 60 Ω when the faulty section is removed. Remember that unplugging a <b>terminating</b> module changes the reading to 120 Ω by itself.</div>
+<p>With the bus active, a typical CAN-H signal moves between about 2.5 and 3.5 V, and CAN-L between about 2.5 and 1.5 V. A multimeter only shows an average, so use a <a onclick="show('scope-diagnostics')">scope</a> when the waveform matters.</p>
+<div class="callout"><span class="lbl">Cross-brand reference</span>We did not find a public Hyundai bulletin that covers general CAN diagnosis. A Nissan bulletin, <a href="https://static.nhtsa.gov/odi/tsbs/2022/MC-10208946-0001.pdf" target="_blank">NTB10-066B</a>, gives similar figures: 60 ohms normal at the diagnostic connector, 120 ohms for an open harness and below 1 ohm for a short between the two wires. It also warns that low battery voltage, incorrect configuration and wrong part numbers can set CAN codes. Its procedure and connector pins apply to the listed Nissan vehicles, not to Hyundai models.</div>
+
+<h3>5. A seven-step routine</h3>
+<ol>
+  <li><b>Save everything first.</b> Run a full scan with status bytes and snapshots. Clearing codes destroys the matrix.</li>
+  <li><b>Check the 12 V supply.</b> Repair low voltage before reading anything else into the codes.</li>
+  <li><b>Separate present from past.</b> Work on faults that are failing now.</li>
+  <li><b>Draw the matrix</b> and mark each module on the correct bus from the wiring diagram.</li>
+  <li><b>Choose one suspect area</b> and check power, ground and bus pins at that connector. Look for pushed-back or spread terminals.</li>
+  <li><b>Prove it.</b> Make the fault appear and disappear by disconnecting, bypassing or moving the suspect part.</li>
+  <li><b>Repair, clear, cycle the ignition and let the bus sleep.</b> Wake the car and scan again. Some faults appear only at wake-up.</li>
+</ol>
+
+<h3>6. Design review: make the codes useful</h3>
+<ul>
+  <li>Is timeout monitoring blocked during cranking, low voltage, wake-up and <a onclick="show('ecu-reprogramming')">reprogramming</a>?</li>
+  <li>Is the timeout several times the message cycle, and still short enough for the function that uses the signal?</li>
+  <li>Does each timeout have a defined substitute value, and has the resulting vehicle behavior been tested?</li>
+  <li>Are missing message, bad counter, bad checksum and invalid signal reported separately?</li>
+  <li>Does the snapshot include supply voltage, ignition state and time since wake-up?</li>
+  <li>Does the gateway tell receivers when a source is lost, instead of repeating the last value?</li>
+  <li>Was each module unplugged in turn on the bench, and did the resulting matrix match the design?</li>
+</ul>
+
+<div class="quiz" data-a="2">
+  <div class="q">The bus reads 60 Ω with the battery disconnected, but every module reports lost communication with one door module. What does the 60 Ω reading prove?</div>
+  <button class="opt">The door module has power</button>
+  <button class="opt">The stub to the door module is good</button>
+  <button class="opt">Both terminators are connected at the measuring point, and no more than that</button>
+  <button class="opt">The door module must be replaced</button>
+  <div class="exp">A node that is not a terminator adds almost nothing to the resistance reading. Its supply, ground or stub can be open while the bus still measures 60 ohms.</div>
+</div>
+
+<div class="quiz" data-a="1">
+  <div class="q">The cluster stores U0415, invalid data received from the ABS module. What is the best next step?</div>
+  <button class="opt">Replace the cluster</button>
+  <button class="opt">Read the DTCs inside the ABS module</button>
+  <button class="opt">Check the ABS main fuse first</button>
+  <button class="opt">Add a terminating resistor</button>
+  <div class="exp">Invalid data means the message is arriving, so the ABS module is powered and transmitting. It is probably marking a value as invalid because of its own fault, such as a wheel-speed sensor.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-20. Lost-communication and bus code names follow a <a href="https://www.hella.com/hotsecdocs/OBDII/dtc_db/codelists/en_u-codes.htm" target="_blank">public HELLA U-code list</a>. The failure type table is a summary from general knowledge of <a href="https://saemobilus.sae.org/standards/j2012da_202510-digital-annex-diagnostic-trouble-code-definitions-failure-type-byte-definitions" target="_blank">SAE J2012-DA</a>, which is a paid document and was not read for this update. Timings and node layouts are illustrative. Manufacturer-specific U1xxx codes have their own definitions; use GDS.</div>
 `});
 </script>
 <script id="boot-script">
