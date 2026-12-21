@@ -354,6 +354,14 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-21 · run 90</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('uds-io-control')">UDS InputOutputControlByIdentifier (Service 0x2F): Actuator Overrides, Control Masks, Enable Conditions &amp; Returning Control Safely</a> (Part XII, Ch.139). It includes a 0x2F and 0x31 comparison, the request layout and IOCP table, an override diagram, an enable condition and NRC table, the rules for returning control, three worked examples (one lamp with a control mask, a correct refusal at low voltage, measuring current during an override), an interface checklist and two quizzes.</li>
+  <li><b>Recall check:</b> no new Hyundai, Kia or Genesis US campaigns found since the last run. The latest is still 26V766 (2026 GV80 upper ball joint, owner notification by January 18, 2027). Sources: <a href="https://gcn.com/genesis-recalls-gv80-ball-joint/23698/" target="_blank">GCN</a>; <a href="https://cardog.app/us/tools/recalls/Hyundai" target="_blank">Cardog recall list</a>.</li>
+  <li><b>Charging and SDV news:</b> nothing new since the December 16 charger plan (already logged). The most recent Pleos Connect OTA release found is still the October Grandeur update. Source: <a href="https://en.sedaily.com/economy/2026/12/16/hyundai-motor-group-to-expand-ev-chargers-to-250000-by-2035" target="_blank">Seoul Economic Daily</a>.</li>
+  <li><b>Glossary:</b> added IOCP, returnControlToECU, shortTermAdjustment, freezeCurrentState, controlEnableMask, Enable condition, S3 timer.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-20 · run 89</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('network-dtcs')">Network DTCs (U-Codes): Lost Communication, Invalid Data, Bus-Off &amp; Finding the Module That Is Really at Fault</a> (Part XII, Ch.138). It includes a code-family table, a failure type table, the path from timeout to stored DTC, a witness matrix with a split-bus diagram, a resistance table, two worked examples (a dropout that stores no code, an extra load on the bus), a seven-step routine, a design checklist and two quizzes. The CAN arbitration and DTC catalog chapters now link to it.</li>
@@ -2977,6 +2985,13 @@ candump vcan0        # watch them</code></pre></li>
 `});
 
 var GLOSS = [
+  ["IOCP","InputOutputControlParameter. The byte in a UDS 0x2F request that selects return control, reset to default, freeze or short-term adjustment."],
+  ["returnControlToECU","UDS 0x2F control parameter 0x00. Ends a tester override so the application owns the output again."],
+  ["shortTermAdjustment","UDS 0x2F control parameter 0x03. Applies the tester value that follows the parameter byte to the signal."],
+  ["freezeCurrentState","UDS 0x2F control parameter 0x02. Holds a signal at its present value while the tester keeps control."],
+  ["controlEnableMask","Optional bit mask in a 0x2F request that selects which signals inside a packed DID are overridden."],
+  ["Enable condition","Vehicle state an ECU checks before allowing a test or override, such as zero speed, gear in P or supply voltage in range."],
+  ["S3 timer","Session timer in UDS. If no request or TesterPresent arrives in time, typically about 5 s, the ECU returns to the default session and ends overrides."],
   ["Lost-communication DTC","Network code stored by a receiver when an expected message from the named module stops arriving."],
   ["Invalid-data DTC","Network code stored when a message arrives but its content is marked invalid or fails a check. The named module is still transmitting."],
   ["Message timeout","Time without a valid frame after which a receiver treats the message as lost, usually several message cycles."],
@@ -7013,6 +7028,8 @@ ${TOOLS.dtcDecoder()}
 `});
 chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"uds-routine-control", num:"82", title:"UDS RoutineControl (Service 0x31) — Actuator Tests, Component Registration &amp; Security-Gated Adjustment Routines", mins:13, tag:"Diagnostics / UDS", html:`
 <p>ReadDataByIdentifier and WriteDataByIdentifier move data in and out of an ECU, but neither service can command a physical action or run a self-check. That job belongs to UDS service 0x31, RoutineControl — the service a scan tool quietly invokes every time a technician runs an actuator self-test, registers a new component, or waits through the steps a flash-reprogramming session runs behind the scenes. RoutineControl is simple in structure and easy to misuse, so understanding its three sub-functions and its heavy reliance on Security Access explains both why some tests run instantly from a menu and why a tool that skips a step gets a negative response instead of a running test.</p>
+
+<div class="callout tip"><span class="lbl">Related service</span>Some actuation tests instead take direct control of one output with InputOutputControlByIdentifier. See <a onclick="show('uds-io-control')">UDS service 0x2F</a> for how the two differ.</div>
 
 <h3>Three sub-functions, one routine identifier</h3>
 <p>Every RoutineControl request carries two things: a one-byte sub-function that says what to do, and a two-byte Routine Identifier (RID) that says which routine to do it to. The sub-function is always one of three values, and a scan tool session with any routine follows the same shape regardless of what the routine actually does underneath.</p>
@@ -12760,6 +12777,132 @@ A healthy bus should read 60 Ω. This one reads <b>45 Ω</b>.<br>
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-20. Lost-communication and bus code names follow a <a href="https://www.hella.com/hotsecdocs/OBDII/dtc_db/codelists/en_u-codes.htm" target="_blank">public HELLA U-code list</a>. The failure type table is a summary from general knowledge of <a href="https://saemobilus.sae.org/standards/j2012da_202510-digital-annex-diagnostic-trouble-code-definitions-failure-type-byte-definitions" target="_blank">SAE J2012-DA</a>, which is a paid document and was not read for this update. Timings and node layouts are illustrative. Manufacturer-specific U1xxx codes have their own definitions; use GDS.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"uds-io-control", num:"139", title:"UDS InputOutputControlByIdentifier (Service 0x2F) — Actuator Overrides, Control Masks, Enable Conditions &amp; Returning Control Safely", mins:12, tag:"Diagnostics / UDS", html:`
+<p>When a technician presses a button in the scan tool that says "Actuation Test" and a door lock clicks, a lamp lights or a blower spins up, the tool is usually doing one of two things. It is either starting a pre-built routine with <a onclick="show('uds-routine-control')">RoutineControl (0x31)</a>, or it is taking direct control of one output with <b>InputOutputControlByIdentifier, service 0x2F</b>. This chapter covers the second: how the request is built, why the ECU often refuses, and how the ECU must get its output back when the tester stops.</p>
+<p>The service is defined in ISO 14229-1. Which outputs a module exposes, the data identifiers it uses and the conditions it checks all vary by platform, model year and market. Every identifier below is <b>illustrative</b>. Use GDS and the module specification for real values.</p>
+
+<h3>1. What 0x2F is for</h3>
+<p>Normally the application software decides the state of every output. Service 0x2F lets a tester temporarily override that decision for one signal, identified by a data identifier (DID). The override can be an output (a relay, a lamp driver, a motor) or, less often, an input value that the application should see in place of the real sensor reading.</p>
+<table>
+<tr><th></th><th>0x2F InputOutputControlByIdentifier</th><th>0x31 RoutineControl</th></tr>
+<tr><td>What it controls</td><td>One signal or a group of signals in a DID</td><td>A sequence the ECU runs by itself</td></tr>
+<tr><td>Who owns the timing</td><td>The tester: the output stays as set until control is returned</td><td>The ECU: it runs the steps and reports a result</td></tr>
+<tr><td>Typical use</td><td>Turn on one lamp, pulse one lock motor, set the blower to 50 %</td><td>Self-test of all outputs, sensor learning, component registration</td></tr>
+<tr><td>Result</td><td>The present control state, echoed back</td><td>A pass/fail or measured result from requestRoutineResults</td></tr>
+<tr><td>Main risk</td><td>Leaving an output overridden after the tester has gone</td><td>Running a routine under the wrong conditions</td></tr>
+</table>
+
+<h3>2. Request and response layout</h3>
+<table>
+<tr><th>Byte</th><th>Field</th><th>Notes</th></tr>
+<tr><td>1</td><td>SID 0x2F</td><td>Positive response SID is 0x6F</td></tr>
+<tr><td>2–3</td><td>dataIdentifier</td><td>Which signal or signal group to control</td></tr>
+<tr><td>4</td><td>inputOutputControlParameter (IOCP)</td><td>What kind of control, see the next table. Some DIDs omit this byte and put the control state straight after the DID, as allowed by ISO 14229-1</td></tr>
+<tr><td>5…</td><td>controlState</td><td>Only for shortTermAdjustment: the value to apply</td></tr>
+<tr><td>…</td><td>controlEnableMask</td><td>Optional: one bit per signal inside a packed DID, so only selected signals are overridden</td></tr>
+</table>
+<table>
+<tr><th>IOCP</th><th>Name</th><th>Effect</th></tr>
+<tr><td>0x00</td><td>returnControlToECU</td><td>Stop overriding; the application takes the output back</td></tr>
+<tr><td>0x01</td><td>resetToDefault</td><td>Drive the signal to its defined default value, still under tester control</td></tr>
+<tr><td>0x02</td><td>freezeCurrentState</td><td>Hold the signal at its present value</td></tr>
+<tr><td>0x03</td><td>shortTermAdjustment</td><td>Apply the controlState value that follows</td></tr>
+</table>
+<p>The positive response repeats the DID and the IOCP, followed by <b>controlStatusRecord</b>: the state the output is now in, as the ECU sees it. A good tool shows this value instead of assuming the command worked.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="20" y="30" width="130" height="50" rx="6"/>
+<rect x="200" y="30" width="130" height="50" rx="6"/>
+<rect x="380" y="30" width="130" height="50" rx="6"/>
+<rect x="560" y="30" width="100" height="50" rx="6"/>
+<path d="M150 55 H200 M330 55 H380 M510 55 H560"/>
+<path d="M265 80 V140 H445 V80" stroke-dasharray="5 4"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="85" y="52">Application</text><text x="85" y="68" font-size="11">wants OFF</text>
+<text x="265" y="52">Override switch</text><text x="265" y="68" font-size="11">0x2F active?</text>
+<text x="445" y="52">Output driver</text><text x="445" y="68" font-size="11">diagnostics on</text>
+<text x="610" y="52">Load</text><text x="610" y="68" font-size="11">lamp / motor</text>
+<text x="355" y="160" font-size="11">Tester value replaces the application value until returnControlToECU,</text>
+<text x="355" y="176" font-size="11">session timeout, ignition off or a failed enable condition</text>
+</g>
+</svg></div>
+
+<h3>3. Session, security and enable conditions</h3>
+<p>Most modules accept 0x2F only in the extended diagnostic session (0x10 0x03). Some outputs also need <a onclick="show('diag-access-control')">SecurityAccess or Authentication</a>. Then the ECU checks its own <b>enable conditions</b>, which protect people and hardware.</p>
+<table>
+<tr><th>Typical condition</th><th>Why</th><th>NRC if it fails</th></tr>
+<tr><td>Vehicle speed = 0</td><td>No wiper, lock or lamp override while driving</td><td>0x22 conditionsNotCorrect (some ECUs use 0x88 vehicleSpeedTooHigh)</td></tr>
+<tr><td>Ignition ON, engine or ready state as specified</td><td>Supply stable; some loads need the engine running</td><td>0x22</td></tr>
+<tr><td>Gear in P, park brake applied</td><td>Avoid movement from chassis-related outputs</td><td>0x22</td></tr>
+<tr><td>Supply voltage in range</td><td>Motors stall at low voltage and can be misdiagnosed</td><td>0x22 (or 0x92 / 0x93 voltage too high / too low)</td></tr>
+<tr><td>No conflicting function active</td><td>For example, window anti-pinch reversal or a running wiper park cycle</td><td>0x22</td></tr>
+<tr><td>Correct session and security</td><td>Overrides are not allowed in the default session</td><td>0x7F, 0x33, 0x34</td></tr>
+<tr><td>DID or controlState value is valid</td><td>Unknown DID, or value outside the range</td><td>0x31 requestOutOfRange</td></tr>
+<tr><td>Message length is correct</td><td>Mask or state bytes missing</td><td>0x13</td></tr>
+</table>
+
+<div class="callout warn"><span class="lbl">Safety</span>An actuation test moves real hardware. Keep hands away from windows, sunroofs, tailgates, wipers and seats before you send the command. Restraint systems and other safety-critical outputs are normally not available to 0x2F at all, and that is deliberate. Do not try to work around it.</div>
+
+<h3>4. Returning control: the part that must never fail</h3>
+<p>An override that outlives the tester is a field problem: a lamp that stays on and drains the battery, or a blower that never stops. ISO 14229-1 requires that overrides end when the session returns to the default session. In practice the ECU should give control back on <b>any</b> of these events:</p>
+<ul>
+  <li>An explicit returnControlToECU (IOCP 0x00) for that DID.</li>
+  <li>A move back to the default session, including the S3 timeout (typically about 5 s without a request or TesterPresent 0x3E).</li>
+  <li>ECU reset, ignition off, or the module going to sleep. See <a onclick="show('network-management')">network management</a> and <a onclick="show('dark-current')">dark current</a>.</li>
+  <li>An enable condition that becomes false while the override is active, such as the vehicle starting to move.</li>
+</ul>
+<p>Some designs also apply a maximum on-time to each output, for example a short pulse limit on lock motors, whatever the tester sends. That protects the motor from a tool that crashes while holding the output on.</p>
+
+<h3>5. Worked examples</h3>
+<div class="callout example"><span class="lbl">Worked example 1 · Turning on one lamp</span>
+<p>Task: confirm that the left puddle lamp circuit works. The body module offers a packed DID 0xB0 0x01 (illustrative) where bit 0 is the left puddle lamp and bit 1 is the right one.</p>
+<pre><code>10 03                 -> 50 03 ...        extended session
+2F B0 01 03 01 01     -> 6F B0 01 03 01   shortTermAdjustment, state=01, mask=01
+3E 80                 (every 2 s, no response)  keep the session alive
+2F B0 01 00 01        -> 6F B0 01 00 00   returnControlToECU for bit 0</code></pre>
+<p>The mask byte 0x01 means that only the left lamp is overridden; the right lamp stays under application control. The final response shows the state 0x00, so the application has the output back and has switched it off. If the lamp did not light but the response showed 01, the command reached the driver: look at the module DTCs for an open load, then at the wiring and the bulb or LED module.</p></div>
+
+<div class="callout example"><span class="lbl">Worked example 2 · A refusal that was correct</span>
+<p>A blower actuation test returns <code>7F 2F 22</code> every time. The technician suspects the climate module. Freeze-frame data and the live data list show battery voltage at 11.4 V with the engine off. This module requires at least 12 V, a typical threshold for motor tests, so the refusal is correct. With a battery support unit connected the test passes. The lesson: before you blame the module, read NRC 0x22 as "check the enable conditions first". This also explains reports of "intermittent" test failures that depend on how long the doors have been open.</p></div>
+
+<div class="callout example"><span class="lbl">Worked example 3 · Measuring during an override</span>
+<p>A rear wiper sometimes parks in the wrong place. Instead of just watching the wiper, the engineer holds the motor on with 0x2F and records current with a <a onclick="show('scope-diagnostics')">current clamp</a>. A healthy motor shows steady commutator ripple of about 2–4 A. This one shows a step to 7 A once per sweep, which points to a binding linkage rather than a park switch fault. 0x2F gives a stable, repeatable condition for the measurement; the automatic routine would have ended after one sweep.</p></div>
+
+<h3>6. Engineering checklist for a 0x2F interface</h3>
+<ul>
+  <li>Is every DID that accepts 0x2F listed with its allowed IOCP values, value range, mask layout and enable conditions?</li>
+  <li>Does each output return to application control on session timeout, reset, ignition off, sleep and a failed enable condition? Is each case tested?</li>
+  <li>Is there a maximum on-time for motors and heaters that does not depend on the tester?</li>
+  <li>Does output fault diagnosis (open load, short) stay active during an override, so the test can show a real fault?</li>
+  <li>Is the controlStatusRecord the measured state, not just an echo of the request?</li>
+  <li>Are safety-related outputs excluded, or protected by security access and documented in the safety case (see <a onclick="show('iso26262')">ISO 26262</a>)?</li>
+  <li>Are overrides logged, so a field return can show that a tester left something active?</li>
+</ul>
+
+<div class="quiz" data-a="2">
+  <div class="q">A tool sets an output with 0x2F and then the laptop crashes. No more requests arrive. What should a correct ECU do?</div>
+  <button class="opt">Hold the output until the next ignition cycle</button>
+  <button class="opt">Hold the output until a new returnControlToECU arrives</button>
+  <button class="opt">Return control to the application when the S3 timer ends the extended session</button>
+  <button class="opt">Store a DTC and keep the output on</button>
+  <div class="exp">Leaving the non-default session ends all active 0x2F overrides. The S3 timeout, typically about 5 seconds, makes this happen when the tester disappears.</div>
+</div>
+
+<div class="quiz" data-a="1">
+  <div class="q">A packed DID holds four lamp outputs. Why send a controlEnableMask with the request?</div>
+  <button class="opt">To encrypt the request</button>
+  <button class="opt">So that only the selected lamps are overridden and the others stay under application control</button>
+  <button class="opt">To set the session timeout</button>
+  <button class="opt">It is required for returnControlToECU only</button>
+  <div class="exp">Each mask bit enables control of one signal in the DID. Signals whose bit is zero are not overridden.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-21. Service layout, IOCP values and NRC names follow ISO 14229-1 as summarised from general knowledge; the standard is a paid document and was not read for this update. All DIDs, thresholds and currents are illustrative. Hyundai GDS actuation tests may use 0x2F, 0x31 or both, depending on the module.</div>
 `});
 </script>
 <script id="boot-script">
