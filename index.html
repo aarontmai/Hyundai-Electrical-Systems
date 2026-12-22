@@ -354,6 +354,25 @@ chapter({part:"Front matter", id:"toc", num:"00", title:"How to use this handboo
 chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Changelog", mins:4, tag:"Auto-maintained", tool:true, html:`
 <p>This handbook is maintained by a daily agent that researches Hyundai/Kia/Genesis news, recalls, and technical topics and expands the content. Newest entries first. Each entry lists sources.</p>
 
+<div class="callout hy"><span class="lbl">2026-12-22 · run 91</span>
+<ul>
+  <li><b>New chapter added:</b> <a onclick="show('zonal-architecture')">Zonal Architecture &amp; Zone Controllers: Central Compute, Local I/O, Power Distribution &amp; What Changes for Body Engineers</a> (Part XIII, Ch.140). It includes a table of what Hyundai has published about its HPVC and three-zone layout, a topology diagram, a zone controller block table, a local versus central decision table, three worked examples (voltage drop to a rear load, a latency budget, one corner of the car going dead), a service comparison, a requirements checklist and two quizzes. The E/E architecture chapter now links to it. Sources: <a href="https://www.hyundai.com/worldwide/en/brand-journal/mobility-solution/sdv" target="_blank">Hyundai SDV page</a>; <a href="https://www.asiae.co.kr/en/article/2025090812261627040" target="_blank">Asia Business Daily</a>; <a href="https://en.sedaily.com/finance/2026/10/29/hyundai-motor-injects-2852-billion-won-into-42dot-for-sdv" target="_blank">Seoul Economic Daily</a>.</li>
+  <li><b>Recall check:</b> nothing newer than 26V766 (2026 GV80 upper ball joint, received November 20). This run queried the NHTSA recall database directly for 25 Hyundai, Kia and Genesis models, model years 2025 to 2027. Other models and older model years were covered by web search only. Source: <a href="https://www.nhtsa.gov/recalls" target="_blank">NHTSA</a>.</li>
+  <li><b>Earlier 2026 campaigns whose NHTSA numbers were missing from this log</b> (check any car by VIN; source: NHTSA recall records):
+    <ul>
+      <li><b>26V034</b> (Hyundai 292): 2020 to 2025 Palisade, third-row side curtain air bags may deploy improperly.</li>
+      <li><b>26V105</b> (Kia SC362): 2025 Telluride with power front seats, seat back frames may not restrain occupants in a crash.</li>
+      <li><b>26V135</b> (Kia SC364): 2027 Telluride and 2026 K4, a rear center seat belt anchor buckle may not latch.</li>
+      <li><b>26V169</b> (Hyundai 297): 2026 Palisade and Palisade Hybrid, Limited and Calligraphy. Damaged wiring inside the third-row driver-side buckle can make the cluster show a belted seat permanently. Dealers add a harness extension and replace the belt assembly. Relevant to the <a onclick="show('belt-reminder')">seat belt reminder chapter</a>.</li>
+      <li><b>26V308</b> (Hyundai 301): 2024 to 2026 Elantra Hybrid, the hybrid power control unit (HPCU) may overheat; fixed by a software update.</li>
+      <li><b>26V314</b> (Hyundai 303): 2025 Ioniq 5 and 2026 Ioniq 9, rear suspension fasteners may loosen.</li>
+      <li><b>26V356</b> (Kia SC372): 2027 Telluride and Telluride Hybrid, the driver seat belt retractor may lock and not extend.</li>
+    </ul></li>
+  <li><b>Correction:</b> two older entries gave the Genesis fuel-pipe recall as 034G. NHTSA lists it as 033G (26V229). 034G is 26V493, the loose ignition coil ground bolt on the 2027 G80. Both entries are fixed.</li>
+  <li><b>Kia at CES 2027:</b> a December 20 report says Kia will present its PBV plans on January 5, 2027 in Las Vegas, with four PBV concepts and a body-swap station. It also says the PV7 van will have Pleos Connect as standard, an 800V system, a 22 kW AC port at front and rear and V2L up to 9.2 kW, with orders in Korea and Europe planned for April 2027 and production for June. This is a secondary report; confirm against Kia material. Source: <a href="https://finance.biggo.com/news/52a84c9f-8523-44a2-a273-5104a72d8374" target="_blank">BigGo Finance</a>.</li>
+  <li><b>Glossary:</b> added Zone controller, HPVC, Backbone network, 10BASE-T1S, PLCA, Feeder.</li>
+</ul></div>
+
 <div class="callout hy"><span class="lbl">2026-12-21 · run 90</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('uds-io-control')">UDS InputOutputControlByIdentifier (Service 0x2F): Actuator Overrides, Control Masks, Enable Conditions &amp; Returning Control Safely</a> (Part XII, Ch.139). It includes a 0x2F and 0x31 comparison, the request layout and IOCP table, an override diagram, an enable condition and NRC table, the rules for returning control, three worked examples (one lamp with a control mask, a correct refusal at low voltage, measuring current during an override), an interface checklist and two quizzes.</li>
@@ -827,7 +846,7 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
 <div class="callout hy"><span class="lbl">2026-09-27 · run 31</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('carplay-android-auto')">Smartphone Connectivity — Wired &amp; Wireless CarPlay/Android Auto, USB Media &amp; the Head-Unit Multiplexer</a> (Part XV, Ch.84): the head unit treated as a compositor running two experiences on one screen, the native ccNC/ccOS/AVN environment and a projected phone session, and a resource table of which side owns the display, audio, voice assistant and steering-wheel buttons in each mode; the wired transport layer, where CarPlay tunnels Apple iAP2 and Android Auto historically used the Android Open Accessory Protocol, in both cases carrying an H.264 video stream one way and touch/button events the other while the phone does essentially all of the rendering; the wireless transport as two separate radios rather than one, a Bluetooth pairing/credential handshake followed by a separate, higher-bandwidth Wi-Fi Direct or SoftAP link for the actual video and audio, and why that split gives a clean diagnostic separation between a pairing failure and a bulk-channel dropout; the USB hardware reality that not every port on the dash is data-capable, with rear-seat and some secondary ports wired charge-only so a phone charges but never starts a wired session there; a worked case of wireless Android Auto dropping every few minutes traced to 2.4&nbsp;GHz interference from an aftermarket dashcam and a phone hotspot rather than any head-unit fault; and a symptom table separating a USB-port problem, a single-ecosystem software fault, a Bluetooth pairing failure and Wi-Fi/SoftAP interference. Ties into the infotainment chapter (Ch.18), the TCU/CCU and Bluelink chapters (Ch.16-17), antenna systems (Ch.70), cybersecurity (Ch.20) and automotive Ethernet/SOME-IP service design (Ch.48).</li>
-  <li><b>Industry update — Hyundai Sonata and Kia K5 fuel-tank purge-valve recall surfaces in current coverage (NHTSA campaigns tied to Hyundai recall 286 / Kia recall SC356):</b> current recall coverage highlights a campaign, originally filed in November 2025, in which roughly 85,000 model-year 2020-2023 Hyundai Sonata and 250,500 model-year 2021-2024 Kia K5 sedans with 1.6-liter turbocharged engines are affected by a purge-control-system check valve that can deteriorate and let air pressure build in the fuel tank; Hyundai and Kia say the tank can then expand and contact hot exhaust components, causing localized melting and a possible fuel leak, with owner notification recorded as beginning January 16, 2026. Dealers replace the check valve, inspect and replace the fuel tank as needed, and on affected Hyundai vehicles also inspect and update engine-control-unit software, all free of charge. This is a distinct check-valve/fuel-tank defect from the earlier-logged Genesis fuel-pipe-to-rail leak recall (034G) below, not a duplicate of it, and it is a reminder that a purge-control fault is diagnosed through the EVAP/fuel-system and ECU software chapters rather than anything in this handbook body-electrical scope directly.
+  <li><b>Industry update — Hyundai Sonata and Kia K5 fuel-tank purge-valve recall surfaces in current coverage (NHTSA campaigns tied to Hyundai recall 286 / Kia recall SC356):</b> current recall coverage highlights a campaign, originally filed in November 2025, in which roughly 85,000 model-year 2020-2023 Hyundai Sonata and 250,500 model-year 2021-2024 Kia K5 sedans with 1.6-liter turbocharged engines are affected by a purge-control-system check valve that can deteriorate and let air pressure build in the fuel tank; Hyundai and Kia say the tank can then expand and contact hot exhaust components, causing localized melting and a possible fuel leak, with owner notification recorded as beginning January 16, 2026. Dealers replace the check valve, inspect and replace the fuel tank as needed, and on affected Hyundai vehicles also inspect and update engine-control-unit software, all free of charge. This is a distinct check-valve/fuel-tank defect from the earlier-logged Genesis fuel-pipe-to-rail leak recall (033G) below, not a duplicate of it, and it is a reminder that a purge-control fault is diagnosed through the EVAP/fuel-system and ECU software chapters rather than anything in this handbook body-electrical scope directly.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Fox Business Kia and Hyundai issue major recalls over 335K vehicles due to fuel tank melting risk (foxbusiness.com/retail/kia-hyundai-issue-major-recalls-over-335k-vehicles-due-fuel-tank-melting-risk), Cars.com Hyundai Sonata, Kia K5 sedans recalled for fuel tank fire risk (cars.com/articles/hyundai-sonata-kia-k5-sedans-recalled-for-fuel-tank-fire-risk-518963/), The Hill Kia recalls over 250K vehicles over possible melting fuel tanks (thehill.com/business/5614986-kia-recall-250000-vehicles-fuel-tank-melting/).</div></li>
   <li><b>Industry update — Hyundai Ioniq 9 power-folding-seat recall gets its official NHTSA number:</b> the Ioniq 9 second-row power-folding-seat recall logged in earlier entries below has since been assigned NHTSA Campaign ID 26V588000 (Hyundai recall 307), covering 5,360 model-year 2026 Ioniq 9 Limited, Calligraphy and Calligraphy Design vehicles, with owner notification expected November 9, 2026 and the remedy delivered as a seat-software inspection and update over the air or at a dealer. No new defect, just added precision on a recall already tied to the anti-pinch material in the power-seats (Ch.59) and seat-comfort-module (Ch.78) chapters.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: theautowire.com Hyundai Ioniq 9 recall 5,360 SUVs need a seat software fix (theautowire.com/2026/09/23/hyundai-ioniq-9-recall-power-seats-26v588/), NHTSA recalls portal (nhtsa.gov/recalls).</div></li>
@@ -870,7 +889,7 @@ chapter({part:"Front matter", id:"changelog", num:"00b", title:"Updates & Change
 <div class="callout hy"><span class="lbl">2026-09-21 · run 26</span>
 <ul>
   <li><b>New chapter added:</b> <a onclick="show('brake-by-wire')">Integrated Electronic Brake (IEB), Brake-by-Wire &amp; the Regenerative Braking Blend</a> (Part XV, Ch.79): why braking on a Hyundai EV or hybrid is now a computed split rather than a hydraulic lever — the traction motor slowing the car as a generator for range, and the friction brakes as the backstop for every moment regen cannot help; the brake-by-wire hardware where the pedal pushes only into a pedal simulator and travel sensor while an IEB controller builds the requested deceleration out of regen torque asked of the inverter plus hydraulic pressure it makes itself, shown in a blend-path diagram and a component table; the invisible handoffs the driver should never feel — the fade-to-friction near a stop, the cold-battery and full-battery caps on charge acceptance, and one-pedal lift-off deceleration — and why a brake that feels different in the cold is usually a blend transition rather than a mechanical fault; a worked cold-morning lost-my-brakes case that resolves to regen being capped by a cold pack while friction correctly carries the whole stop, with no repair needed; the fail-safe direct-hydraulic fallback and a symptom table separating an IEB internal fault, a lost-regen complaint, a pedal-simulator fault and a shared ABS/ESC valve fault; and a field caution that pedal feel tells you almost nothing on a by-wire car so diagnosis must come from live data, plus the initialisation trap after a 12&nbsp;V disconnection. Ties into the E-GMP architecture (Ch.24), ICCU and power electronics (Ch.25), the EPB chapter (Ch.63), the ADAS braking material (Ch.23) and battery thermal management (Ch.49).</li>
-  <li><b>Industry update — Genesis fuel-pipe recall 034G:</b> Hyundai Motor America is recalling certain Genesis 2021-2025 G80, 2022-2026 GV70, 2023-2025 G90 and GV80 vehicles because fuel can leak at the connection between the fuel pipe and the fuel rail, raising the risk of an engine-bay fire; dealers perform the free remedy, affected VINs became searchable on NHTSA.gov on 2026-07-31, and owner notification letters were expected to be mailed 2026-09-27. Another critical-joint fuel-leak campaign close on the heels of the earlier Kia/Genesis crossover fuel-pipe recall, and a real-world tie-in to the fastener-integrity and connection-resistance themes running through Chapters 43 and 69.
+  <li><b>Industry update — Genesis fuel-pipe recall 033G (NHTSA 26V229):</b> Hyundai Motor America is recalling certain Genesis 2021-2025 G80, 2022-2026 GV70, 2023-2025 G90 and GV80 vehicles because fuel can leak at the connection between the fuel pipe and the fuel rail, raising the risk of an engine-bay fire; dealers perform the free remedy, affected VINs became searchable on NHTSA.gov on 2026-04-11, and owner notification letters were mailed beginning 2026-07-20. This is the Genesis half of the Kia/Genesis fuel-pipe recall logged separately, and a real-world tie-in to the fastener-integrity and connection-resistance themes running through Chapters 43 and 69.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Cars.com Genesis recalls (cars.com/research/genesis/recalls/), Autoblog Kia and Genesis recall over fuel leak risk (autoblog.com/news/kia-and-genesis-recall-235000-vehicles-over-fuel-leak-risk-linked-to-one-part), Hyundai USA recall campaign home (autoservice.hyundaiusa.com/campaignhome).</div></li>
   <li><b>Industry update — Hyundai launches the Ioniq 3 on E-GMP 400&nbsp;V:</b> Hyundai has revealed and started production of the compact Ioniq 3, an entry-level electric hatch built on the E-GMP 400-volt architecture, with production beginning in August 2026 at Izmit, Turkey and a third-quarter 2026 launch; it is offered with 42.2&nbsp;kWh and 61&nbsp;kWh batteries for roughly 344 and 496&nbsp;km WLTP range, a front motor around 133-145&nbsp;bhp, and a 10-80% DC top-up in under 30 minutes, with Hyundai targeting over 40,000 units in 2027. A useful platform data point for the E-GMP chapter (Ch.24) and the charging chapters (Ch.26, 50) — a reminder that E-GMP now spans a 400-volt entry car as well as the 800-volt flagships, and that the same architecture family scales down in pack size and voltage class.
     <div style="font-size:12px;color:var(--muted);margin-top:6px">Sources: Electrek Hyundai plans to sell over 40,000 Ioniq 3 EVs in 2027 (electrek.co/2026/08/03/hyundai-40000-ioniq-3-evs-2027/), autoevolution 2026 Hyundai Ioniq 3 specs (autoevolution.com/cars/hyundai-ioniq-3-2026.html), Wikipedia Hyundai Ioniq 3 (en.wikipedia.org/wiki/Hyundai_Ioniq_3).</div></li>
@@ -1133,7 +1152,7 @@ chapter({part:"Part I · Foundations", id:"ee-arch", num:"01", title:"Automotive
 <div class="grid2">
   <div class="card"><h4>1 · Distributed (classic)</h4><p>One ECU per function, hung on a handful of CAN buses. Simple and modular but wiring-heavy and impossible to update elegantly. Dominant 1990s–2010s and still present in low-cost trims.</p></div>
   <div class="card"><h4>2 · Domain-based</h4><p>ECUs grouped into <b>domains</b> (powertrain, chassis, body, infotainment, ADAS), each with a stronger <b>Domain Control Unit (DCU)</b>. Hyundai's IGPM/IBU integration is an early expression of domain consolidation in the body space.</p></div>
-  <div class="card"><h4>3 · Zonal</h4><p>ECUs grouped by <b>physical location</b> (front, rear, left, right). Zone controllers gather local I/O and talk to central compute over an <b>Ethernet backbone</b>, slashing wiring weight. This is where HMG's next platforms are heading.</p></div>
+  <div class="card"><h4>3 · Zonal</h4><p>ECUs grouped by <b>physical location</b> (front, rear, left, right). Zone controllers gather local I/O and talk to central compute over an <b>Ethernet backbone</b>, slashing wiring weight. This is where HMG's next platforms are heading. Details: <a onclick="show('zonal-architecture')">zonal architecture chapter</a>.</p></div>
   <div class="card"><h4>4 · Central compute / SDV</h4><p>A few high-power computers run most software; zones are mostly I/O + power. Enables the <b>Software-Defined Vehicle</b> — features and fixes delivered as <b>OTA</b> software. Hyundai's <b>ccOS</b> connected-car OS and SDV roadmap target this.</p></div>
 </div>
 
@@ -3627,6 +3646,12 @@ var GLOSS = [
   ["Common-cause failure","One fault, such as a lost shared supply or ground, that disables several channels assumed to be independent."],
   ["8D","Eight-discipline problem-solving method covering containment, root cause, correction and prevention of recurrence."],
   ["Escape point","The earliest check that should have caught a defect but did not."],
+  ["Zone controller","ECU that serves everything mounted in one area of the vehicle: local inputs and outputs, power distribution and the link to the central computer."],
+  ["HPVC","High-Performance Vehicle Computer: the central computer in the Hyundai Motor Group software-defined vehicle architecture."],
+  ["Backbone network","High-speed network, normally switched Ethernet, that links the central computer with zone or domain controllers."],
+  ["10BASE-T1S","Automotive Ethernet at 10 Mbit/s over a single twisted pair that several nodes can share; defined in IEEE 802.3cg."],
+  ["PLCA","Physical Layer Collision Avoidance: gives each node on a shared 10BASE-T1S pair its own transmit turn, so collisions are avoided."],
+  ["Feeder","Heavy supply wire that carries the combined current of several loads to a junction box or zone controller."],
 ];
 var glossHTML = '<input id="hbGloss" placeholder="🔍 Filter glossary… (try CAN, IPS, ICCU, ASIL)" oninput="filterHbGloss(this.value)" style="width:100%;padding:11px 14px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;margin:8px 0 16px"><div id="hbGlossList">'
  + GLOSS.slice().sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(g){return '<div class="gterm" data-t="'+(g[0]+' '+g[1]).toLowerCase().replace(/"/g,'')+'"><b>'+g[0]+'</b> — '+g[1]+'</div>';}).join('') + '</div>';
@@ -12903,6 +12928,149 @@ chapter({part:"Part XII · Extended Diagnostics & Wiring", id:"uds-io-control", 
 </div>
 
 <div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-21. Service layout, IOCP values and NRC names follow ISO 14229-1 as summarised from general knowledge; the standard is a paid document and was not read for this update. All DIDs, thresholds and currents are illustrative. Hyundai GDS actuation tests may use 0x2F, 0x31 or both, depending on the module.</div>
+`});
+</script>
+<script>
+chapter({part:"Part XIII · Extended Networking", id:"zonal-architecture", num:"140", title:"Zonal Architecture &amp; Zone Controllers — Central Compute, Local I/O, Power Distribution &amp; What Changes for Body Engineers", mins:13, tag:"Networking / SDV", html:`
+<p>The <a onclick="show('ee-arch')">E/E architecture chapter</a> introduced zonal design as the step after domain controllers. This chapter looks at it as a body-electrical engineer meets it: what a zone controller contains, which jobs leave the body module, how power distribution changes, and how you diagnose a car where one box carries lamps, locks and sensors for a whole corner of the vehicle.</p>
+<p>Most Hyundai, Kia and Genesis vehicles in service today are not zonal. They use the IBU, IGPM and gateway layout described in <a onclick="show('ibu-igpm')">Chapter 10</a>. The Hyundai facts below come from published company material and press reports. The signal names, timings, currents and circuit layouts are <b>illustrative</b>.</p>
+
+<h3>1. What Hyundai has said publicly</h3>
+<table>
+<tr><th>Topic</th><th>Published information</th><th>Source</th></tr>
+<tr><td>Structure</td><td>A central High-Performance Vehicle Computer (HPVC) plus zone controllers that control sensors and actuators, linked by a high-speed Ethernet backbone</td><td><a href="https://www.hyundai.com/worldwide/en/brand-journal/mobility-solution/sdv" target="_blank">Hyundai, CES 2024 SDV page</a></td></tr>
+<tr><td>Fault tolerance</td><td>Hyundai says that if one zone controller fails, another can take over its role</td><td>Same page</td></tr>
+<tr><td>Zones</td><td>Three: left, right and rear</td><td><a href="https://www.asiae.co.kr/en/article/2025090812261627040" target="_blank">Asia Business Daily, September 2025</a></td></tr>
+<tr><td>Claimed savings</td><td>Components reduced from 48 to 16 (about 66 %), wiring circuits reduced by 22 %</td><td>Same article</td></tr>
+<tr><td>Timing</td><td>Sales of mass-production SDVs planned from 2028; earlier reports gave the second half of 2027 for the start of production</td><td><a href="https://en.sedaily.com/finance/2026/10/29/hyundai-motor-injects-2852-billion-won-into-42dot-for-sdv" target="_blank">Seoul Economic Daily, October 2026</a>; <a href="https://www.asiae.co.kr/en/article/2025090812261627040" target="_blank">Asia Business Daily</a> for the earlier date</td></tr>
+</table>
+<div class="callout warn"><span class="lbl">Do not mix these up</span>Pleos Connect is the infotainment system. The HPVC and zone controllers are the vehicle control architecture. A car with a Pleos Connect screen does not necessarily have zone controllers, so check the wiring diagram before you assume a topology.</div>
+
+<h3>2. Function versus location</h3>
+<p>A domain controller groups <b>functions</b>: one unit for body, one for chassis. Its wires still run to every corner of the car. A zone controller groups <b>locations</b>: whatever is mounted nearby connects to it, whether it is a lamp, a wheel-speed input or a door latch.</p>
+
+<div class="diagwrap"><svg viewBox="0 0 680 270" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="260" y="20" width="160" height="54" rx="6"/>
+<rect x="40" y="120" width="150" height="54" rx="6"/>
+<rect x="265" y="120" width="150" height="54" rx="6"/>
+<rect x="490" y="120" width="150" height="54" rx="6"/>
+<path d="M260 47 H115 V120 M340 74 V120 M420 47 H565 V120"/>
+<path d="M190 147 H265 M415 147 H490" stroke-dasharray="5 4"/>
+<path d="M115 174 V206 M340 174 V206 M565 174 V206"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="340" y="43">Central computer</text><text x="340" y="60" font-size="11">vehicle functions</text>
+<text x="115" y="143">Left zone</text><text x="115" y="160" font-size="11">I/O, power, gateway</text>
+<text x="340" y="143">Rear zone</text><text x="340" y="160" font-size="11">I/O, power, gateway</text>
+<text x="565" y="143">Right zone</text><text x="565" y="160" font-size="11">I/O, power, gateway</text>
+<text x="115" y="222" font-size="11">left doors, lamps, sensors</text>
+<text x="340" y="222" font-size="11">tail lamps, tailgate, defroster</text>
+<text x="565" y="222" font-size="11">right doors, lamps, blower</text>
+<text x="340" y="252" font-size="11">Solid: Ethernet backbone. Dashed: possible redundant path. Lower links: LIN, CAN FD, 10BASE-T1S or direct wires.</text>
+</g>
+</svg></div>
+<div class="diagcap">Conceptual three-zone layout. It is not a Hyundai wiring diagram.</div>
+
+<h3>3. What is inside a zone controller</h3>
+<table>
+<tr><th>Block</th><th>Job</th><th>Replaces or absorbs</th></tr>
+<tr><td>Local I/O</td><td>Reads switches and analog sensors, drives lamps, relays and small motors</td><td>Part of the body module and door modules</td></tr>
+<tr><td>Power distribution</td><td>Feeds local loads through <a onclick="show('circuit-protection')">electronic fuses</a> with current measurement and controlled switch-off</td><td>Part of the junction box and its blade fuses</td></tr>
+<tr><td>Network gateway</td><td>Converts LIN, CAN and CAN FD signals into Ethernet messages, and back</td><td>Part of the <a onclick="show('gateway-internals')">central gateway</a></td></tr>
+<tr><td>Local fallback logic</td><td>Keeps defined outputs safe if the backbone or central computer is lost</td><td>Fail-safe logic once spread over many ECUs</td></tr>
+<tr><td>Update and security agent</td><td>Verifies and installs its own software, authenticates messages</td><td>The same function in each small ECU</td></tr>
+</table>
+<p>In the ideal split the central computer decides <i>what</i> should happen ("welcome lighting on") and the zone controller handles <i>how</i> (PWM ramp, current limit, open-load check). New features then need a change in central software only.</p>
+
+<h3>4. Which decisions must stay local</h3>
+<table>
+<tr><th>Function</th><th>Sensible location</th><th>Reason</th></tr>
+<tr><td>Short-circuit shutdown</td><td>Zone, in hardware</td><td>Must act within microseconds to milliseconds</td></tr>
+<tr><td>Window anti-pinch reversal</td><td>Zone or door module</td><td>The reversal must not depend on the backbone</td></tr>
+<tr><td>Hazard lamps, low beam fallback</td><td>Zone, with a defined default</td><td>Needed when the central computer is not available</td></tr>
+<tr><td>Auto-lock at speed, welcome sequence</td><td>Central</td><td>Combines data from many zones; tolerates tens of milliseconds</td></tr>
+<tr><td>Load shedding priority</td><td>Central decides, zone executes</td><td>Needs whole-vehicle battery state</td></tr>
+<tr><td>Passive entry wake-up</td><td>Zone or access module</td><td>The central computer should stay asleep to save <a onclick="show('dark-current')">dark current</a></td></tr>
+</table>
+
+<h3>5. Networks at the edge</h3>
+<ul>
+  <li><b>Backbone:</b> switched automotive Ethernet such as 100BASE-T1 or 1000BASE-T1, with <a onclick="show('someip-design')">SOME/IP services</a> and, where timing matters, TSN scheduling.</li>
+  <li><b>LIN and CAN FD:</b> still the economical choice for switches, motors and existing smart actuators. A zonal car does not remove them; it makes the branches shorter.</li>
+  <li><b>10BASE-T1S:</b> 10 Mbit/s Ethernet over one shared twisted pair. The multidrop mode in IEEE 802.3cg was specified for at least eight nodes over at least 25 m. PLCA gives each node a transmit turn, so collisions are avoided and the worst-case wait can be calculated. Background: <a href="https://www.hms-networks.com/tech-blog/blogpost/hms-blog/2026/04/30/automotive-ethernet-basics-what-is-10base-t1s" target="_blank">HMS Networks</a>.</li>
+</ul>
+
+<h3>6. Worked examples</h3>
+<div class="callout example"><span class="lbl">Worked example 1 · Voltage drop to a rear load</span>
+<p>A rear defroster draws 20 A. Copper resistivity is 0.0175 ohm mm²/m. Only the supply side is calculated.</p>
+<p><b>Conventional:</b> a dedicated 2.5 mm² wire runs 5 m from the front junction box. R = 0.0175 × 5 / 2.5 = 0.035 ohm. The drop is 20 × 0.035 = <b>0.70 V</b>, with 14 W lost in the wire.</p>
+<p><b>Zonal:</b> a shared 16 mm² feeder, 5 m long, supplies the rear zone with 60 A in total. R = 0.0175 × 5 / 16 = 0.0055 ohm, so the drop is 0.33 V. A local 1 m wire of 2.5 mm² adds 20 × 0.007 = 0.14 V. The total is <b>0.47 V</b>.</p>
+<p>The defroster gets a better supply, but its voltage now depends on every other load on the feeder. If the tailgate motor adds 20 A, the feeder drop rises to about 0.44 V and all rear loads see it.</p></div>
+
+<div class="callout example"><span class="lbl">Worked example 2 · Latency budget</span>
+<p>A left door switch must turn on a lamp in the rear zone. Illustrative worst-case values:</p>
+<table>
+<tr><th>Step</th><th>Worst case</th></tr>
+<tr><td>Switch read over LIN, 20 ms schedule</td><td>20 ms</td></tr>
+<tr><td>Left zone task, 5 ms cycle</td><td>5 ms</td></tr>
+<tr><td>Ethernet to central computer</td><td>1 ms</td></tr>
+<tr><td>Central application, 10 ms cycle</td><td>10 ms</td></tr>
+<tr><td>Ethernet to rear zone</td><td>1 ms</td></tr>
+<tr><td>Rear zone task, 5 ms cycle</td><td>5 ms</td></tr>
+<tr><td><b>Total</b></td><td><b>42 ms</b></td></tr>
+</table>
+<p>That is fine for a courtesy lamp. Notice that LIN polling is almost half of the total and the backbone is about 5 %. A faster backbone would not help; a shorter LIN schedule would.</p></div>
+
+<div class="callout example"><span class="lbl">Worked example 3 · One corner goes dead</span>
+<p>The left mirror, left door lock and left front turn signal all stop working at once. In a conventional car you might suspect three circuits. In a zonal car, ask first what they share.</p>
+<ol>
+  <li>Can the tool reach the left zone controller? If not, check its supply, ground and backbone link, and see which modules report lost communication (<a onclick="show('network-dtcs')">network DTCs</a>).</li>
+  <li>If it answers, read supply voltage at the controller. A weak feeder affects every load in the zone.</li>
+  <li>If supply is good, read the electronic fuse status for each output. Three outputs off with the reason "load shed" is a power management decision, not three faults.</li>
+  <li>Only then test the individual loads and wires.</li>
+</ol></div>
+
+<h3>7. What changes in service and validation</h3>
+<table>
+<tr><th>Area</th><th>Conventional body network</th><th>Zonal network</th></tr>
+<tr><td>Blown fuse</td><td>Pull and inspect the fuse</td><td>Read trip status and current history with a tool; find the short before resetting</td></tr>
+<tr><td>Module replacement</td><td>Variant coding for one function set</td><td>Coding, software and security credentials for every function in that corner</td></tr>
+<tr><td>Failure effect</td><td>Usually one function across the car</td><td>Many functions in one location</td></tr>
+<tr><td>Safety analysis</td><td>Per ECU</td><td>Shared supply, clock and processor become common causes; mixed ASIL functions must be kept from interfering (<a onclick="show('iso26262')">ISO 26262</a>)</td></tr>
+<tr><td>Integration test</td><td>ECU by ECU, then vehicle</td><td>Central software with every zone version it may meet after an OTA update</td></tr>
+</table>
+<div class="callout tip"><span class="lbl">Limits of takeover</span>Another controller can take over software only. If a lamp is wired solely to the failed zone, no other unit can drive it. For each critical load ask whether a second power path and a second driver physically exist.</div>
+
+<h3>8. Requirements checklist</h3>
+<ul>
+  <li>Is the default state of every output defined for loss of backbone, loss of central computer and low voltage?</li>
+  <li>Are left and right exterior lamps fed from different zones, so that one failure does not darken a whole end of the car?</li>
+  <li>Is there a feeder current budget for simultaneous loads, including motor inrush?</li>
+  <li>Can one zone stay awake for access or alarm functions while the rest of the network sleeps (<a onclick="show('network-management')">partial networking</a>)?</li>
+  <li>Does each electronic fuse report its trip reason, and is the number of automatic retries limited?</li>
+  <li>Are allowed software combinations of central computer and zones checked before an OTA update is activated?</li>
+</ul>
+
+<div class="quiz" data-a="1">
+  <div class="q">In a zonal car, a door latch, a mirror and a lamp on the same side fail together. What should you check first?</div>
+  <button class="opt">Replace the latch, mirror and lamp</button>
+  <button class="opt">The zone controller they share: communication, supply, ground and fuse status</button>
+  <button class="opt">The infotainment software version</button>
+  <button class="opt">The LIN schedule of the opposite side</button>
+  <div class="exp">Loads in one location share a controller and a feeder. Check the shared items before testing each load.</div>
+</div>
+
+<div class="quiz" data-a="3">
+  <div class="q">Another controller takes over the software of a failed zone controller. Which load can still work?</div>
+  <button class="opt">Every load in the failed zone</button>
+  <button class="opt">Any load connected by LIN to the failed controller only</button>
+  <button class="opt">Any load with a 16 mm² feeder</button>
+  <button class="opt">Only a load that also has a working power path and driver or bus connection outside the failed controller</button>
+  <div class="exp">Software can move between computers. Wires and output stages cannot, so hardware redundancy has to be designed in.</div>
+</div>
+
+<div class="callout hy"><span class="lbl">Auto-maintained note</span>This chapter was added by the daily updater on 2026-12-22. Hyundai statements are attributed in section 1; the 48 to 16 and 22 % figures come from one press report and were not found in a Hyundai document. General zonal design content is from engineering knowledge. No Hyundai zone controller specification was available, so all values in the examples are illustrative.</div>
 `});
 </script>
 <script id="boot-script">
